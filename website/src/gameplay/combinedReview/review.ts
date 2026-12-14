@@ -20,6 +20,19 @@ globals.playSeaBranchSpecial = (scene: Phaser.Scene, sprite: Phaser.GameObjects.
 globals.branchPhase4Assignments = { cast: [...BRANCH_PHASE4_CAST], support: BRANCH_PHASE4_SUPPORT };
 for (const file of ["legacy/data.js", "legacy/engine.js", "reviews/combined-ui.js", "legacy/phaser-scene.js", "reviews/combined-controls.js"]) {
   if (file.includes("phaser-scene")) document.getElementById("app")!.replaceChildren();
+  // Phaser boots asynchronously after script.onload. Setup must wait until the
+  // scene replaces the legacy HTML render(), otherwise it removes the canvas.
+  if (file.includes("combined-controls")) {
+    await new Promise<void>((resolve, reject) => {
+      const started = performance.now();
+      const check = (): void => {
+        if (globals.gameReady) resolve();
+        else if (performance.now() - started > 30000) reject(new Error("Review scene did not become ready"));
+        else window.setTimeout(check, 25);
+      };
+      check();
+    });
+  }
   await new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = new URL(file, document.baseURI).href;
