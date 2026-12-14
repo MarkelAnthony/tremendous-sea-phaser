@@ -3,6 +3,16 @@ import { drawOrnateTrees } from "./SeaOrnateTrees";
 
 /** The fighting floor fills the arena; scenery sits beyond its back railing. */
 export function drawShipDeck(scene: Phaser.Scene, root: Phaser.GameObjects.Container, captain: string): void {
+  if (captain === "Riley" && scene.textures.exists("riley-arena-backdrop") && scene.textures.exists("riley-arena-deck")) {
+    // Separate static scenery layers; fighter origins, scale and attack motion are unchanged.
+    root.add(scene.add.image(0, 0, "riley-arena-backdrop").setOrigin(0).setDisplaySize(1000, 494));
+    root.add(scene.add.image(0, 0, "riley-arena-deck").setOrigin(0).setDisplaySize(1000, 494));
+    root.setData("shipCaptain", captain);
+    root.setData("shipTheme", "Riley · lantern-lit performance deck");
+    root.setData("combatSurface", "Riley stage deck beneath fighters at y=355");
+    root.setData("deckArt", "riley-static-arena");
+    return;
+  }
   const branch = captain === "Branch";
   if (branch && scene.textures.exists("kindleroot-deck")) {
     // Approved fairy-lantern artwork already contains the hanging decorations.

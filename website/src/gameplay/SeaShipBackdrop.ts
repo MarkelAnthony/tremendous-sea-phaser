@@ -8,6 +8,8 @@ export function drawCaptainShip(scene: Phaser.Scene, root: Phaser.GameObjects.Co
 }
 
 export function preloadCaptainShips(scene: Phaser.Scene): void {
+  scene.load.image("riley-arena-backdrop", new URL("art/riley-arena/backdrop.png", document.baseURI).href);
+  scene.load.image("riley-arena-deck", new URL("art/riley-arena/deck.png", document.baseURI).href);
   scene.load.image("branch-ship", new URL("art/branch-ship.png", document.baseURI).href);
   // Use the approved full-deck preview directly, without the old gold cleanup overlays.
   scene.load.image("kindleroot-deck", new URL("previews/branch-fairy-ship/fairy-ship.png", document.baseURI).href);
