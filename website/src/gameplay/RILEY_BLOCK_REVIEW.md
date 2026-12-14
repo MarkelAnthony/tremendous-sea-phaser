@@ -16,4 +16,4 @@ Cards: Guard Up (both copies), Read the Strike, Parry Step, Arcane Guard, Retali
 
 Proposed only, NOT built: Honed Clarity 400 ms smaller half-height pulse (peak 120, hold to 280, collapse to 400); faint persistent foot-level effect while Block > 0. No triggers connected.
 
-Next: obtain user permission to publish only this isolated review if desired. Do not deploy the project merely to make the review link publicly reachable. User has explicitly prohibited publication pending authorization.
+Publication authorized: user explicitly requested publishing only the isolated Riley Block review page. Added its standalone HTML entry to production Vite inputs. Live imports and combat remain unchanged; aura integration and Knuckle Rap correction still await approval.
