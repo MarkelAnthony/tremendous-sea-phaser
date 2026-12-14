@@ -9,3 +9,5 @@ Removed unused SeaApprovedBranchTiming.ts after confirming its constant has no s
 Review controls load real cards into an isolated two-target battle, play through the existing card resolver, expose measured animation state and support quarter-speed playback. Static inventory and duration comparison remain at branch-phase4-review.html.
 
 Release gate: review only; no live integration approved or performed.
+
+Browser verification: all 23 changed card assignments passed the measured playback audit with no mismatches. Phoenix Straight, Twin Strike and Hot Hand retained jab. At zero heat Banked Coals played block with Block remaining zero; at full HP Christmas Dinner played heal with HP remaining 75 and energy increasing to 100. The real slow-motion button set scene, animation and tween scales to 0.25. No runtime errors reported. Reviewed playback visually at normal speed as well as the accelerated routing audit.
