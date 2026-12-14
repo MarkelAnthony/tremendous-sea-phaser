@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "name": "The Verdant Crossing",
-  "exportDate": "2026-11-23T19:18:40.624412Z",
+  "exportDate": "2026-12-14T04:12:54.450171Z",
   "engine": "pixellab-map-editor",
   "mapConfig": {
     "tileSize": 16,
@@ -35,7 +35,7 @@
       "upperTerrain": "Empty",
       "lowerTerrainId": 1,
       "upperTerrainId": 0,
-      "transitionSize": 0,
+      "transitionSize": 0.0,
       "transitionDescription": null,
       "tileSize": 16,
       "gridLayout": "4x4",

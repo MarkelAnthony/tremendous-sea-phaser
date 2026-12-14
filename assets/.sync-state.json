@@ -219,6 +219,12 @@
       "frame_urls": [],
       "sync_version": 3
     },
+    "b18b5f87-3c75-59a4-9832-f83314e1be13": {
+      "updated_at": "2026-11-23T19:53:04.841367+00:00",
+      "image_url": "https://backblaze.pixellab.ai/file/pixellab-generations/production/creator/df7cccb5-c579-4252-af7b-a8153cfb8aaf/b18b5f87-3c75-59a4-9832-f83314e1be13/image.png",
+      "frame_urls": [],
+      "sync_version": 3
+    },
     "d40cfc08-3418-5fbc-bd41-97f543adcc44": {
       "updated_at": "2026-11-13T11:06:04.943705+00:00",
       "image_url": "https://backblaze.pixellab.ai/file/pixellab-generations/production/creator/df7cccb5-c579-4252-af7b-a8153cfb8aaf/d40cfc08-3418-5fbc-bd41-97f543adcc44/image.png",
@@ -2008,19 +2014,13 @@
       "image_url": "https://backblaze.pixellab.ai/file/pixellab-generations/production/creator/df7cccb5-c579-4252-af7b-a8153cfb8aaf/ccee019a-1fe4-51e9-9d0f-6c0159113355/image.png",
       "frame_urls": [],
       "sync_version": 3
-    },
-    "b18b5f87-3c75-59a4-9832-f83314e1be13": {
-      "updated_at": "2026-11-23T19:53:04.841367+00:00",
-      "image_url": "https://backblaze.pixellab.ai/file/pixellab-generations/production/creator/df7cccb5-c579-4252-af7b-a8153cfb8aaf/b18b5f87-3c75-59a4-9832-f83314e1be13/image.png",
-      "frame_urls": [],
-      "sync_version": 3
     }
   },
   "maps": {
     "284a60d0-b94a-50b2-ac1d-2f869e93608a": {
       "updated_at": "2026-10-25T00:47:15.305631+00:00",
       "name": "The Verdant Crossing",
-      "export_version": 16,
+      "export_version": 17,
       "tilesets": {
         "98033b10-af32-513d-a10d-4175e7370594": "2026-10-05T08:41:24.135066+00:00"
       }
@@ -2030,18 +2030,19 @@
     "7007be3e-78ee-4820-8c8e-aa11a26e9bc4": {
       "updated_at": "2026-10-15T04:22:21.569112+00:00",
       "animation_ids": [],
+      "tags": [],
       "name": "Kindleroot sailing exterior",
       "member_ids": [
         "7007be3e-78ee-4820-8c8e-aa11a26e9bc4"
       ],
-      "sync_version": 3
+      "sync_version": 4
     }
   },
   "tilesets": {
     "98033b10-af32-513d-a10d-4175e7370594": {
       "updated_at": "2026-10-05T08:41:24.135066+00:00",
       "name": "Forest grass and stone",
-      "sync_version": 3
+      "sync_version": 4
     }
   },
   "ui_assets": {

@@ -657,6 +657,7 @@
       }
     }
   ],
+  "transition_size": 0.0,
   "format": "tileset15",
   "layout": {
     "type": "tileset15",
