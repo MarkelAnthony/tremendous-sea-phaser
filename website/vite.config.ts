@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: "index.html",
         rileyPhase2Review: "riley-phase2-review.html",
+        branchPhase4Review: "branch-phase4-playback.html",
       },
     },
   },
