@@ -131,6 +131,17 @@ function characterIdExports() {
   return { literals, aliases };
 }
 
+// import.meta.glob("<literal>", ...) or a literal array whose every pattern
+// ends in an image/audio/data/font extension: "../art/*.png", ["./a/*.json",
+// "./b/*.mp3"]. Named, not "anything but .ts": Vite bundles a "*.scene" glob
+// of ES modules as code (codex review 2026-12-01).
+const ASSET = String.raw`\.(?:png|jpe?g|webp|gif|avif|svg|json|txt|csv|xml|mp3|ogg|wav|m4a|ttf|otf|woff2?)`;
+const ASSET_GLOB_PATTERN = new RegExp(
+  String.raw`import\.meta\.glob(?:<[^>]*>)?\s*\(\s*(?:(["'\x60])[^"'\x60{]*${ASSET}\1|\[\s*(?:(["'\x60])[^"'\x60{]*${ASSET}\2\s*,?\s*)+\])`,
+  "g",
+);
+let whyEveryFile = null;
+
 function reachableTypeScriptFiles() {
   // The modules main.ts imports, directly or not: only those are bundled, so a
   // template file nothing imports any more (PlayerController in a terrain-only
@@ -142,6 +153,8 @@ function reachableTypeScriptFiles() {
   // entry in index.html) makes every file count, as before. Imports are read
   // from the raw source: a commented-out one only adds a file, while the
   // comment stripper can eat the rest of a line after "https://".
+  // Why every file counted goes to whyEveryFile for the error: a png glob fell
+  // back silently and the agent blamed the scan (agent_feedback 2026-12-01).
   const all = collectTypeScriptFiles(SRC_DIR);
   const entry = join(SRC_DIR, "main.ts");
   const html = join(SRC_DIR, "..", "index.html");
@@ -149,6 +162,7 @@ function reachableTypeScriptFiles() {
     ? [...readFileSync(html, "utf8").matchAll(/<script[^>]*\bsrc=["']([^"']+)["']/g)].map((m) => m[1])
     : [];
   if (!existsSync(entry) || entries.some((src) => !/^\.?\/src\/main\.ts$/.test(src))) {
+    whyEveryFile = "index.html loads a script other than src/main.ts";
     return all;
   }
   const seen = new Set();
@@ -160,13 +174,24 @@ function reachableTypeScriptFiles() {
     }
     seen.add(path);
     const code = readFileSync(path, "utf8");
+    const rel = relative(join(SRC_DIR, ".."), path);
     const dynamicImports = code.match(/\bimport\s*\(/g) ?? [];
     const literalImports = code.match(/\bimport\s*\(\s*(["'])[^"']*\1\s*\)/g) ?? [];
-    if (/import\.meta\.glob/.test(code) || dynamicImports.length !== literalImports.length) {
+    // A glob of images/audio/json cannot reach a module, so only a glob that
+    // could match code (or that this cannot read) makes every file count.
+    const globs = code.match(/import\.meta\.glob/g) ?? [];
+    const assetGlobs = code.match(ASSET_GLOB_PATTERN) ?? [];
+    if (globs.length !== assetGlobs.length) {
+      whyEveryFile = `${rel} uses import.meta.glob on code`;
+      return all;
+    }
+    if (dynamicImports.length !== literalImports.length) {
+      whyEveryFile = `${rel} has an import() of a computed path`;
       return all;
     }
     for (const [, spec] of code.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)) {
       if (/^[@~#]\/|^\//.test(spec)) {
+        whyEveryFile = `${rel} imports "${spec}", a path alias`;
         return all;
       }
       if (!spec.startsWith(".")) {
@@ -225,7 +250,7 @@ function characterIdUses() {
   return { uses, localLiterals };
 }
 
-function readTemplateCharacterIds(warnings) {
+function readTemplateCharacterIds(warnings, neededBy) {
   // The character roles to validate are the ones the project USES, not a fixed
   // list of the four the template shipped with.
   //
@@ -260,6 +285,12 @@ function readTemplateCharacterIds(warnings) {
       continue;
     }
     ids.push(...(exported === undefined ? [] : [exported]), ...local);
+    // A missing folder then names what wants it: a retired NPC still reached
+    // through one value import (main.ts -> BootScene) read as a sync problem,
+    // and the fix was in gameplay code (agent_feedback 2026-11-23 12:31).
+    for (const id of [...(exported === undefined ? [] : [exported]), ...local]) {
+      neededBy.set(id, `${name}, used by ${files.join(", ")}`);
+    }
   }
 
   if (unresolved.length > 0) {
@@ -739,7 +770,8 @@ function main() {
     );
   }
 
-  const characterIds = readTemplateCharacterIds(warnings);
+  const neededBy = new Map();
+  const characterIds = readTemplateCharacterIds(warnings, neededBy);
 
   // Only a problem once some role needs a character. A project with no character
   // roles left has no use for the directory, and used to be refused for not
@@ -753,7 +785,10 @@ function main() {
   for (const characterId of characterIds) {
     const manifestPath = join(charactersDir, characterId, "manifest.json");
     if (!existsSync(manifestPath)) {
-      missing.push(`assets/characters/${characterId}/manifest.json`);
+      missing.push(
+        `assets/characters/${characterId}/manifest.json (${neededBy.get(characterId)}; ` +
+          "if the game no longer needs that role, stop importing what uses it, starting from main.ts)",
+      );
       continue;
     }
 
@@ -897,7 +932,14 @@ function main() {
     if (terrainGaps + startMapGaps < missing.length) {
       console.error("For the missing files: re-sync PixelLab assets before building.");
     }
-    if (startMapGaps < missing.length) {
+    const roleGaps = missing.filter((line) => line.includes("stop importing what uses it")).length;
+    if (roleGaps > 0 && whyEveryFile) {
+      console.error(
+        `Every .ts file under src/ was checked, not only what main.ts imports, because ${whyEveryFile}. ` +
+          "Import those modules explicitly, or delete the unused ones that name these roles.",
+      );
+    }
+    if (startMapGaps + roleGaps < missing.length) {
       console.error("Do not work around this in gameplay code.");
     }
     process.exit(1);

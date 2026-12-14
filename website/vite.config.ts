@@ -13,6 +13,7 @@ export default defineConfig({
         branchPhase4Review: "branch-phase4-playback.html",
         combinedReview: "combined-animation-review.html",
         contactIntegrationReview: "contact-integration-review.html",
+        sailingPixelReview: "sailing-pixel-review.html",
       },
     },
   },
