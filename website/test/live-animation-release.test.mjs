@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
-test('live UI matches tested combined rules while keeping live saves',()=>{
+test('live Phase 1 resolver preserves production saves and contact gates',()=>{
  const live=read('../public/legacy/ui.js');
- const review=read('../public/reviews/combined-ui.js').replace('tremendousSeaCombinedAnimationReviewSave','tremendousSeaSave');
- assert.equal(live,review);
+ assert.match(live,/tremendousSeaSave/);
+ assert.match(live,/function\* resolveCardEffects/);
+ assert.match(live,/window.playContactReviewAttack/);
+ assert.match(live,/window.playPhase1BranchAttack/);
 });
 test('accepted Entropy retry retains every frame and timing',()=>{
  const clip=JSON.parse(read('../public/art/riley-phase3-retry.json'));

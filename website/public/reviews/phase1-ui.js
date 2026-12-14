@@ -1,4 +1,4 @@
-// ISOLATED COPY of live ui.js; generator gates only; separate save key.
+// Isolated review resolver: stepped at animation contacts.
 // ============ GAME STATE ============
 let G = null; // global game state
 
@@ -340,8 +340,12 @@ function playCard(idx, target, isRepeatedPlay){
   if (!card || (!isRepeatedPlay && !affordable(card))) return;
   const attack = card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0 || card.detonate || card.detonateRate || card.doubleThenDetonate || card.dmgFromOwnEnflame;
   if ((!isRiley() && !isBranch()) || !attack || G.player.status.noAttack) {
-    const run = resolveCardEffects(idx, target, isRepeatedPlay);
-    while (!run.next().done) {} return;
+    window.beginBranchCardAnimation?.(card, isBranch());
+    try {
+      const run = resolveCardEffects(idx, target, isRepeatedPlay);
+      while (!run.next().done) {}
+    } finally { window.endBranchCardAnimation?.(); }
+    return;
   }
   const scene = window.game?.scene.getScenes(true)[0];
   const chosen = target || G.combat.enemies.find(e => e.alive);
@@ -350,7 +354,8 @@ function playCard(idx, target, isRepeatedPlay){
   const advance = (contact, final) => {
     if (G !== runAtStart || G.combat !== battleAtStart || G.combat.over) return;
     if (!generator) {
-      generator = resolveCardEffects(idx, chosen, isRepeatedPlay);
+      window.beginBranchCardAnimation?.(card, isBranch(), true);
+      generator = resolveCardEffects(idx, chosen, isRepeatedPlay, true);
       const prime = generator.next();
       done = prime.done; pending = prime.value;
     }
@@ -359,6 +364,7 @@ function playCard(idx, target, isRepeatedPlay){
       while (final && !next.done) next = generator.next();
       done = next.done; pending = next.value;
     }
+    if (final) window.endBranchCardAnimation?.();
     window.contactReviewRecord?.(contact, final);
     render();
   };
@@ -368,7 +374,7 @@ function playCard(idx, target, isRepeatedPlay){
   while (!run.next().done) {}
 }
 
-function* resolveCardEffects(idx, target, isRepeatedPlay){
+function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false){
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   if (!isRepeatedPlay){
     if (isRiley() && card.locked && G.player.stance !== card.homeStance) return; // safety net
@@ -833,7 +839,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay){
   const aliveEnemies = G.combat.enemies.filter(e=>e.alive);
   const targets = card.aoe ? aliveEnemies : (target ? [target] : []);
 
-  if (false && G.captainKey === "Branch") {
+  if (!contactDriven && G.captainKey === "Branch") {
     const scene = window.game?.scene.getScenes(true)[0];
     if (scene?.playerBody) {
       const special = (targets.length || card.selfEnflame) && window.playSeaBranchSpecial(scene, scene.playerBody, card, G.combat.enemies.indexOf(target));

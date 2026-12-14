@@ -3,6 +3,7 @@ import "./SeaCaptainArt";
 import "./SeaBranchBurn";
 import "./SeaBranchSpecial";
 import "./SeaBranchSupport";
+import "./approvedCombat/install";
 import "./SeaParchmentCards";
 import "./SeaVoyageChart";
 import { mountSeaReadability } from "./SeaReadableCombat";

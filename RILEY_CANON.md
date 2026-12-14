@@ -56,3 +56,16 @@ advance to the selected enemy, and return to the original spot. Approved idle lo
 
 ## Approved animation release — supersedes earlier review-only holds
 The user requested “add all the changes” after approving Phases 1–4 and combined review. Live gameplay now uses the Phase 1 per-frame Four Sword timing (1,297 ms), Phase 2 selected-target advance/return with exactly-once deferred resolution, and the accepted Phase 3 Entropy retry (`website/public/art/riley-phase3-retry.json`, 17 frames, 1,230 ms). Entropy uses the original 128×128 frames, the unchanged 1.35 display scale and existing deck anchor; no resizing or weapon compositing. Phase 4 Branch assignments are also released. Identity art and idle sources remain locked; no new generation was performed.
+
+
+## Approved contact-timing release — Phase 1
+User authorized the reviewed Phase 1 release (“everything is approved lets continue”).
+This supersedes the attack durations in the preceding release section only:
+Four Sword = 900 ms, original frames 5–25 retained, contacts 9/13/17/21 at
+160/320/480/640 ms; source frames 1–4 and 26–33 omitted. Fist Blade = 800 ms
+(contact frame 8 at 280 ms); Entropy = 1000 ms (contact frame 7 at 240 ms).
+All retained frame holds are at least 40 ms. Exact source pixels, scale 1.35,
+stance-specific anchors, advance/contact/return choreography and approved idles
+remain unchanged. Damage is resolved on contact with input release on final contact.
+No new art, card values or effects. Phase 2 coverage/metadata/entry animation work
+is still a separate review stage, not part of this release.

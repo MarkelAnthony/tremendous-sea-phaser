@@ -102,7 +102,7 @@ class MainScene extends Phaser.Scene {
         if (G && G.over) clearSave();
         // Resolve combat immediately, but keep the finishing hit on screen until
         // its actual clip completes. Never rebuild/destroy its sprite mid-strike.
-        if (G?.combat?.over && scene.playerBody?.active && scene.playerBody.getData?.("clarityAttackPlaying")) {
+        if (G?.combat?.over && scene.playerBody?.active && (scene.playerBody.getData?.("clarityAttackPlaying") || scene.playerBody.getData?.("contactReviewCancel") || scene.playerBody.getData?.("phase1BranchCancel"))) {
           if (!scene.finishingAttackPending) {
             scene.finishingAttackPending = true;
             scene.updateCombatDisplay(true);
@@ -114,7 +114,7 @@ class MainScene extends Phaser.Scene {
             const waitForSequence = () => {
               // A healing/block follow-up may start on the same completion event.
               scene.time.delayedCall(30, () => {
-                if (scene.playerBody?.active && scene.playerBody.getData?.("clarityAttackPlaying")) {
+                if (scene.playerBody?.active && (scene.playerBody.getData?.("clarityAttackPlaying") || scene.playerBody.getData?.("contactReviewCancel") || scene.playerBody.getData?.("phase1BranchCancel"))) {
                   scene.playerBody.once(Phaser.Animations.Events.ANIMATION_COMPLETE, waitForSequence);
                   return;
                 }

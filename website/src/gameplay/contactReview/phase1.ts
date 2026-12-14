@@ -1,8 +1,8 @@
 import Phaser from "phaser";
 import "../../styles.css";
 import "../startSea";
-import "./Phase1Branch";
-import { playRileyAttack } from "./Phase1Riley";
+import "../approvedCombat/BranchContact";
+import { playRileyAttack } from "../SeaRileyAttacks";
 import { updateSeaCaptainStance } from "../SeaCaptainArt";
 const globals = window as unknown as Record<string, unknown>;
 globals.Phaser = Phaser;

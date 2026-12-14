@@ -102,7 +102,7 @@ class MainScene extends Phaser.Scene {
         if (G && G.over) clearSave();
         // Resolve combat immediately, but keep the finishing hit on screen until
         // its actual clip completes. Never rebuild/destroy its sprite mid-strike.
-        if (G?.combat?.over && scene.playerBody?.active && scene.playerBody.getData?.("clarityAttackPlaying")) {
+        if (G?.combat?.over && scene.playerBody?.active && (scene.playerBody.getData?.("clarityAttackPlaying") || scene.playerBody.getData?.("contactReviewCancel") || scene.playerBody.getData?.("phase1BranchCancel"))) {
           if (!scene.finishingAttackPending) {
             scene.finishingAttackPending = true;
             scene.updateCombatDisplay(true);
@@ -114,7 +114,7 @@ class MainScene extends Phaser.Scene {
             const waitForSequence = () => {
               // A healing/block follow-up may start on the same completion event.
               scene.time.delayedCall(30, () => {
-                if (scene.playerBody?.active && scene.playerBody.getData?.("clarityAttackPlaying")) {
+                if (scene.playerBody?.active && (scene.playerBody.getData?.("clarityAttackPlaying") || scene.playerBody.getData?.("contactReviewCancel") || scene.playerBody.getData?.("phase1BranchCancel"))) {
                   scene.playerBody.once(Phaser.Animations.Events.ANIMATION_COMPLETE, waitForSequence);
                   return;
                 }
@@ -621,24 +621,25 @@ class MainScene extends Phaser.Scene {
       spr.statusContainer.removeAll(true);
       spr.intentText.setText(e.alive ? getIntent(e) : "💀 Defeated").setVisible(false);
       spr.intentText.setData("readableInfo", null);
-      spr.container.setData("readableInfo", e.alive ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:-145} : null);
+      spr.container.setData("readableInfo", e.alive && !this.playerBody?.getData("contactReviewCancel") ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:-145} : null);
       spr.container.setVisible(true);
       spr.container.setAlpha(e.alive ? 1 : 0.3);
 
       if (animate && prev && prev.enemies[i]){
         const before = prev.enemies[i];
-        const eviscerateImpactAt = Number(this.playerBody.getData("eviscerateImpactTimes")?.[i] || 0);
-        const haymakerDelay = Math.max(0, eviscerateImpactAt - this.time.now, Number(this.playerBody.getData("haymakerImpactAt") || 0) - this.time.now, Number(this.playerBody.getData("megatonImpactAt") || 0) - this.time.now);
-        if (before.hp > e.hp){
+        const eviscerateImpactAt = 0;
+        const haymakerDelay = 0;
+        if (before.hp > e.hp || before.block > e.block){
           const react = () => {
             if (!spr.container.active) return;
             this.flashAndShake(spr.container, spr.body);
-            this.floatingText(spr.container.x, spr.container.y-90, `-${before.hp-e.hp}`, "#ff6b6b");
+            if (before.hp > e.hp) this.floatingText(spr.container.x, spr.container.y-90, `-${before.hp-e.hp}`, "#ff6b6b");
+            else this.floatingText(spr.container.x, spr.container.y-90, `Block -${before.block-e.block}`, "#7ea6c9");
             if (haymakerDelay > 0 && !eviscerateImpactAt) {
               this.tweens.add({ targets:spr.container, x:spr.container.x+26, duration:160, yoyo:true, hold:100 });
             } else if (eviscerateImpactAt) {
               // The approved barrage supplies its own per-punch recoil.
-            } else this.lungeAttack(this.playerContainer, spr.container.x, spr.container.y);
+            } // Approved captain clips own their advance/return; never lunge the parent too.
           };
           if (haymakerDelay > 0) {
             spr.container.setAlpha(1);

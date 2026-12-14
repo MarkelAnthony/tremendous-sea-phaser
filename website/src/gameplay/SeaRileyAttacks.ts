@@ -1,15 +1,11 @@
 import Phaser from "phaser";
+import { PHASE1_TIMING } from "./approvedCombat/Timing";
 
 type Stance = "FourSword" | "FistBlade" | "Entropy";
-type Battle = Phaser.Scene & { enemySprites?: Record<number, { container: Phaser.GameObjects.Container }> };
+type Battle = Phaser.Scene & { enemySprites?: Record<number, { container: Phaser.GameObjects.Container; label?: Phaser.GameObjects.Text }> };
 type Clip = { frames: string[]; durations: number[] };
 const key = (stance: Stance, idle: boolean, i: number): string => `riley-approved-${stance}-${idle ? "idle" : "attack"}-${i}`;
-// User-approved Phase 1 attack timing, promoted from isolated review.
-const timings = {
-  FourSword: [...Array(8).fill(40), ...Array.from({ length: 13 }, (_, i) => [0, 4, 8, 12].includes(i) ? 45 : 33), ...Array(4).fill(45), ...Array(8).fill(40)] as number[],
-  FistBlade: Array(17).fill(65) as number[],
-  Entropy: [70,70,85,90,70,50,110,90,75,65,65,65,65,65,65,65,65],
-};
+// Approved Phase 1 contact playback. Artwork, size and deck anchors stay locked.
 export const rileySwords = (stance: string): { held: string[]; floating: string[] } => stance === "FourSword"
   ? { held: ["red", "green"], floating: ["gold", "blue"] }
   : { held: [], floating: stance === "Entropy" ? ["gold", "gold", "gold", "gold"] : ["red", "green", "blue", "gold"] };
@@ -42,20 +38,35 @@ export function rileyIdle(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite
   return true;
 }
 
-export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: Stance, targetIndex = 0, restore?: (stance: string) => void, onComplete?: () => void): boolean {
+export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: Stance, targetIndex = 0, restore?: (stance: string) => void, onComplete?: () => void, onContact?: (index: number, final: boolean) => void): boolean {
+  const cancelReturn = sprite.getData("contactReviewCancel") as (() => void) | undefined;
   if (sprite.getData("clarityAttackPlaying") || !scene.textures.exists(key(stance, false, 0))) return false;
   const entries = (scene as Battle).enemySprites || {};
   const target = entries[targetIndex];
   if (!target) return false;
+  // Finish the previous return before capturing this attack's home position.
+  // Invalid card/target attempts must not interrupt a return already in progress.
+  cancelReturn?.();
   const home = { x: sprite.x, y: sprite.y, flip: sprite.flipX, depth: sprite.depth };
+  // Child depth cannot lift the attacker above a sibling enemy container.
+  const captainLayer = sprite.parentContainer;
+  const captainDepth = captainLayer?.depth;
+  captainLayer?.setDepth(100);
+  // Hide overhead target labels while the sword silhouettes cross that zone.
+  // Health/block readouts remain visible below the feet throughout.
+  const labels = Object.values(entries).flatMap(entry => entry.label ? [{ node: entry.label, visible: entry.label.visible }] : []);
+  const intents = Object.values(entries).map(entry => ({ node: entry.container, info: entry.container.getData("readableInfo") as unknown }));
+  labels.forEach(({ node }) => node.setVisible(false));
+  intents.forEach(({ node }) => node.setData("readableInfo", null));
   const world = target.container.getWorldTransformMatrix().transformPoint(45, 0);
   const local = sprite.parentContainer ? sprite.parentContainer.getWorldTransformMatrix().applyInverse(world.x, world.y) : world;
   const sign = local.x >= home.x ? 1 : -1;
   const scale = 1.35;
   const strikeX = local.x - sign * (stance === "FourSword" ? 82 : 60) * scale;
-  const contacts = stance === "FourSword" ? [8, 12, 16, 20] : stance === "Entropy" ? [6] : [7];
-  const start = scene.time.now;
-  const durations = timings[stance];
+  const plan = PHASE1_TIMING[stance];
+  const contacts = plan.contacts.map(source => (plan.frames as readonly number[]).indexOf(source) );
+  let reviewElapsed = 0, reviewPrevious = scene.time.now;
+  const durations: readonly number[] = plan.durations;
   const total = durations.reduce((sum, ms) => sum + ms, 0);
   let hits = 0, ended = false;
   sprite.anims.stop();
@@ -69,38 +80,53 @@ export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.
     scene.events.off(Phaser.Scenes.Events.UPDATE, update);
     scene.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
     sprite.off(Phaser.GameObjects.Events.DESTROY, cleanup);
+    labels.forEach(({ node, visible }) => { if (node.active) node.setVisible(visible); });
+    intents.forEach(({ node, info }) => { if (node.active && node.alpha > 0.5) node.setData("readableInfo", info); });
+    if (captainLayer?.active && captainDepth !== undefined) captainLayer.setDepth(captainDepth);
     if (!sprite.active) return;
+    sprite.setData("contactReviewCancel", undefined);
     sprite.setPosition(home.x, home.y).setFlipX(home.flip).setDepth(home.depth).setData("clarityAttackPlaying", false);
-    sprite.setData("rileyAttack", { active: false, stance, hits, returnedHome: true, home, x: sprite.x });
     const next = String(sprite.getData("afterAttackStance") || stance);
     sprite.setData("stance", undefined);
     if (restore) restore(next); else rileyIdle(scene, sprite, next);
+    // Stance restoration can reposition the body. The pre-attack deck anchor wins.
+    sprite.setPosition(home.x, home.y).setFlipX(home.flip).setDepth(home.depth);
+    sprite.setData("rileyAttack", { active: false, stance, hits, returnedHome: true, home, x: sprite.x, y: sprite.y });
     sprite.emit(Phaser.Animations.Events.ANIMATION_COMPLETE);
     if (scene.sys.isActive()) onComplete?.();
   };
   const update = (): void => {
-    const elapsed = scene.time.now - start;
-    if (!sprite.active || elapsed >= total) { cleanup(); return; }
-    const p = elapsed / total;
+    reviewElapsed += (scene.time.now - reviewPrevious) * scene.time.timeScale;
+    reviewPrevious = scene.time.now;
+    const elapsed = Math.min(total - 0.001, reviewElapsed);
+    if (!sprite.active) { cleanup(); return; }
     let frame = 0, frameEnd = durations[0];
     while (frame < durations.length - 1 && elapsed >= frameEnd) frameEnd += durations[++frame];
-    const advanceStart = stance === "FourSword" ? .08 : .27;
-    const advanceEnd = stance === "FourSword" ? .235 : .41;
-    const returnStart = stance === "FourSword" ? .755 : .69;
-    const amount = smooth((p - advanceStart) / (advanceEnd - advanceStart)) * (1 - smooth((p - returnStart) / (1 - returnStart)));
+    const first = durations.slice(0, contacts[0]).reduce((a, b) => a + b, 0);
+    const last = durations.slice(0, contacts[contacts.length - 1]).reduce((a, b) => a + b, 0);
+    const amount = smooth(elapsed / first) * (1 - smooth((elapsed - last) / (total - last)));
     sprite.setX(Phaser.Math.Linear(home.x, strikeX, amount));
     const ax = stance === "FourSword" ? 100 : 60, ay = stance === "FourSword" ? 172 : 124;
-    sprite.setTexture(key(stance, false, frame)).setOrigin(ax / sprite.width, ay / sprite.height).setScale(scale);
+    sprite.setTexture(key(stance, false, plan.frames[frame] - 1)).setOrigin(ax / sprite.width, ay / sprite.height).setScale(scale);
     const reached = contacts.filter(f => f <= frame).length;
     if (reached > hits) {
-      hits = reached;
+      while (hits < reached) {
+        const contact = hits++;
+        const final = hits === contacts.length;
+        sprite.setData("rileyAttack", { active: true, stance, targetIndex, frame: plan.frames[contacts[contact]], hits, home, x: sprite.x, scale, returnedHome: false });
+        if (final) sprite.setData("clarityAttackPlaying", false);
+        onContact?.(contact, final);
+        if (!sprite.active) return;
+      }
       const burst = scene.add.graphics().setDepth(150).lineStyle(3, 0xffe59b);
       const hitWorld = target.container.getWorldTransformMatrix().transformPoint(45, -45);
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; burst.lineBetween(hitWorld.x + Math.cos(a) * 7, hitWorld.y + Math.sin(a) * 7, hitWorld.x + Math.cos(a) * 22, hitWorld.y + Math.sin(a) * 22); }
       scene.tweens.add({ targets: burst, alpha: 0, duration: 180, onComplete: () => burst.destroy() });
     }
-    sprite.setData("rileyAttack", { active: true, stance, targetIndex, frame: frame + 1, hits, home, x: sprite.x, targetX: local.x, scale, returnedHome: false });
+    sprite.setData("rileyAttack", { active: true, stance, targetIndex, frame: plan.frames[frame], hits, home, x: sprite.x, targetX: local.x, scale, returnedHome: false });
+    if (reviewElapsed >= total) cleanup();
   };
+  sprite.setData("contactReviewCancel", cleanup);
   scene.events.on(Phaser.Scenes.Events.UPDATE, update);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
   sprite.once(Phaser.GameObjects.Events.DESTROY, cleanup);

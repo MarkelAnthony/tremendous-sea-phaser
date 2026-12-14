@@ -15,12 +15,22 @@ globals.playSeaClarityAttack = (scene: Phaser.Scene, sprite: Phaser.GameObjects.
   playRileyAttack(scene, sprite, "FourSword", target, next => updateSeaCaptainStance(scene, sprite, next));
 globals.playSeaFistBladeAttack = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, target: number, complete?: () => void) =>
   playRileyAttack(scene, sprite, "FistBlade", target, next => updateSeaCaptainStance(scene, sprite, next), complete);
+// Freeze the old generic clocks independently from the newly approved production clips.
+const timer = window.setInterval(() => {
+  const game = globals.game as Phaser.Game | undefined;
+  if (!game) return;
+  for (const clip of ["fire", "kick"] as const) {
+    const animation = game.anims.get(`branch-approved-${clip}`);
+    if (animation) animation.frames.forEach(frame => { frame.duration = (clip === "fire" ? 100 : 85) - 1; });
+  }
+}, 20);
+window.addEventListener("pagehide", () => clearInterval(timer));
 const errors: string[] = [];
 globals.gameErrors = { getErrors: () => errors };
 window.addEventListener("error", event => errors.push(event.message));
 window.addEventListener("unhandledrejection", event => errors.push(String(event.reason)));
 document.body.classList.add("sea-game");
-for (const file of ["legacy/data.js", "legacy/engine.js", "reviews/phase1-baseline-ui.js", "legacy/phaser-scene.js", "reviews/phase1-controls.js"]) {
+for (const file of ["legacy/data.js", "legacy/engine.js", "reviews/phase1-baseline-ui.js", "reviews/pre-phase1-scene.js", "reviews/phase1-controls.js"]) {
   if (file.includes("phaser-scene")) document.getElementById("app")!.replaceChildren();
   if (file.includes("controls")) await new Promise<void>((resolve, reject) => {
     const start = performance.now();

@@ -49,10 +49,11 @@ export function prepareApprovedBranchClip(scene: Phaser.Scene, sprite: Phaser.Ga
     .setScale(Number(sprite.getData("visibleModelHeight") || 176) / (defense ? 107 : Math.max(1, bottom - top)));
   const animation = `branch-approved-${clip}`;
   if (!scene.anims.exists(animation)) scene.anims.create({ key: animation, frameRate: 1000,
-    frames: sequences[clip].map((_, i) => ({ key: key(clip, i), duration: (clip === "fire" || clip === "block" ? 100 : clip === "idle" || clip === "kick" ? 85 : clip === "shuffle" || clip === "heal" ? 110 : 90) - 1 })),
+    frames: sequences[clip].map((_, i) => ({ key: key(clip, i), duration: (clip === "fire" ? 1000 / 17 : clip === "kick" ? 800 / 13 : clip === "block" ? 100 : clip === "idle" ? 85 : clip === "shuffle" || clip === "heal" ? 110 : 90) - 1 })),
     repeat: movement ? -1 : 0,
   });
   sprite.setData("approvedClip", clip);
+  sprite.anims.timeScale = 1;
   sprite.play(animation);
 }
 

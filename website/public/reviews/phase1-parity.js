@@ -1,6 +1,6 @@
 // Compare complete combat outcomes against the untouched live resolver.
 window.runPhase1Parity=async()=>{
- const source=await(await fetch('legacy/ui.js')).text();
+ const source=await(await fetch('reviews/pre-phase1-ui.js')).text();
  const start=source.indexOf('function resolveCardEffects('),end=source.indexOf('\nfunction endTurn()',start);
  const baseline=Function('return ('+source.slice(start,end).replace('if (G.captainKey === "Branch") {','if (false) {')+')')();
  const originalRender=render;render=()=>{};

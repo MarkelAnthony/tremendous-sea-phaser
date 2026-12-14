@@ -73,7 +73,7 @@ export function createSeaCaptain(scene: Phaser.Scene, captain: string): Phaser.G
 }
 /** Play each approved stance's own idle loop; Four Swords retains its original clip. */
 export function updateSeaCaptainStance(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: string): void {
-  if (sprite.getData("clarityAttackPlaying")) {
+  if (sprite.getData("clarityAttackPlaying") || sprite.getData("contactReviewCancel")) {
     sprite.setData("afterAttackStance", stance);
     return;
   }

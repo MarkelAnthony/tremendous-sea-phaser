@@ -1,3 +1,4 @@
+// Approved Phase 1 resolver: unchanged effects, stepped at animation contacts.
 // ============ GAME STATE ============
 let G = null; // global game state
 
@@ -333,29 +334,47 @@ function playCardOnTarget(enemyIdx){
 }
 
 function playCard(idx, target, isRepeatedPlay){
-  if (!isRepeatedPlay && window.game?.scene.getScenes(true)[0]?.playerBody?.getData?.("clarityAttackPlaying")) return;
+  const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
+  if (!isRepeatedPlay && sprite?.getData("clarityAttackPlaying")) return;
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   if (!card || (!isRepeatedPlay && !affordable(card))) return;
-  const gameAtStart = G, combatAtStart = G.combat;
-  const resolve = () => {
-    // Do not resolve a cancelled animation into a different battle/run.
-    if (G !== gameAtStart || G.combat !== combatAtStart || G.combat.over) return;
-    window.beginBranchCardAnimation?.(card, G.captainKey === "Branch");
-    try { return resolveCardEffects(idx, target, isRepeatedPlay); }
-    finally { window.endBranchCardAnimation?.(); }
-  };
-  const isAttack = card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0;
-  if (isRiley() && isAttack && !G.player.status.noAttack){
-    const scene = window.game?.scene.getScenes(true)[0];
-    const chosen = target || G.combat.enemies.find(enemy => enemy.alive);
-    if (scene?.playerBody && chosen?.alive && window.playSeaRileyDefaultAttack?.(
-      scene, scene.playerBody, G.player.stance, G.combat.enemies.indexOf(chosen), resolve
-    )) return;
+  const attack = card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0 || card.detonate || card.detonateRate || card.doubleThenDetonate || card.dmgFromOwnEnflame;
+  if ((!isRiley() && !isBranch()) || !attack || G.player.status.noAttack) {
+    window.beginBranchCardAnimation?.(card, isBranch());
+    try {
+      const run = resolveCardEffects(idx, target, isRepeatedPlay);
+      while (!run.next().done) {}
+    } finally { window.endBranchCardAnimation?.(); }
+    return;
   }
-  return resolve();
+  const scene = window.game?.scene.getScenes(true)[0];
+  const chosen = target || G.combat.enemies.find(e => e.alive);
+  const runAtStart = G, battleAtStart = G.combat;
+  let generator = null, done = false, pending = null;
+  const advance = (contact, final) => {
+    if (G !== runAtStart || G.combat !== battleAtStart || G.combat.over) return;
+    if (!generator) {
+      window.beginBranchCardAnimation?.(card, isBranch(), true);
+      generator = resolveCardEffects(idx, chosen, isRepeatedPlay, true);
+      const prime = generator.next();
+      done = prime.done; pending = prime.value;
+    }
+    if (!done && (final || !pending?.finalEffects)) {
+      let next = generator.next();
+      while (final && !next.done) next = generator.next();
+      done = next.done; pending = next.value;
+    }
+    if (final) window.endBranchCardAnimation?.();
+    window.contactReviewRecord?.(contact, final);
+    render();
+  };
+  const launch = isRiley() ? window.playContactReviewAttack : window.playPhase1BranchAttack;
+  if (scene?.playerBody && chosen?.alive && launch(scene, sprite, isRiley() ? G.player.stance : card, G.combat.enemies.indexOf(chosen), advance)) return;
+  const run = resolveCardEffects(idx, chosen, isRepeatedPlay);
+  while (!run.next().done) {}
 }
 
-function resolveCardEffects(idx, target, isRepeatedPlay){
+function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false){
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   if (!isRepeatedPlay){
     if (isRiley() && card.locked && G.player.stance !== card.homeStance) return; // safety net
@@ -820,7 +839,7 @@ function resolveCardEffects(idx, target, isRepeatedPlay){
   const aliveEnemies = G.combat.enemies.filter(e=>e.alive);
   const targets = card.aoe ? aliveEnemies : (target ? [target] : []);
 
-  if (G.captainKey === "Branch") {
+  if (!contactDriven && G.captainKey === "Branch") {
     const scene = window.game?.scene.getScenes(true)[0];
     if (scene?.playerBody) {
       const special = (targets.length || card.selfEnflame) && window.playSeaBranchSpecial(scene, scene.playerBody, card, G.combat.enemies.indexOf(target));
@@ -842,7 +861,7 @@ function resolveCardEffects(idx, target, isRepeatedPlay){
     pushLogQuiet(`Consumes ${consumed} Clarity for ${clarityBasedDmg} damage.`);
   }
 
-  for (const t of targets){
+  function* resolveTarget(t){
     if (clarityBasedDmg>0 || card.detonate || card.detonateRate || card.doubleThenDetonate){
       const numHits = card.randomHits || card.hits || 1;
       let totalDealt = 0;
@@ -855,6 +874,7 @@ function resolveCardEffects(idx, target, isRepeatedPlay){
           if (liveTargets.length===0) break;
           hitTarget = liveTargets[Math.floor(Math.random()*liveTargets.length)];
         }
+        yield { hit: hitNum, target: G.combat.enemies.indexOf(hitTarget) };
         const mult = outgoingMultiplier(G.player);
         let baseDmg = clarityBasedDmg*mult*stanceMult;
         if (card.blockConditionalBonus && G.player.block > 0) baseDmg += card.blockConditionalBonus;
@@ -939,6 +959,7 @@ function resolveCardEffects(idx, target, isRepeatedPlay){
         }
         if (!t.alive) break;
       }
+      yield { finalEffects: true };
       let dealt = totalDealt;
       if (card.doubleThenDetonate && t.status.enflame>0){
         t.status.enflame *= 2;
@@ -1115,6 +1136,18 @@ function resolveCardEffects(idx, target, isRepeatedPlay){
     }
   }
 
+  // One generator per target: all AoE targets step within the same contact callback.
+  // Original target body, damage calculations, relics and status rules stay intact.
+  const jobs = targets.map(t => { const run = resolveTarget(t); return {run, next:run.next()}; });
+  while (jobs.some(job => !job.next.done)) {
+    const hits = jobs.some(job => !job.next.done && !job.next.value?.finalEffects);
+    yield hits ? {hit:true} : {finalEffects:true};
+    for (const job of jobs) {
+      if (job.next.done || (hits && job.next.value?.finalEffects)) continue;
+      job.next = job.run.next();
+    }
+  }
+
   pushLogQuiet(`You play ${card.name}.`);
   if (ampDoubleActive){
     G.combat.nextEntropyCardDoubled = false;
@@ -1129,6 +1162,9 @@ function resolveCardEffects(idx, target, isRepeatedPlay){
 }
 
 function endTurn(){
+  if (window.game?.scene.getScenes(true)[0]?.playerBody?.getData("clarityAttackPlaying")) return;
+  window.game?.scene.getScenes(true)[0]?.playerBody?.getData("contactReviewCancel")?.();
+  window.game?.scene.getScenes(true)[0]?.playerBody?.getData("phase1BranchCancel")?.();
   if (window.game?.scene.getScenes(true)[0]?.playerBody?.getData?.("clarityAttackPlaying")) return;
   if (!G.combat || G.combat.phase!=="player") return;
   discardHand(G.deck);

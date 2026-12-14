@@ -1,6 +1,6 @@
 // Isolated Phase 1 audit. Never loaded by the live entry point.
 window.runPhase1ExtendedParity = async (relicMode = 'sample') => {
-  const source = await (await fetch('legacy/ui.js')).text();
+  const source = await (await fetch('reviews/pre-phase1-ui.js')).text();
   const start = source.indexOf('function resolveCardEffects(');
   const end = source.indexOf('\nfunction endTurn()', start);
   if (start < 0 || end < 0) throw new Error('Baseline resolver not found');

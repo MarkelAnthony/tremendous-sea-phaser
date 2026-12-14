@@ -1,11 +1,11 @@
 import Phaser from "phaser";
 import { playBranchPhase4Cast } from "./BranchPhase4Routing";
 import { playApprovedBranchAttack } from "./SeaApprovedBranch";
-import { playWraithfireBolt } from "./SeaWraithfireBolt";
-import { playBranchFury } from "./SeaBranchFury";
-import { playBranchHaymaker } from "./SeaBranchHaymaker";
-import { playBranchMegaton } from "./SeaBranchMegaton";
-import { playBranchEviscerate } from "./SeaBranchEviscerate";
+import { playWraithfireBolt } from "./approvedCombat/SeaWraithfireBolt";
+import { playBranchFury } from "./approvedCombat/SeaBranchFury";
+import { playBranchHaymaker } from "./approvedCombat/SeaBranchHaymaker";
+import { playBranchMegaton } from "./approvedCombat/SeaBranchMegaton";
+import { playBranchEviscerate } from "./approvedCombat/SeaBranchEviscerate";
 import { characterManifest, characterAtlasKey, selectCharacterState } from "../shared/animation";
 
 const BRANCH = "76af08a0-4d26-40fc-b346-558313f02bcb";

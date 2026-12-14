@@ -33,11 +33,12 @@ function support(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, clips: 
     sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, next);
   } else next();
 }
-globals.beginBranchCardAnimation = (card: { name: string; dmg?: number }, branch: boolean): void => {
+globals.beginBranchCardAnimation = (card: { name: string; dmg?: number }, branch: boolean, effectsOnly = false): void => {
   const scene = (globals.game as Phaser.Game | undefined)?.scene.getScenes(true)[0] as FighterScene | undefined;
   const sprite = scene?.playerBody;
   if (!branch || !scene || !sprite?.active || !sprite.getData("approvedBranchArt")) return;
   current = { scene, sprite, card: card.name, block: false, heal: false };
+  if (effectsOnly) return;
   const planned = BRANCH_PHASE4_SUPPORT[card.name];
   if (planned) support(scene, sprite, [planned], card.name);
   else if (/kick/i.test(card.name)) playApprovedBranchAttack(scene, sprite, "kick", card.name);
