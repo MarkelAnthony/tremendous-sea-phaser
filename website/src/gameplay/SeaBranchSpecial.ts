@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { playBranchPhase4Cast } from "./BranchPhase4Routing";
 import { playApprovedBranchAttack } from "./SeaApprovedBranch";
 import { playWraithfireBolt } from "./SeaWraithfireBolt";
 import { playBranchFury } from "./SeaBranchFury";
@@ -23,6 +24,7 @@ const specials: Record<string, string> = {
 
 /** Explicit heavy-card routing takes priority over generic punch/burn keywords. */
 export function playSeaBranchSpecial(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, card: { name: string }, targetIndex: number = 0): boolean {
+  if (sprite.getData("captain") === "Branch" && playBranchPhase4Cast(scene, sprite, card.name)) return true;
   const kind = specials[card.name];
   if (sprite.getData("captain") !== "Branch" || !kind || sprite.getData("clarityAttackPlaying")) return false;
   if (card.name === "Wildfire Haymaker" && sprite.getData("approvedBranchArt")) return playBranchHaymaker(scene, sprite, targetIndex);

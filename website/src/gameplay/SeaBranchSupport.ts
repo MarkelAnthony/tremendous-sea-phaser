@@ -2,11 +2,13 @@ import Phaser from "phaser";
 import { prepareApprovedBranchClip, type BranchClip } from "./SeaBranchApprovedClips";
 import { playApprovedBranchAttack } from "./SeaApprovedBranch";
 
+import { BRANCH_PHASE4_SUPPORT, playBranchPhase4Cast } from "./BranchPhase4Routing";
+
 type FighterScene = Phaser.Scene & { playerBody?: Phaser.GameObjects.Sprite };
 const globals = window as unknown as Record<string, unknown>;
 let current: { scene: FighterScene; sprite: Phaser.GameObjects.Sprite; block: boolean; heal: boolean; card: string } | undefined;
 const history: { clip: string; card: string; time: number }[] = [];
-globals.playSeaBranchFallback = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, card: string) => playApprovedBranchAttack(scene, sprite, "punch", card);
+globals.playSeaBranchFallback = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, card: string) => playBranchPhase4Cast(scene, sprite, card) || playApprovedBranchAttack(scene, sprite, "punch", card);
 function record(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, clip: string, card: string): void {
   history.push({ clip, card, time: scene.time.now });
   if (history.length > 80) history.shift();
@@ -36,7 +38,9 @@ globals.beginBranchCardAnimation = (card: { name: string; dmg?: number }, branch
   const sprite = scene?.playerBody;
   if (!branch || !scene || !sprite?.active || !sprite.getData("approvedBranchArt")) return;
   current = { scene, sprite, card: card.name, block: false, heal: false };
-  if (/kick/i.test(card.name)) playApprovedBranchAttack(scene, sprite, "kick", card.name);
+  const planned = BRANCH_PHASE4_SUPPORT[card.name];
+  if (planned) support(scene, sprite, [planned], card.name);
+  else if (/kick/i.test(card.name)) playApprovedBranchAttack(scene, sprite, "kick", card.name);
 };
 globals.noteBranchCardEffect = (kind: "block" | "heal"): void => {
   if (current) current[kind] = true;
@@ -48,8 +52,8 @@ globals.endBranchCardAnimation = (): void => {
   const { scene, sprite, card } = action;
   if (sprite.getData("clarityAttackPlaying")) record(scene, sprite, String(sprite.getData("approvedClip")), card);
   const clips: BranchClip[] = [];
-  if (action.block) clips.push("block");
-  if (action.heal) clips.push("heal");
+  if (action.block && BRANCH_PHASE4_SUPPORT[card] !== "block") clips.push("block");
+  if (action.heal && BRANCH_PHASE4_SUPPORT[card] !== "heal") clips.push("heal");
   if (clips.length) support(scene, sprite, clips, card);
 };
 globals.branchAnimationState = () => {

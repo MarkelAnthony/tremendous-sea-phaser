@@ -2,7 +2,7 @@ import type Phaser from "phaser";
 import { playApprovedBranchAttack } from "./SeaApprovedBranch";
 import type { BranchClip } from "./SeaBranchApprovedClips";
 
-/** Approved Phase 4 assignments. Imported by the isolated review only. */
+/** Approved Phase 4 assignments. Promoted to live gameplay after user release approval. */
 export const BRANCH_PHASE4_CAST = new Set([
   "Solar Flare", "Arcane Cinder", "Mystic Detonation", "Piercing Hex", "Dark Flame",
   "Phoenix Rebirth", "Phoenix Cascade", "Wraith's Grasp", "Burn Bomb", "Lung Smoke",

@@ -336,9 +336,23 @@ function playCard(idx, target, isRepeatedPlay){
   if (!isRepeatedPlay && window.game?.scene.getScenes(true)[0]?.playerBody?.getData?.("clarityAttackPlaying")) return;
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   if (!card || (!isRepeatedPlay && !affordable(card))) return;
-  window.beginBranchCardAnimation?.(card, G.captainKey === "Branch");
-  try { return resolveCardEffects(idx, target, isRepeatedPlay); }
-  finally { window.endBranchCardAnimation?.(); }
+  const gameAtStart = G, combatAtStart = G.combat;
+  const resolve = () => {
+    // Do not resolve a cancelled animation into a different battle/run.
+    if (G !== gameAtStart || G.combat !== combatAtStart || G.combat.over) return;
+    window.beginBranchCardAnimation?.(card, G.captainKey === "Branch");
+    try { return resolveCardEffects(idx, target, isRepeatedPlay); }
+    finally { window.endBranchCardAnimation?.(); }
+  };
+  const isAttack = card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0;
+  if (isRiley() && isAttack && !G.player.status.noAttack){
+    const scene = window.game?.scene.getScenes(true)[0];
+    const chosen = target || G.combat.enemies.find(enemy => enemy.alive);
+    if (scene?.playerBody && chosen?.alive && window.playSeaRileyDefaultAttack?.(
+      scene, scene.playerBody, G.player.stance, G.combat.enemies.indexOf(chosen), resolve
+    )) return;
+  }
+  return resolve();
 }
 
 function resolveCardEffects(idx, target, isRepeatedPlay){
@@ -840,11 +854,6 @@ function resolveCardEffects(idx, target, isRepeatedPlay){
           const liveTargets = G.combat.enemies.filter(en=>en.alive);
           if (liveTargets.length===0) break;
           hitTarget = liveTargets[Math.floor(Math.random()*liveTargets.length)];
-        }
-        // Default stance animation; explicitly dedicated animations retain priority.
-        if (isRiley() && clarityBasedDmg > 0){
-          const scene = window.game?.scene.getScenes(true)[0];
-          if (scene?.playerBody) window.playSeaRileyDefaultAttack?.(scene, scene.playerBody, G.player.stance, G.combat.enemies.indexOf(hitTarget));
         }
         const mult = outgoingMultiplier(G.player);
         let baseDmg = clarityBasedDmg*mult*stanceMult;
@@ -2441,12 +2450,8 @@ function healPlayer(amount){
   if (G.player.hp > before && G.combat){ G.combat.healedThisTurn = true; }
   return G.player.hp - before;
 }
-function gainClarity(n, fromAttack = false){
+function gainClarity(n){
   if (!isRiley() || !G.combat) return;
-  if (fromAttack && n > 0 && G.player.stance === "FourSword"){
-    const scene = window.game?.scene.getScenes(true)[0];
-    if (scene?.playerBody) window.playSeaClarityAttack(scene, scene.playerBody);
-  }
   if (G.player.stance === "Entropy" && !G.player.unbrokenFocusActive) return; // no generation in Entropy unless Unbroken Focus is active (Moment of Clarity is the other exception, handled separately)
   G.player.clarity += n;
   G.combat.clarityGeneratedThisTurn = true;
@@ -2505,6 +2510,7 @@ function onStanceSwitchTracking(){
   }
 }
 function switchStance(to){
+  if (window.game?.scene.getScenes(true)[0]?.playerBody?.getData?.("clarityAttackPlaying")) return;
   if (!isRiley() || !G.combat) return;
   if (G.player.stance === "Entropy" && to !== "Entropy") return; // can't voluntarily leave Entropy; only usage-based exit works
   if (G.player.stance !== to){

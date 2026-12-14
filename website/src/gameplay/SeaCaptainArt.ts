@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { preloadRileyAttacks, rileyIdle, playRileyAttack } from "./SeaRileyAttacks";
+import { preloadRileyAttacks, rileyIdle, playRileyAttack, rileySwords } from "./SeaRileyAttacks";
 import { preloadWraithfireBolt } from "./SeaWraithfireBolt";
 import { preloadBranchFury } from "./SeaBranchFury";
 import { preloadBranchHaymaker } from "./SeaBranchHaymaker";
@@ -120,9 +120,9 @@ export function updateSeaCaptainStance(scene: Phaser.Scene, sprite: Phaser.GameO
     sprite.play(animationKey);
   }
   sprite.setData("stance", stance);
-  sprite.setData("swords", stance === "FourSword" ? { held: ["red", "green"], floating: ["blue"] } : { held: [], floating: stance === "Entropy" ? ["gold", "gold", "gold"] : ["red", "green", "blue"] });
+  sprite.setData("swords", rileySwords(stance));
 }
-/** A damage-based Clarity gain is the shared trigger for every Four Sword attack. */
+/** Explicit approved Four Sword attack; Clarity gains no longer trigger animation. */
 export function playSeaClarityAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, targetIndex = 0): void {
   if (sprite.getData("stance") === "FistBlade") return;
   playRileyAttack(scene, sprite, "FourSword", targetIndex, stance => updateSeaCaptainStance(scene, sprite, stance));
@@ -134,9 +134,9 @@ globals.updateSeaCaptainStance = updateSeaCaptainStance;
 
 globals.playSeaClarityAttack = playSeaClarityAttack;
 
-/** Play the approved punch when a Fist Blade attack receives its home-stance boost. */
-export function playSeaFistBladeAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, targetIndex = 0): void {
-  playRileyAttack(scene, sprite, "FistBlade", targetIndex, stance => updateSeaCaptainStance(scene, sprite, stance));
+/** Explicit approved Fist Blade attack, including fully blocked attack cards. */
+export function playSeaFistBladeAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, targetIndex = 0, onComplete?: () => void): boolean {
+  return playRileyAttack(scene, sprite, "FistBlade", targetIndex, stance => updateSeaCaptainStance(scene, sprite, stance), onComplete);
 }
 globals.playSeaFistBladeAttack = playSeaFistBladeAttack;
 
@@ -176,13 +176,14 @@ globals.previewBranchAttack = (attackName: string) => {
   return !!scene?.playerBody && playSeaBranchPunch(scene, scene.playerBody, attackName);
 };
 
-globals.playSeaRileyDefaultAttack = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: string, targetIndex: number) => {
-  if (stance === "FourSword" || stance === "FistBlade") return playRileyAttack(scene, sprite, stance, targetIndex, next => updateSeaCaptainStance(scene, sprite, next));
+globals.playSeaRileyDefaultAttack = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: string, targetIndex: number, onComplete?: () => void) => {
+  if (stance === "FistBlade") return playSeaFistBladeAttack(scene, sprite, targetIndex, onComplete);
+  if (stance === "FourSword" || stance === "Entropy") return playRileyAttack(scene, sprite, stance, targetIndex, next => updateSeaCaptainStance(scene, sprite, next), onComplete);
   return false;
 };
 globals.previewRileyAttack = (stance: string, targetIndex = 0) => {
   const scene = (globals.game as Phaser.Game | undefined)?.scene.getScenes(true)[0] as (Phaser.Scene & { playerBody?: Phaser.GameObjects.Sprite }) | undefined;
-  if (!scene?.playerBody || scene.playerBody.getData("captain") !== "Riley" || (stance !== "FourSword" && stance !== "FistBlade")) return false;
+  if (!scene?.playerBody || scene.playerBody.getData("captain") !== "Riley" || (stance !== "FourSword" && stance !== "FistBlade" && stance !== "Entropy")) return false;
   updateSeaCaptainStance(scene, scene.playerBody, stance);
   return playRileyAttack(scene, scene.playerBody, stance, targetIndex, next => updateSeaCaptainStance(scene, scene.playerBody!, next));
 };
