@@ -31,4 +31,6 @@ Open `/riley-phase2-review.html` through Vite. This entry is intentionally not a
 - Local screenshot inspected: battlefield and Riley visible on deck; review controls did not cover combatants. Enemies are review dummy rectangles.
 
 ## Release status
-NOT deployed. No new hosted version created. Live runtime and root RILEY_CANON.md untouched. This local review is not accessible from the public preview URL until the user authorizes publishing a review page. Phase 2 is not approved for live integration.
+User authorized publishing the isolated review page only. Published at /riley-phase2-review.html; live entry, live runtime, and root RILEY_CANON.md remain untouched. Phase 2 is not approved for live integration.
+
+Hosted browser verification: Four Sword and Fist Blade kept both enemies at 200 HP while busy, then damaged only selected target 2 (179 and 186 HP respectively). Fully blocked Four Sword animated with HP remaining 200/200. Four contacts retained; both attacks returned home. Scale remained 1.35 and feetY remained 75; visual check showed feet aligned with deck. Slow-motion button toggled to quarter speed. No visible errors. Six regression tests passed.
