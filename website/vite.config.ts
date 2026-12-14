@@ -6,5 +6,11 @@ export default defineConfig({
     outDir: "out",
     emptyOutDir: true,
     sourcemap: true,
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        rileyPhase2Review: "riley-phase2-review.html",
+      },
+    },
   },
 });

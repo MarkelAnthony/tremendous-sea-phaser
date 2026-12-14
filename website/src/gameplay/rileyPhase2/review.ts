@@ -19,7 +19,7 @@ for (const name of ["data", "engine", "ui", "phaser-scene", "controls"]) {
 }
 const banner = document.createElement("div");
 banner.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#172735;color:#e2e8f0;padding:8px;text-align:center;font:13px sans-serif";
-banner.textContent = "PHASE 2 · LOCAL REVIEW ONLY · Live game unchanged · Four Sword 1.297s / Fist Blade 1.105s · Entropy attack not added";
+banner.textContent = "PHASE 2 · ISOLATED REVIEW ONLY · Live game unchanged · Four Sword 1.297s / Fist Blade 1.105s · Entropy attack not added";
 document.body.append(banner);
 const slow = document.createElement("button");
 slow.textContent = "Slow motion: off";
