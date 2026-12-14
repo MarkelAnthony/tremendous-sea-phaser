@@ -24,3 +24,38 @@ panel.querySelector('#play').onclick=window.playContactReview;
 panel.querySelector('#slow').onclick=e=>{slow=!slow;const s=window.game.scene.getScenes(true)[0];s.time.timeScale=slow?.25:1;s.anims.globalTimeScale=slow?.25:1;s.tweens.timeScale=slow?.25:1;e.target.textContent='¼ speed: '+(slow?'on':'off');};
 setInterval(()=>{const s=window.playtest();panel.querySelector('#state').textContent=`${s.busy?'INPUT LOCKED':'INPUT READY'} · HP ${s.hp?.join(' / ')} · Block ${s.block?.join(' / ')} · Hand ${s.hand} · Scale ${s.scale} · ${s.attack?.active?'return/attack':'home'}`;panel.querySelector('#events').textContent=JSON.stringify(history,null,2);},50);
 window.setupContactReview();
+
+// Deterministic return-home regression: same approved sprite and isolated attack module.
+window.checkRileyReturn = async (stance = 'FourSword', chain = false) => {
+ window.setupContactReview(stance, 'rps2', 0, 999);
+ const scene = window.game.scene.getScenes(true)[0], body = scene.playerBody;
+ const home = {x:body.x,y:body.y,scaleX:body.scaleX,scaleY:body.scaleY};
+ const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+ const completed = [];
+ let chained = false;
+ const launch = () => window.playContactReviewAttack(scene,body,stance,0,(_index,final)=>{
+   if(final && chain && !chained){chained=true;queueMicrotask(launch);}
+ });
+ if(!launch()) throw Error('Attack did not start');
+ for(let i=0;i<160;i++){
+   await wait(25);
+   const attack = body.getData('rileyAttack');
+   if(!body.active) throw Error('Riley body destroyed');
+   if(!attack?.active){completed.push({x:body.x,y:body.y,scaleX:body.scaleX,scaleY:body.scaleY});break;}
+ }
+ const end = completed[0];
+ const result = {stance,chain,chained,home,end,pass:!!end && (!chain || chained) && Object.keys(home).every(k=>home[k]===end[k])};
+ window.rileyReturnResults = [...(window.rileyReturnResults || []),result];
+ return result;
+};
+const returnCheck = document.createElement('button');
+returnCheck.textContent = 'Check all stance returns';
+returnCheck.onclick = async () => {
+ returnCheck.disabled=true; returnCheck.textContent='Checking returns…';
+ try { window.rileyReturnResults=[];
+ for(const stance of ['FourSword','FistBlade','Entropy']) for(const chain of [false,true]) await window.checkRileyReturn(stance,chain);
+ const passed=window.rileyReturnResults.filter(r=>r.pass).length;
+ returnCheck.textContent=`Return checks: ${passed}/6 passed`;
+ } catch(e) {returnCheck.textContent='Return check failed: '+e.message;} finally {returnCheck.disabled=false;}
+};
+panel.querySelector('#slow').after(returnCheck);

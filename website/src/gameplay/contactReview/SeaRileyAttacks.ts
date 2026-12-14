@@ -40,11 +40,13 @@ export function rileyIdle(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite
 
 export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: Stance, targetIndex = 0, restore?: (stance: string) => void, onComplete?: () => void, onContact?: (index: number, final: boolean) => void): boolean {
   const cancelReturn = sprite.getData("contactReviewCancel") as (() => void) | undefined;
-  if (!sprite.getData("clarityAttackPlaying")) cancelReturn?.();
   if (sprite.getData("clarityAttackPlaying") || !scene.textures.exists(key(stance, false, 0))) return false;
   const entries = (scene as Battle).enemySprites || {};
   const target = entries[targetIndex];
   if (!target) return false;
+  // Finish the previous return before capturing this attack's home position.
+  // Invalid card/target attempts must not interrupt a return already in progress.
+  cancelReturn?.();
   const home = { x: sprite.x, y: sprite.y, flip: sprite.flipX, depth: sprite.depth };
   const world = target.container.getWorldTransformMatrix().transformPoint(45, 0);
   const local = sprite.parentContainer ? sprite.parentContainer.getWorldTransformMatrix().applyInverse(world.x, world.y) : world;
@@ -70,10 +72,12 @@ export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.
     if (!sprite.active) return;
     sprite.setData("contactReviewCancel", undefined);
     sprite.setPosition(home.x, home.y).setFlipX(home.flip).setDepth(home.depth).setData("clarityAttackPlaying", false);
-    sprite.setData("rileyAttack", { active: false, stance, hits, returnedHome: true, home, x: sprite.x });
     const next = String(sprite.getData("afterAttackStance") || stance);
     sprite.setData("stance", undefined);
     if (restore) restore(next); else rileyIdle(scene, sprite, next);
+    // Stance restoration can reposition the body. The pre-attack deck anchor wins.
+    sprite.setPosition(home.x, home.y).setFlipX(home.flip).setDepth(home.depth);
+    sprite.setData("rileyAttack", { active: false, stance, hits, returnedHome: true, home, x: sprite.x, y: sprite.y });
     sprite.emit(Phaser.Animations.Events.ANIMATION_COMPLETE);
     if (scene.sys.isActive()) onComplete?.();
   };
