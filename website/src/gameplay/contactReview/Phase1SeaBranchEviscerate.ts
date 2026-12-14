@@ -11,6 +11,9 @@ const launches = [
   { f: 48, hand: "left", target: 2, finish: true },
 ];
 
+/** All targets resolve together at the final overall glove impact, not during recovery. */
+export const EVISCERATE_FINAL_IMPACT_MS = Math.max(...launches.map(launch => launch.f + 6)) * 50;
+
 /** The approved v8b canvas choreography, using the already-loaded original glove pixels. */
 export function playBranchEviscerate(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite): boolean {
   const targets = Object.entries((scene as Battle).enemySprites || {})
@@ -38,9 +41,8 @@ export function playBranchEviscerate(scene: Phaser.Scene, sprite: Phaser.GameObj
   let finished = false;
   const hitTargets = new Set<number>();
   const impactTimes: Record<number, number> = {};
-  targets.forEach((target, i) => {
-    const final = launches.filter(launch => launch.target % targets.length === i).reduce((last, launch) => Math.max(last, launch.f + 6), 0);
-    impactTimes[target.index] = scene.time.now + final * 50;
+  targets.forEach(target => {
+    impactTimes[target.index] = scene.time.now + EVISCERATE_FINAL_IMPACT_MS;
   });
   sprite.anims.stop();
   sprite.setVisible(false).setData("clarityAttackPlaying", true).setData("approvedClip", "eviscerate");

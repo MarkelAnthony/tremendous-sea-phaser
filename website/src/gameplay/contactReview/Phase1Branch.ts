@@ -6,7 +6,7 @@ import { playApprovedBranchAttack } from "../SeaApprovedBranch";
 
 import { playBranchHaymaker } from "./Phase1SeaBranchHaymaker";
 import { playBranchMegaton } from "./Phase1SeaBranchMegaton";
-import { playBranchEviscerate } from "./Phase1SeaBranchEviscerate";
+import { EVISCERATE_FINAL_IMPACT_MS, playBranchEviscerate } from "./Phase1SeaBranchEviscerate";
 import { playBranchFury } from "./Phase1SeaBranchFury";
 import { playWraithfireBolt } from "./Phase1SeaWraithfireBolt";
 
@@ -33,7 +33,7 @@ function play(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, card: Card
   const name = card.name;
   const points = name === "Wildfire Haymaker" ? [11000 / 12]
     : name === "Fireball Candy - Megaton" ? [2000]
-    : name === "Fireball Candy - Eviscerate" ? [2700]
+    : name === "Fireball Candy - Eviscerate" ? [EVISCERATE_FINAL_IMPACT_MS]
     : name === "Branch's Fury" ? [3220]
     : name === "Wraithfire Bolt" ? [660]
     : clip === "kick" ? [510] : clip === "jab" ? [180] : clip === "fire" ? [800] : [360];
