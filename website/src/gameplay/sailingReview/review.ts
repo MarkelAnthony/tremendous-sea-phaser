@@ -21,7 +21,7 @@ function text(label:string,y:number,size=12,heading=false):void {
 function rect(x:number,y:number,w:number,h:number,c:string):void{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
 function render():void {
  const t=elapsed%2600, pose=Math.floor(t/240)%4;
- rect(0,0,640,360,colors[0]);rect(0,112,640,88,colors[1]);rect(0,200,640,160,colors[3]);
+ rect(0,0,640,360,colors[0]);rect(0,112,640,248,colors[3]);
  for(const [x,y,w] of [[25,97,93],[284,134,120],[493,104,81]]){rect(x,y,w,3,colors[4]);rect(x+12,y-3,w-26,3,colors[4]);}
  rect(0,199,640,1,colors[4]);
  for(let row=0;row<9;row++)for(let col=0;col<7;col++){
