@@ -12,6 +12,7 @@ export default defineConfig({
         rileyPhase2Review: "riley-phase2-review.html",
         branchPhase4Review: "branch-phase4-playback.html",
         combinedReview: "combined-animation-review.html",
+        contactIntegrationReview: "contact-integration-review.html",
       },
     },
   },
