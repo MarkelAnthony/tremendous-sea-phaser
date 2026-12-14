@@ -346,18 +346,18 @@ function playCard(idx, target, isRepeatedPlay){
   const scene = window.game?.scene.getScenes(true)[0];
   const chosen = target || G.combat.enemies.find(e => e.alive);
   const runAtStart = G, battleAtStart = G.combat;
-  let generator = null, done = false;
+  let generator = null, done = false, pending = null;
   const advance = (contact, final) => {
-    if (done || G !== runAtStart || G.combat !== battleAtStart || G.combat.over) return;
+    if (G !== runAtStart || G.combat !== battleAtStart || G.combat.over) return;
     if (!generator) {
       generator = resolveCardEffects(idx, chosen, isRepeatedPlay);
       const prime = generator.next();
-      done = prime.done;
+      done = prime.done; pending = prime.value;
     }
-    if (!done) {
+    if (!done && (final || !pending?.finalEffects)) {
       let next = generator.next();
       while (final && !next.done) next = generator.next();
-      done = next.done;
+      done = next.done; pending = next.value;
     }
     window.contactReviewRecord?.(contact, final);
     render();
