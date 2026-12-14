@@ -1,11 +1,19 @@
 import Phaser from "phaser";
 import "../../styles.css";
 import "../startSea";
-
+import { playRileyAttack } from "./BaselineRiley";
+import { updateSeaCaptainStance } from "../SeaCaptainArt";
 
 
 const globals = window as unknown as Record<string, unknown>;
 globals.Phaser = Phaser;
+// Override only this review document's globals; production imports stay untouched.
+globals.playSeaRileyDefaultAttack = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: "FourSword" | "FistBlade" | "Entropy", target: number, complete?: () => void) =>
+  playRileyAttack(scene, sprite, stance, target, next => updateSeaCaptainStance(scene, sprite, next), complete);
+globals.playSeaClarityAttack = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, target: number) =>
+  playRileyAttack(scene, sprite, "FourSword", target, next => updateSeaCaptainStance(scene, sprite, next));
+globals.playSeaFistBladeAttack = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, target: number, complete?: () => void) =>
+  playRileyAttack(scene, sprite, "FistBlade", target, next => updateSeaCaptainStance(scene, sprite, next), complete);
 const errors: string[] = [];
 globals.gameErrors = { getErrors: () => errors };
 window.addEventListener("error", event => errors.push(event.message));

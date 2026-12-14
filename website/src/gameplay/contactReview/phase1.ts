@@ -13,7 +13,7 @@ globals.gameErrors = { getErrors: () => errors };
 window.addEventListener("error", event => errors.push(event.message));
 window.addEventListener("unhandledrejection", event => errors.push(String(event.reason)));
 document.body.classList.add("sea-game");
-for (const file of ["legacy/data.js", "legacy/engine.js", "reviews/phase1-ui.js", "reviews/phase1-scene.js", "reviews/phase1-controls.js", "reviews/phase1-parity.js"]) {
+for (const file of ["legacy/data.js", "legacy/engine.js", "reviews/phase1-ui.js", "reviews/phase1-scene.js", "reviews/phase1-controls.js", "reviews/phase1-parity.js", "reviews/phase1-validation.js"]) {
   if (file.includes("phase1-scene")) document.getElementById("app")!.replaceChildren();
   if (file.includes("controls")) await new Promise<void>((resolve, reject) => {
     const start = performance.now();

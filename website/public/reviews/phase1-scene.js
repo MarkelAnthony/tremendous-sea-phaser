@@ -621,7 +621,7 @@ class MainScene extends Phaser.Scene {
       spr.statusContainer.removeAll(true);
       spr.intentText.setText(e.alive ? getIntent(e) : "💀 Defeated").setVisible(false);
       spr.intentText.setData("readableInfo", null);
-      spr.container.setData("readableInfo", e.alive ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:-145} : null);
+      spr.container.setData("readableInfo", e.alive && !this.playerBody?.getData("contactReviewCancel") ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:-145} : null);
       spr.container.setVisible(true);
       spr.container.setAlpha(e.alive ? 1 : 0.3);
 

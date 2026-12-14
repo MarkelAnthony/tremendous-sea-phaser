@@ -51,7 +51,9 @@ export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.
   // Hide overhead target labels while the sword silhouettes cross that zone.
   // Health/block readouts remain visible below the feet throughout.
   const labels = Object.values(entries).flatMap(entry => entry.label ? [{ node: entry.label, visible: entry.label.visible }] : []);
+  const intents = Object.values(entries).map(entry => ({ node: entry.container, info: entry.container.getData("readableInfo") as unknown }));
   labels.forEach(({ node }) => node.setVisible(false));
+  intents.forEach(({ node }) => node.setData("readableInfo", null));
   const world = target.container.getWorldTransformMatrix().transformPoint(45, 0);
   const local = sprite.parentContainer ? sprite.parentContainer.getWorldTransformMatrix().applyInverse(world.x, world.y) : world;
   const sign = local.x >= home.x ? 1 : -1;
@@ -75,6 +77,7 @@ export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.
     scene.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
     sprite.off(Phaser.GameObjects.Events.DESTROY, cleanup);
     labels.forEach(({ node, visible }) => { if (node.active) node.setVisible(visible); });
+    intents.forEach(({ node, info }) => { if (node.active && node.alpha > 0.5) node.setData("readableInfo", info); });
     if (!sprite.active) return;
     sprite.setData("contactReviewCancel", undefined);
     sprite.setPosition(home.x, home.y).setFlipX(home.flip).setDepth(home.depth).setData("clarityAttackPlaying", false);
