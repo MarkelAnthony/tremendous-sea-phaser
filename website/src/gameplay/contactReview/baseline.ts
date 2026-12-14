@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import "../../styles.css";
 import "../startSea";
+import "./BaselineBranch";
 import { playRileyAttack } from "./BaselineRiley";
 import { updateSeaCaptainStance } from "../SeaCaptainArt";
 
