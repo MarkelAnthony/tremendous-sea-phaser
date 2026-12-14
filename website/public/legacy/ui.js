@@ -334,11 +334,24 @@ function playCardOnTarget(enemyIdx){
 }
 
 function playCard(idx, target, isRepeatedPlay){
+  const card = isRepeatedPlay ? idx : G.deck.hand[idx];
+  const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
+  if (!card || (!isRepeatedPlay && (sprite?.getData("clarityAttackPlaying") || !affordable(card)))) return;
+  const before = G.combat?.thisTurnCardNames.length;
+  const wasPlaying = window.rileyPlayingCard;
+  window.rileyPlayingCard = isRiley();
+  try { playCardWithContacts(idx, target, isRepeatedPlay); }
+  finally { window.rileyPlayingCard = wasPlaying; }
+  const attack = card.name === "Fraying Edge" || card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0;
+  if (isRiley() && !attack && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) window.rileyIdleCue?.(G.player.stance);
+}
+
+function playCardWithContacts(idx, target, isRepeatedPlay){
   const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
   if (!isRepeatedPlay && sprite?.getData("clarityAttackPlaying")) return;
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   if (!card || (!isRepeatedPlay && !affordable(card))) return;
-  const attack = card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0 || card.detonate || card.detonateRate || card.doubleThenDetonate || card.dmgFromOwnEnflame;
+  const attack = (isRiley() && card.name === "Fraying Edge") || card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0 || card.detonate || card.detonateRate || card.doubleThenDetonate || card.dmgFromOwnEnflame;
   if ((!isRiley() && !isBranch()) || !attack || G.player.status.noAttack) {
     window.beginBranchCardAnimation?.(card, isBranch());
     try {
@@ -862,6 +875,8 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   }
 
   function* resolveTarget(t){
+    // Pure Bleed setup resolves at the final approved stance-attack contact.
+    if (isRiley() && card.name === "Fraying Edge" && contactDriven) yield { finalEffects: true };
     if (clarityBasedDmg>0 || card.detonate || card.detonateRate || card.doubleThenDetonate){
       const numHits = card.randomHits || card.hits || 1;
       let totalDealt = 0;

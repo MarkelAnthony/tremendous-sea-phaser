@@ -8,7 +8,7 @@ const key = (stance: Stance, idle: boolean, i: number): string => `riley-approve
 // Approved Phase 1 contact playback. Artwork, size and deck anchors stay locked.
 export const rileySwords = (stance: string): { held: string[]; floating: string[] } => stance === "FourSword"
   ? { held: ["red", "green"], floating: ["gold", "blue"] }
-  : { held: [], floating: stance === "Entropy" ? ["gold", "gold", "gold", "gold"] : ["red", "green", "blue", "gold"] };
+  : { held: [], floating: stance === "Entropy" ? ["gold", "gold", "gold", "gold"] : [] };
 
 export function preloadRileyAttacks(scene: Phaser.Scene): void {
   for (const stance of ["FourSword", "FistBlade", "Entropy"] as Stance[]) {

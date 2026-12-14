@@ -4,6 +4,7 @@ import "./SeaBranchBurn";
 import "./SeaBranchSpecial";
 import "./SeaBranchSupport";
 import "./approvedCombat/install";
+import "./SeaRileyCardCues";
 import "./SeaParchmentCards";
 import "./SeaVoyageChart";
 import { mountSeaReadability } from "./SeaReadableCombat";

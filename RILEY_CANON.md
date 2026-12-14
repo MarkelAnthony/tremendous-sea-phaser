@@ -69,3 +69,12 @@ stance-specific anchors, advance/contact/return choreography and approved idles
 remain unchanged. Damage is resolved on contact with input release on final contact.
 No new art, card values or effects. Phase 2 coverage/metadata/entry animation work
 is still a separate review stage, not part of this release.
+
+## Approved Phase 2 live integration
+User authorized integration and publication after approving the isolated proposal;
+card-tester steps are retired. Live cards now restart approved current/destination
+stance idles for support cues. Fraying Edge uses the unchanged Phase 1 stance
+attack and applies its existing Bleed at final contact, adding no direct damage.
+Entropy entry uses source frames 1,3,...,33 at 50 ms each (850 ms), original
+pixels, scale and anchor. Fist Blade sword metadata is empty; Four Sword and
+Entropy metadata retain their canonical colours. Phase 1 attacks are unchanged.
