@@ -1,6 +1,6 @@
 # Phase 2 isolated review
 
-Status: approved for isolated implementation only. Do not deploy or change live entry points.
+Status: user authorized publishing the isolated review page. Live game entry points and routing remain unchanged.
 
 Scope: full Riley card coverage using approved stance attacks and idle cues; Fraying Edge uses an attack without added damage; shortened Entropy entry under one second; canon sword metadata. Preserve Phase 1 timing, original pixels, scale, anchors and choreography. No generation.
 
@@ -19,4 +19,4 @@ The review must import current live implementations before applying review-only 
 - Screenshot check: toolbar separated from battle, Riley feet meet deck. Existing encounter-label clutter is not changed in this phase.
 - Entropy sheet visually shows four blades restored by frame 13 through 17; frames 2–3 obscure Riley during merge, frame 6 partly obscures her during slash. Drawn foot jitter remains. No artwork/polish applied; fixed anchors do not remove source-art jitter.
 
-Not deployed, published or versioned. Saved as source-only draft. Local review URL: http://localhost:5173/riley-phase2-review.html (not a public URL).
+Published review URL: https://tremendous-sea.pixellab.run/riley-phase2-review.html. Publication is review-only; Phase 2 is not integrated into live battles.
