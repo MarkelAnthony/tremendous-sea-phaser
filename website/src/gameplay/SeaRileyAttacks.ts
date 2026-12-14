@@ -51,7 +51,11 @@ export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.
   // Child depth cannot lift the attacker above a sibling enemy container.
   const captainLayer = sprite.parentContainer;
   const captainDepth = captainLayer?.depth;
+  const arenaLayer = captainLayer?.parentContainer;
+  const captainIndex = captainLayer && arenaLayer ? arenaLayer.getIndex(captainLayer) : -1;
   captainLayer?.setDepth(100);
+  // Container children render in list order, not depth order.
+  if (captainLayer && arenaLayer) arenaLayer.bringToTop(captainLayer);
   // Hide overhead target labels while the sword silhouettes cross that zone.
   // Health/block readouts remain visible below the feet throughout.
   const labels = Object.values(entries).flatMap(entry => entry.label ? [{ node: entry.label, visible: entry.label.visible }] : []);
@@ -82,7 +86,10 @@ export function playRileyAttack(scene: Phaser.Scene, sprite: Phaser.GameObjects.
     sprite.off(Phaser.GameObjects.Events.DESTROY, cleanup);
     labels.forEach(({ node, visible }) => { if (node.active) node.setVisible(visible); });
     intents.forEach(({ node, info }) => { if (node.active && node.alpha > 0.5) node.setData("readableInfo", info); });
-    if (captainLayer?.active && captainDepth !== undefined) captainLayer.setDepth(captainDepth);
+    if (captainLayer?.active && captainDepth !== undefined) {
+      captainLayer.setDepth(captainDepth);
+      if (arenaLayer?.active && captainIndex >= 0) arenaLayer.moveTo(captainLayer, Math.min(captainIndex, arenaLayer.length - 1));
+    }
     if (!sprite.active) return;
     sprite.setData("contactReviewCancel", undefined);
     sprite.setPosition(home.x, home.y).setFlipX(home.flip).setDepth(home.depth).setData("clarityAttackPlaying", false);
