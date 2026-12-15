@@ -17,12 +17,12 @@ for (const name of ["data", "engine", "ui"]) {
 }
 // Classic-script bridge can see the original rule bindings; no copied card values.
 const bridge=document.createElement("script");
-bridge.textContent=`window.blockReviewRules={cards:[...RILEY_STARTER,...RILEY_POOL].filter(c=>c.block||c.consumeClarityForBlock||c.consumeClarityMinForBlock).map(c=>({id:c.id,name:c.name})),knuckle(){startGame('Riley');enterCombatFull({name:'Review target',hp:500,count:1,atk:0,tag:'review'},'common');G.player.clarity=0;G.combat.energy=99;G.deck.hand=[{...RILEY_STARTER.find(c=>c.id==='rkr0')}];const run=resolveCardEffects(0,G.combat.enemies[0],false);while(!run.next().done){}return {stance:G.player.stance,block:G.player.block};}};`;
+bridge.textContent=`window.blockReviewRules={cards:[...RILEY_STARTER,...RILEY_POOL].filter(c=>c.block||c.consumeClarityForBlock||c.consumeClarityMinForBlock).map(c=>({id:c.id,name:c.name})),knuckle(start){startGame('Riley');enterCombatFull({name:'Review target',hp:500,count:1,atk:0,tag:'review'},'common');G.player.stance=start;G.player.clarity=0;G.combat.energy=99;G.deck.hand=[{...RILEY_STARTER.find(c=>c.id==='rkr0')}];const run=resolveCardEffects(0,G.combat.enemies[0],false);while(!run.next().done){}return {stance:G.player.stance,block:G.player.block};}};`;
 document.head.append(bridge);
-const rules=globals.blockReviewRules as {cards:{id:string;name:string}[];knuckle:()=>{stance:RileyStance;block:number}};
+const rules=globals.blockReviewRules as {cards:{id:string;name:string}[];knuckle:(start:RileyStance)=>{stance:RileyStance;block:number}};
 const controls=document.getElementById("review-controls")!;
 controls.style.cssText="padding:18px;line-height:1.6;max-width:1100px;margin:auto";
-controls.innerHTML=`<strong>RILEY · UNPUBLISHED LOCAL REVIEW</strong><div>Original approved sprites, scale 1.35 and idle loops. Separate rear-layer aura · 700 ms · Block at 200 ms.</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button id="burst">Replay all three</button><button id="zero">Zero Block</button><button id="slow">Speed: normal</button><button id="attack">Attack → Block (synthetic sequencing test)</button><button id="knuckle">Knuckle Rap → Fist Blade</button></div><output id="review-status">Loading approved artwork…</output><details><summary>Cards that would trigger the aura</summary><p id="card-list"></p><p>Encore also triggers it when repeating a Block-granting card. Read the Strike's multiple grants should share one burst. Knuckle Rap's existing stance-switch Block is Honed Clarity, excluded pending approval.</p></details><details><summary>Proposals only — not wired</summary><p>Honed Clarity: 400 ms, half-height burst; peak at 120 ms, brief hold to 280 ms, then collapse. Persistent Block: a small faint foot-level pixel shimmer while Block is above zero. Neither is built or enabled.</p></details><p>No live changes. The attack-plus-Block example is synthetic: Riley currently has no direct attack + Block card. Card rules are not altered by that demonstration.</p>`;
+controls.innerHTML=`<strong>RILEY · UNPUBLISHED LOCAL REVIEW</strong><div>Original approved sprites, scale 1.35 and idle loops. Separate rear-layer aura · 700 ms · Block at 200 ms.</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button id="burst">Replay all three</button><button id="zero">Zero Block</button><button id="slow">Speed: normal</button><button id="attack">Attack → Block (synthetic sequencing test)</button><button id="knuckle">Knuckle Rap: punch from every stance → Fist Blade</button></div><output id="review-status">Loading approved artwork…</output><details><summary>Cards that would trigger the aura</summary><p id="card-list"></p><p>Encore also triggers it when repeating a Block-granting card. Read the Strike's multiple grants should share one burst. Knuckle Rap's existing stance-switch Block is Honed Clarity, excluded pending approval.</p></details><details><summary>Proposals only — not wired</summary><p>Honed Clarity: 400 ms, half-height burst; peak at 120 ms, brief hold to 280 ms, then collapse. Persistent Block: a small faint foot-level pixel shimmer while Block is above zero. Neither is built or enabled.</p></details><p>No live changes. The attack-plus-Block example is synthetic: Riley currently has no direct attack + Block card. Card rules are not altered by that demonstration.</p>`;
 document.getElementById("card-list")!.textContent=[...new Set(rules.cards.map(c=>c.name))].join(" · ");
 controls.querySelectorAll("button").forEach(b=>b.style.cssText="background:#233b4e;color:#eef6ff;border:1px solid #68849b;border-radius:6px;padding:8px 12px;cursor:pointer");
 const stances: RileyStance[]=["FourSword","FistBlade","Entropy"];
@@ -63,24 +63,31 @@ class Review extends Phaser.Scene {
   }
   busy():boolean{return this.sprites.some(s=>s.getData("contactReviewCancel"))||this.auras.some(a=>a.state.active)||this.pending.length>0;}
   burst(amount:number):void {
-    if(this.busy())return; this.blocks=[0,0,0];this.sequence="block";
+    if(this.busy())return; this.resetStances(); this.blocks=[0,0,0];this.sequence="block";
     this.popups.forEach(p=>p.setText("Block 0"));
     stances.forEach((_,index)=>this.pending.push({index,amount}));
   }
   attack():void {
-    if(this.busy())return;this.blocks=[0,0,0];this.popups.forEach(p=>p.setText("Block 0"));this.sequence="synthetic attack → block";
+    if(this.busy())return;this.resetStances();this.blocks=[0,0,0];this.popups.forEach(p=>p.setText("Block 0"));this.sequence="synthetic attack → block";
     playRileyAttack(this,this.sprites[0],"FourSword",0,undefined,()=>{this.pending.push({index:0,amount:6});});
   }
   knuckle():void {
-    if(this.busy())return;this.sequence="Knuckle Rap: attack, then queued Fist Blade destination";
-    // Review-only correction: resolve the existing card after its attack returns,
-    // outside the attack-busy guard that currently rejects switchStance.
-    playRileyAttack(this,this.sprites[0],"FourSword",0,undefined,()=>{
-      const result=rules.knuckle();rileyIdle(this,this.sprites[0],result.stance);this.blocks[0]=result.block;
-      this.popups[0].setText(`Knuckle Rap → ${result.stance} · Block ${result.block}`);
-      this.sequence=`Knuckle Rap destination: ${result.stance}`;
+    if(this.busy())return;this.sequence="Knuckle Rap: punch from each stance";this.blocks=[0,0,0];
+    // Review-only correction: Knuckle Rap always uses the approved Fist Blade punch,
+    // whatever stance Riley starts in, then always settles into Fist Blade idle.
+    stances.forEach((start,i)=>{
+      const sprite=this.sprites[i];
+      if(sprite.getData("stance")!==start)rileyIdle(this,sprite,start);
+      this.popups[i].setText(`${["Four Sword","Fist Blade","Entropy"][i]} → punch…`);
+      const settle=():void=>{
+        const result=rules.knuckle(start);rileyIdle(this,sprite,"FistBlade");this.blocks[i]=result.block;
+        this.popups[i].setText(`Punch → Fist Blade (rules: ${result.stance})`);
+        if(i===2)this.sequence="Knuckle Rap: all three ended in Fist Blade";
+      };
+      playRileyAttack(this,sprite,"FistBlade",i,()=>rileyIdle(this,sprite,"FistBlade"),settle);
     });
   }
+  resetStances():void{stances.forEach((stance,i)=>{if(this.sprites[i].getData("stance")!==stance)rileyIdle(this,this.sprites[i],stance);});}
   update(_time:number,delta:number):void {
     this.pending=this.pending.filter(job=>{
       const sprite=this.sprites[job.index];if(sprite.getData("contactReviewCancel")||this.auras[job.index].state.active)return true;
