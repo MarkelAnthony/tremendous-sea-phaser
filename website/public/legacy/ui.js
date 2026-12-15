@@ -340,8 +340,10 @@ function playCard(idx, target, isRepeatedPlay){
   const before = G.combat?.thisTurnCardNames.length;
   const wasPlaying = window.rileyPlayingCard;
   window.rileyPlayingCard = isRiley();
+  window.rileyCardBlockContext = (window.rileyCardBlockContext||0) + 1;
   try { playCardWithContacts(idx, target, isRepeatedPlay); }
-  finally { window.rileyPlayingCard = wasPlaying; }
+  finally { window.rileyPlayingCard = wasPlaying; window.rileyCardBlockContext--; }
+  if (isKnuckleRap(card) && !window.knuckleRapPending && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) settleKnuckleRap();
   const attack = card.name === "Fraying Edge" || card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0;
   if (isRiley() && !attack && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) window.rileyIdleCue?.(G.player.stance);
 }
@@ -372,21 +374,43 @@ function playCardWithContacts(idx, target, isRepeatedPlay){
       const prime = generator.next();
       done = prime.done; pending = prime.value;
     }
-    if (!done && (final || !pending?.finalEffects)) {
-      let next = generator.next();
-      while (final && !next.done) next = generator.next();
-      done = next.done; pending = next.value;
-    }
+    window.rileyCardBlockContext = (window.rileyCardBlockContext||0) + 1;
+    try {
+      if (!done && (final || !pending?.finalEffects)) {
+        let next = generator.next();
+        while (final && !next.done) next = generator.next();
+        done = next.done; pending = next.value;
+      }
+    } finally { window.rileyCardBlockContext--; }
+    if (final && knuckle) { window.knuckleRapPending = false; settleKnuckleRap(); }
     if (final) window.endBranchCardAnimation?.();
     window.contactReviewRecord?.(contact, final);
     render();
   };
   const launch = isRiley() ? window.playContactReviewAttack : window.playPhase1BranchAttack;
-  if (scene?.playerBody && chosen?.alive && launch(scene, sprite, isRiley() ? G.player.stance : card, G.combat.enemies.indexOf(chosen), advance)) return;
+  // Knuckle Rap is a punch from every stance: always the approved Fist Blade punch.
+  const knuckle = isKnuckleRap(card);
+  if (scene?.playerBody && chosen?.alive && launch(scene, sprite, isRiley() ? (knuckle ? "FistBlade" : G.player.stance) : card, G.combat.enemies.indexOf(chosen), advance)) { if (knuckle) window.knuckleRapPending = true; return; }
   const run = resolveCardEffects(idx, chosen, isRepeatedPlay);
   while (!run.next().done) {}
 }
 
+function isKnuckleRap(card){ return isRiley() && !!card && card.name === "Knuckle Rap"; }
+// Knuckle Rap always ends in Fist Blade, from any stance (including Entropy).
+function settleKnuckleRap(){
+  if (!G?.combat || !isRiley() || !G.player.alive || G.player.stance === "FistBlade") return;
+  if (G.player.stance === "Entropy"){
+    forceRevertFromEntropy("FistBlade");
+    G.combat.entropyCardsPlayedThisVisit = 0;
+    pushLogQuiet(`Knuckle Rap snaps Riley out of Entropy into Fist Blade Style.`);
+  } else {
+    const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
+    const flag = sprite?.getData?.("clarityAttackPlaying");
+    if (flag) sprite.setData("clarityAttackPlaying", false);
+    try { switchStance("FistBlade"); } finally { if (flag) sprite.setData("clarityAttackPlaying", true); }
+  }
+  render();
+}
 function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false){
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   if (!isRepeatedPlay){
@@ -2511,7 +2535,7 @@ function gainClarity(n){
   const autoTriggerThreshold = G.player.unbrokenFocusActive ? 12 : 6;
   if (G.player.clarity >= autoTriggerThreshold && G.player.stance !== "Entropy"){
     G.player.stanceBeforeEntropy = G.player.stance;
-    gainBlock(G.player, 1);
+    window.rileyHonedClarityBlock = true; try { gainBlock(G.player, 1); } finally { window.rileyHonedClarityBlock = false; }
     pushLogQuiet(`Honed Clarity grants 1 Block from the stance shift.`);
     G.player.stance = "Entropy";
     G.combat.energy += 2;
@@ -2565,7 +2589,7 @@ function switchStance(to){
   if (!isRiley() || !G.combat) return;
   if (G.player.stance === "Entropy" && to !== "Entropy") return; // can't voluntarily leave Entropy; only usage-based exit works
   if (G.player.stance !== to){
-    gainBlock(G.player, 1);
+    window.rileyHonedClarityBlock = true; try { gainBlock(G.player, 1); } finally { window.rileyHonedClarityBlock = false; }
     pushLogQuiet(`Honed Clarity grants 1 Block from the stance shift.`);
     onStanceSwitchTracking();
   }
@@ -2576,7 +2600,7 @@ function switchStance(to){
 function forceRevertFromEntropy(to){
   if (!isRiley() || !G.combat) return;
   if (G.player.stance !== to){
-    gainBlock(G.player, 1);
+    window.rileyHonedClarityBlock = true; try { gainBlock(G.player, 1); } finally { window.rileyHonedClarityBlock = false; }
     pushLogQuiet(`Honed Clarity grants 1 Block from the stance shift.`);
     onStanceSwitchTracking();
   }

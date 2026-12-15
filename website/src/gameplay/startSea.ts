@@ -5,6 +5,7 @@ import "./SeaBranchSpecial";
 import "./SeaBranchSupport";
 import "./approvedCombat/install";
 import "./SeaRileyCardCues";
+import "./RileyBlockLive";
 import "./SeaParchmentCards";
 import "./SeaVoyageChart";
 import { mountSeaReadability } from "./SeaReadableCombat";
