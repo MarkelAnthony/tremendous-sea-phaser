@@ -84,8 +84,19 @@ function takeDamage(c, amount, dtype, ignoresBlock){
 }
 
 function gainBlock(c, amt){
+  if (typeof G !== "undefined" && G && G.player && c === G.player && !window.applyingRileyBlock) {
+    const prevented = G.player.status.noBlock || (typeof hasRelicHook === "function" && hasRelicHook("bottomlessCandyBag"));
+    const run = G, battle = G.combat;
+    if (window.noteRileyBlockGain?.(c.block, prevented ? 0 : amt, () => {
+      if (G !== run || G.combat !== battle) return;
+      if (!prevented) {
+        window.applyingRileyBlock = true;
+        try { gainBlock(c, amt); } finally { window.applyingRileyBlock = false; }
+      }
+      render();
+    })) return;
+  }
   if (typeof G !== "undefined" && G && G.player && c === G.player && typeof hasRelicHook === "function" && hasRelicHook("bottomlessCandyBag")) return;
-  if (typeof G !== "undefined" && G && G.player && c === G.player) window.noteRileyBlockGain?.(c.block, G.player.status.noBlock ? 0 : amt);
   if (typeof G !== "undefined" && G && G.player && c === G.player && G.player.status.noBlock) return;
   if (typeof G !== "undefined" && G && G.player && c === G.player && amt > 0 && G.combat){ G.combat.blockedThisTurn = true; }
   if (typeof G !== "undefined" && G && c === G.player && amt > 0) window.noteBranchCardEffect?.("block");

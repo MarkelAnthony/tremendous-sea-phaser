@@ -334,6 +334,7 @@ function playCardOnTarget(enemyIdx){
 }
 
 function playCard(idx, target, isRepeatedPlay){
+  if (!isRepeatedPlay && window.rileyBlockPresentationBusy?.()) return;
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
   if (!card || (!isRepeatedPlay && (sprite?.getData("clarityAttackPlaying") || !affordable(card)))) return;
@@ -1201,6 +1202,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
 }
 
 function endTurn(){
+  if (window.rileyBlockPresentationBusy?.()) return;
   if (window.game?.scene.getScenes(true)[0]?.playerBody?.getData("clarityAttackPlaying")) return;
   window.game?.scene.getScenes(true)[0]?.playerBody?.getData("contactReviewCancel")?.();
   window.game?.scene.getScenes(true)[0]?.playerBody?.getData("phase1BranchCancel")?.();
