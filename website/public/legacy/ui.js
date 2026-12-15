@@ -372,8 +372,11 @@ function playCardWithContacts(idx, target, isRepeatedPlay){
     if (!generator) {
       window.beginBranchCardAnimation?.(card, isBranch(), true);
       generator = resolveCardEffects(idx, chosen, isRepeatedPlay, true);
-      const prime = generator.next();
-      done = prime.done; pending = prime.value;
+      window.rileyCardBlockContext = (window.rileyCardBlockContext||0) + 1;
+      try {
+        const prime = generator.next();
+        done = prime.done; pending = prime.value;
+      } finally { window.rileyCardBlockContext--; }
     }
     window.rileyCardBlockContext = (window.rileyCardBlockContext||0) + 1;
     try {

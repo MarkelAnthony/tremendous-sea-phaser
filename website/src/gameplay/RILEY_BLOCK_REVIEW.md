@@ -17,3 +17,8 @@ Cards: Guard Up (both copies), Read the Strike, Parry Step, Arcane Guard, Retali
 Proposed only, NOT built: Honed Clarity 400 ms smaller half-height pulse (peak 120, hold to 280, collapse to 400); faint persistent foot-level effect while Block > 0. No triggers connected.
 
 Publication authorized: user explicitly requested publishing only the isolated Riley Block review page. Added its standalone HTML entry to production Vite inputs. Live imports and combat remain unchanged; aura integration and Knuckle Rap correction still await approval.
+
+## Approved live release
+User approved Knuckle Rap correction and Block aura integration. Knuckle Rap uses the approved Fist Blade punch from all three stances and explicitly ends in Fist Blade, including exit from Entropy. Both copies match by card name. No damage values or assets changed.
+RileyBlockLive queues card Block grants until attack return completes, applies the existing calculated grant at aura peak (200 ms) and shows the Block popup there. Read the Strike aggregates its grants. Honed Clarity remains unchanged with no aura. No persistent aura added. Card input/end turn waits for the 700 ms presentation; Branch art/combat untouched.
+Live measured timing: Block 0 at 117 ms, Block 6 at 272 ms. Prevented grant test: one burst with lastAmount 0 and Block remains 0. Visual browser check saw gold aura behind the unchanged sprite without obscuring her body. Knuckle Rap tested from all three stances: three punch increments, all ending Fist Blade at scale 1.35 with no runtime errors.
