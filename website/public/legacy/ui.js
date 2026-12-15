@@ -344,7 +344,7 @@ function playCard(idx, target, isRepeatedPlay){
   window.rileyCardBlockContext = (window.rileyCardBlockContext||0) + 1;
   try { playCardWithContacts(idx, target, isRepeatedPlay); }
   finally { window.rileyPlayingCard = wasPlaying; window.rileyCardBlockContext--; }
-  if (isKnuckleRap(card) && !window.knuckleRapPending && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) settleKnuckleRap();
+  if ((isKnuckleRap(card) || isBasicSlash(card)) && !window.knuckleRapPending && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) settleRileyBasicAttack(card);
   const attack = card.name === "Fraying Edge" || card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0;
   if (isRiley() && !attack && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) window.rileyIdleCue?.(G.player.stance);
 }
@@ -386,32 +386,34 @@ function playCardWithContacts(idx, target, isRepeatedPlay){
         done = next.done; pending = next.value;
       }
     } finally { window.rileyCardBlockContext--; }
-    if (final && knuckle) { window.knuckleRapPending = false; settleKnuckleRap(); }
+    if (final && (knuckle || slash)) { window.knuckleRapPending = false; settleRileyBasicAttack(card); }
     if (final) window.endBranchCardAnimation?.();
     window.contactReviewRecord?.(contact, final);
     render();
   };
   const launch = isRiley() ? window.playContactReviewAttack : window.playPhase1BranchAttack;
-  // Knuckle Rap is a punch from every stance: always the approved Fist Blade punch.
-  const knuckle = isKnuckleRap(card);
-  if (scene?.playerBody && chosen?.alive && launch(scene, sprite, isRiley() ? (knuckle ? "FistBlade" : G.player.stance) : card, G.combat.enemies.indexOf(chosen), advance)) { if (knuckle) window.knuckleRapPending = true; return; }
+  // Basic attacks use their own approved motion, regardless of the starting stance.
+  const knuckle = isKnuckleRap(card), slash = isBasicSlash(card);
+  if (scene?.playerBody && chosen?.alive && launch(scene, sprite, isRiley() ? (knuckle ? "FistBlade" : slash ? "FourSword" : G.player.stance) : card, G.combat.enemies.indexOf(chosen), advance)) { if (knuckle || slash) window.knuckleRapPending = true; return; }
   const run = resolveCardEffects(idx, chosen, isRepeatedPlay);
   while (!run.next().done) {}
 }
 
 function isKnuckleRap(card){ return isRiley() && !!card && card.name === "Knuckle Rap"; }
-// Knuckle Rap always ends in Fist Blade, from any stance (including Entropy).
-function settleKnuckleRap(){
-  if (!G?.combat || !isRiley() || !G.player.alive || G.player.stance === "FistBlade") return;
+function isBasicSlash(card){ return isRiley() && !!card && card.name === "Basic Slash"; }
+// Basic attacks always finish in their destination stance, including exits from Entropy.
+function settleRileyBasicAttack(card){
+  const destination = isBasicSlash(card) ? "FourSword" : "FistBlade";
+  if (!G?.combat || !isRiley() || !G.player.alive || G.player.stance === destination) return;
   if (G.player.stance === "Entropy"){
-    forceRevertFromEntropy("FistBlade");
+    forceRevertFromEntropy(destination);
     G.combat.entropyCardsPlayedThisVisit = 0;
-    pushLogQuiet(`Knuckle Rap snaps Riley out of Entropy into Fist Blade Style.`);
+    pushLogQuiet(`${card.name} snaps Riley out of Entropy into ${destination === "FourSword" ? "Four Sword" : "Fist Blade"} Style.`);
   } else {
     const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
     const flag = sprite?.getData?.("clarityAttackPlaying");
     if (flag) sprite.setData("clarityAttackPlaying", false);
-    try { switchStance("FistBlade"); } finally { if (flag) sprite.setData("clarityAttackPlaying", true); }
+    try { switchStance(destination); } finally { if (flag) sprite.setData("clarityAttackPlaying", true); }
   }
   render();
 }
