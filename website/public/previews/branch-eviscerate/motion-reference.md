@@ -1,2 +1,0 @@
-# Eviscerate revision
-Preview only; combat unchanged. Grounded alternating punches inspired by uploads/giant punch.gif: elongated horizontal forearm smears, staggered organic fist silhouettes, and rapid extension/retraction. Derive fist pixels from Branch's approved punching art rather than geometric glove drawings. Preserve Branch's gloves and use a limited fire palette with hard pixel clusters. No beam, shock rings, smooth vector anatomy or drawn finger grids. Verify at actual battle scale.
