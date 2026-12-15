@@ -1,0 +1,84 @@
+/* Approved Amethyst & Gold face. Text remains live, selectable browser text. */
+.sea-readable-card, .sea-readable-choice {
+  --candy-ink:#30203e;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:0 4px 12px #0008 !important;
+}
+.sea-readable-card::after, .sea-readable-choice::after { display:none !important; }
+.sea-readable-card, .sea-readable-choice { padding:0 !important; }
+/* Text-first approved frame fills the face; no preview margins or crystal art. */
+.sea-readable-card::before, .sea-readable-choice::before {
+  inset:0; width:auto; height:auto;
+  background:var(--jewel-card-art) center/100% 100% no-repeat;
+}
+.sea-readable-card strong, .sea-readable-choice strong {
+  position:absolute; left:0; top:0; width:100%; height:100%;
+  pointer-events:none;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff4d6 !important; font-size:clamp(11px,calc(var(--card-width) * .078),19px) !important;
+  background:transparent !important; border:0 !important; border-radius:0;
+  padding:0; margin:0; font-weight:700; text-align:center;
+  text-shadow:0 1px 0 #21112d;
+  line-height:1.12; overflow-wrap:normal; word-break:normal;
+}
+.sea-ribbon-title svg { display:block; width:100%; height:100%; overflow:visible; }
+.sea-ribbon-title text {
+  fill:#fff4d6; stroke:#21112d; stroke-width:.65;
+  paint-order:stroke fill; stroke-linejoin:round;
+  text-shadow:none; text-rendering:optimizeLegibility;
+}
+.sea-readable-card > span, .sea-readable-choice .sea-choice-description {
+  position:absolute; left:14%; top:30%; width:72%; height:54%;
+  box-sizing:border-box; padding:0 !important; margin:0;
+  border:0 !important; color:#30203e !important;
+  font-size:clamp(11px,calc(var(--card-width) * .078),18px) !important;
+  font-weight:500; text-shadow:none; text-align:left;
+  line-height:1.45; overflow-wrap:normal; overflow:visible !important;
+}
+/* Both screens use the artwork's own dark banner, never an added title box. */
+.sea-readable-card::before, .sea-readable-choice::before {
+  image-rendering:pixelated;
+  filter:none;
+}
+/* Keep lettering legible even when a card cannot currently be played. */
+.sea-readable-card[data-playable=false]::before { filter:none; }
+/* A quiet, faceted corner jewel: cost is a number, not a headline. */
+.sea-readable-cost, .sea-choice-cost {
+  left:10%; top:17%; width:14%; height:auto; aspect-ratio:1;
+  max-width:32px; padding:0 !important;
+  display:flex; align-items:center; justify-content:center;
+  clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);
+  border:0 !important; border-radius:0 !important;
+  font-size:clamp(10px,calc(12px * var(--read-scale)),15px) !important;
+  line-height:1; font-weight:700;
+  background:linear-gradient(135deg,#eed79a 0%,#b98a44 48%,#785129 100%) !important;
+  color:#fff5d9 !important; text-shadow:0 1px 1px #180c24;
+  isolation:isolate;
+}
+.sea-readable-cost::before, .sea-choice-cost::before {
+  content:""; position:absolute; inset:2px; z-index:-1;
+  clip-path:inherit;
+  background:linear-gradient(135deg,#9167aa 0%,#52216d 45%,#30153e 100%);
+}
+.sea-readable-choice .sea-choice-description { height:51%; }
+.sea-readable-choice small {
+  position:absolute; left:22%; bottom:5%; width:56%; margin:0;
+  font-size:clamp(9px,calc(10px * var(--read-scale)),13px);
+  background:transparent !important; color:#fff4d6 !important;
+  border:0 !important; border-radius:0; text-shadow:0 1px 0 #21112d;
+}
+
+
+/* Approved reference-led preview: crisp vector frame and one integrated jewel. */
+.sea-readable-card::before, .sea-readable-choice::before { image-rendering:auto; }
+.sea-readable-card, .sea-readable-choice { overflow:visible; }
+.sea-ribbon-title text { fill:#fff3d5; stroke:#291b30; stroke-width:1; }
+.sea-readable-cost, .sea-choice-cost {
+  left:3.85%; top:16.05%; width:13.08%; height:10%; max-width:none;
+  aspect-ratio:auto; clip-path:none; background:transparent !important;
+  font-family:Georgia,serif;
+  font-size:calc(var(--card-width) * .09615) !important;
+  text-shadow:0 1px 1px #362441;
+}
+.sea-readable-cost::before, .sea-choice-cost::before { display:none; }

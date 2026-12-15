@@ -1,0 +1,11 @@
+{
+  "id": "e087ee44-d53b-5be0-ad60-9f33da359288",
+  "name": "ENVIRONMENT FLOOR LAYER ONLY for a 640x360 side-view RPG com",
+  "prompt": "ENVIRONMENT FLOOR LAYER ONLY for a 640x360 side-view RPG combat arena. Match reference's shallow elevated theatre-stage perspective and crisp hand-clustered pixel art. NOT a whole ship, NOT a bow, NO central mast. Full-width polished timber fighting deck occupies y=160 through bottom y=359, open unobstructed standing area around x=190 y=259, and all center floor. Straight horizontal rear edge at y=160. Floor planks recede gently toward rear like reference. Navy blue edge trim with mustard gold and muted pink inset rectangular stage-light strips, one small speaker stack at far right on floor. NO paintings, emblems, logos, symbols, circles or text anywhere on wood. This is Riley's K-pop dance-party ship stage FLOOR, not a concert building or ship exterior. No people, no rigging, no sky, no spotlight beams. Upper y=0..159 is perfectly flat solid dark navy #141c30 empty field, to be cleared for layer composition. ALL floor and speaker pixels below y=160. Uniform native one-pixel edges, dark selective outlines, flat color bands and sparse ordered dithering, restrained shared wood-brown/navy/mustard/pink palette, no blur no gradients no soft glow. Fill full width to left and right edges, no isolated island silhouette, no hull visible. Preserve the reference's deck scale rather than rendering a miniature ship.",
+  "width": 640,
+  "height": 360,
+  "model": "generate_image_new",
+  "no_background": false,
+  "image": "image.png",
+  "spritesheet": null
+}

@@ -1,0 +1,11 @@
+{
+  "id": "f5287dfe-924f-5a29-8742-5a9724b6c96a",
+  "name": "BACKDROP LAYER ONLY for side-view ship-deck combat arena, ca",
+  "prompt": "BACKDROP LAYER ONLY for side-view ship-deck combat arena, canvas 640x360. Match the reference's stage-like shallow raised camera angle, scale, hand-clustered pixel edges. Viewer stands ON a ship looking toward its REAR rigging, NOT looking at a whole ship from outside. Night navy starry sky, vertical masts framing left/right, rigging hung with small pink mustard navy banners and rectangular stage lights, horizontal lighting truss across upper frame, speaker towers tucked at extreme sides. Two or three static spotlight beams rendered as hard-edged stepped flat color bands with sparse dithering, NOT smooth gradients or blurred glows. K-pop dance party at sea; festive refined not modern city. Upper apparatus fills y=0..160 and side edges only; central lower area open dark navy sea/sky, it will be covered by a separate foreground deck at y=160. NO deck planks, no foreground floor, no ship hull, no bow, no full vessel, no people, no text, no logos, no emblems. No centered mast blocking fighter at x=190 y=259. Pixel art ONLY, coherent native pixel size, flat shaded colors, selective dark outlines, restrained 48-color palette primarily navy with warm mustard and pink highlights and timber poles. Reference used for style and perspective, replace forest canopy with rigging and stage apparatus, not a copy of its trees. This must be an environment behind a playable stage, not a ship illustration.",
+  "width": 640,
+  "height": 360,
+  "model": "generate_image_new",
+  "no_background": false,
+  "image": "image.png",
+  "spritesheet": null
+}
