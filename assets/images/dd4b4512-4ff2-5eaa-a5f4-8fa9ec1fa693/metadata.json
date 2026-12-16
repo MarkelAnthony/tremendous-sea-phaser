@@ -1,0 +1,20 @@
+{
+  "id": "dd4b4512-4ff2-5eaa-a5f4-8fa9ec1fa693",
+  "name": "A tiny controlled stance adjustment, NOT attack: slowly lift",
+  "prompt": "A tiny controlled stance adjustment, NOT attack: slowly lift the held green and red hilts toward the shoulders and relax the fingers to release swords into floating positions, sliding foot only a few pixels. Bridge exactly between supplied poses. All four straight swords remain fully visible, blue and gold hover behind without moving outward. No swing, slash, arcs, punch, smear, streak, magic or particles. Same head size, same robe, same baseline y123, same 128 canvas; no camera, no resize. Hands stay joined to wrists; small precise motion only.",
+  "width": 384,
+  "height": 256,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x2",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png"
+    ]
+  }
+}

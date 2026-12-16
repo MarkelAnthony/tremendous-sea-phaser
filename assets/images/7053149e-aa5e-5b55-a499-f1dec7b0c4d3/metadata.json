@@ -1,0 +1,20 @@
+{
+  "id": "7053149e-aa5e-5b55-a499-f1dec7b0c4d3",
+  "name": "Small slow continuous empty-hand guard adjustment. Ease the",
+  "prompt": "Small slow continuous empty-hand guard adjustment. Ease the four separate thin straight colored swords into the final positions, only a few pixels per frame. Keep body size, stance, feet baseline and face unchanged. Hands empty. No effects, no trails, no extra swords, no attack or slashes. Smooth settle between the supplied poses.",
+  "width": 384,
+  "height": 256,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x2",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png"
+    ]
+  }
+}

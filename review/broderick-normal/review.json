@@ -1,0 +1,17 @@
+{
+  "status": "AWAITING NORMAL FORM PICK. No Full Moon generation, canon lock, runtime integration or deploy authorized.",
+  "normal_options": [
+    "a6831d96-36ea-5b4b-82d3-4d6c90563394",
+    "d667087f-e26b-5bfe-953d-23bc779114c7",
+    "087e3d36-c735-5b05-8824-2176e5cf7223"
+  ],
+  "jobs": [
+    "626b9238-4d89-4553-a375-b7d0de8c1420",
+    "e941ddc0-9908-48c9-a318-9bf495d2f37e",
+    "500737a5-0f36-4863-aec8-364126d4dfea"
+  ],
+  "estimate": "18\u201321 generations plus chat usage",
+  "actual_image_generations": 18,
+  "comparison": "comparison.png",
+  "sizing": "Branch visible height 176; Riley approved live idle frame 0 at unchanged 1.35 scale; Broderick visible height 130. Nearest-neighbor display only. Originals untouched."
+}

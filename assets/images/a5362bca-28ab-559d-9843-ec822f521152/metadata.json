@@ -1,0 +1,28 @@
+{
+  "id": "a5362bca-28ab-559d-9843-ec822f521152",
+  "name": "One restrained martial arts guard transition. No attack. Fac",
+  "prompt": "One restrained martial arts guard transition. No attack. Face right with fixed camera, same body proportions and size. Slowly withdraw the forward fist and sweep both open hands up toward the two nearest floating sword handles. Clearly grip the green sword hilt in one hand and the pink red sword hilt in the other, then lower both swords smoothly together to the low bent-knee guard in the final image. Gold and blue swords stay floating quietly behind shoulders. Feet slide a few pixels along the same deck baseline, never lift or jump. Exactly four separate solid swords, only green and pink change from floating to held. Precise, calm, small motions, no flourish. No slashes, smears, trails, arcs, wind or effects. Settle continuously into exact final guard, no sudden last-frame jump.",
+  "width": 640,
+  "height": 384,
+  "model": "animate_minimax_h3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "5x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png",
+      "frames/9.png",
+      "frames/10.png",
+      "frames/11.png",
+      "frames/12.png"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "9bdd1052-d047-5228-b8ea-b4a2f01d0eb2",
+  "name": "Transform THIS SAME monocled grey wolf soldier captain into",
+  "prompt": "Transform THIS SAME monocled grey wolf soldier captain into his Full Moon form. One full-body east-facing SIDE VIEW pixel-art sprite on transparency, feet baseline unchanged. Grow his actual body upwards into the empty margin to about 175-180 pixels tall within this 192px canvas, much bigger and broader, NOT a scaled-up small sprite: retain exact native pixel size, outline thickness, palette technique and rendering detail. Pink fur instead of grey, same recognizable wolf muzzle, upright pointed ears and stern disciplined soldier expression. KEEP the round gold monocle and small gold chain clearly on the visible eye. Navy blue French musket-era uniform stretched taut over huge muscular shoulders and chest, gold fringed epaulettes, gold coat trim and buttons, white crossed straps stretched over chest, dark blue trousers and brown boots strained by the transformation. Golden musket visibly SLUNG diagonally on his BACK, hands empty with large extended claws out. No hat. OPTION A: upright imposing soldier, powerful broad torso, controlled menace, arms slightly forward and down with long claws spread. Read unmistakably as the reference captain transformed, not a different wolf. Entire head, claws, musket and feet inside frame.",
+  "width": 192,
+  "height": 192,
+  "model": "edit_image_pro_flash",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": null
+}

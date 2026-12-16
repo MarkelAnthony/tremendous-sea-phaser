@@ -8,6 +8,8 @@ export function drawCaptainShip(scene: Phaser.Scene, root: Phaser.GameObjects.Co
 }
 
 export function preloadCaptainShips(scene: Phaser.Scene): void {
+  scene.load.image("howling-shell-backdrop", new URL("art/howling-shell/backdrop.png", document.baseURI).href);
+  scene.load.image("howling-shell-deck", new URL("art/howling-shell/deck.png", document.baseURI).href);
   scene.load.image("riley-arena-backdrop", new URL("art/riley-arena/backdrop.png", document.baseURI).href);
   scene.load.image("riley-arena-deck", new URL("art/riley-arena/deck.png", document.baseURI).href);
   scene.load.image("branch-ship", new URL("art/branch-ship.png", document.baseURI).href);

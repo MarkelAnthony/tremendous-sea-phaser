@@ -1,0 +1,76 @@
+[
+  {
+    "name": "to-fist",
+    "sources": [
+      "review/riley-transitions/1/0.png",
+      "assets/images/e7ce54ab-07f4-5bcf-81cb-32f47c13a457/frames/1.png",
+      "assets/images/e7ce54ab-07f4-5bcf-81cb-32f47c13a457/frames/2.png",
+      "assets/images/e7ce54ab-07f4-5bcf-81cb-32f47c13a457/frames/3.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/0.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/1.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/2.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/3.png",
+      "assets/images/5f540a3b-88eb-5605-9874-a7b70b080b1e/frames/1.png",
+      "assets/images/5f540a3b-88eb-5605-9874-a7b70b080b1e/frames/2.png",
+      "assets/images/5f540a3b-88eb-5605-9874-a7b70b080b1e/frames/3.png",
+      "review/riley-transitions/1/8.png"
+    ],
+    "durationsMs": [
+      60,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      60
+    ],
+    "totalMs": 520,
+    "nativeSize": [
+      128,
+      128
+    ],
+    "status": "REVIEW ONLY"
+  },
+  {
+    "name": "to-four",
+    "sources": [
+      "review/riley-transitions/1/8.png",
+      "assets/images/5f540a3b-88eb-5605-9874-a7b70b080b1e/frames/3.png",
+      "assets/images/5f540a3b-88eb-5605-9874-a7b70b080b1e/frames/2.png",
+      "assets/images/5f540a3b-88eb-5605-9874-a7b70b080b1e/frames/1.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/3.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/2.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/1.png",
+      "assets/images/d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c/frames/0.png",
+      "assets/images/e7ce54ab-07f4-5bcf-81cb-32f47c13a457/frames/3.png",
+      "assets/images/e7ce54ab-07f4-5bcf-81cb-32f47c13a457/frames/2.png",
+      "assets/images/e7ce54ab-07f4-5bcf-81cb-32f47c13a457/frames/1.png",
+      "review/riley-transitions/1/0.png"
+    ],
+    "durationsMs": [
+      60,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      60
+    ],
+    "totalMs": 520,
+    "nativeSize": [
+      128,
+      128
+    ],
+    "status": "REVIEW ONLY"
+  }
+]

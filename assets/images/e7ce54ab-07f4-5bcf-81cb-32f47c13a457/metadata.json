@@ -1,0 +1,20 @@
+{
+  "id": "e7ce54ab-07f4-5bcf-81cb-32f47c13a457",
+  "name": "Slow continuous controlled sword lift only. Raise the two he",
+  "prompt": "Slow continuous controlled sword lift only. Raise the two held straight swords from low guard to the supplied raised-hands pose, hilts stay gripped. Small sliding foot adjustment on same baseline. Fixed body size and camera, facing east. Keep green pink gold blue swords thin straight and separate. No attack, no crescent, no slash trail, no white smear, no magic, no wind. Hands and elbows move continuously between the exact endpoint poses. Bare feet never leave ground.",
+  "width": 384,
+  "height": 256,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x2",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png"
+    ]
+  }
+}

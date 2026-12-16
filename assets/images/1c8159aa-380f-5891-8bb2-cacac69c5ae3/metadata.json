@@ -1,0 +1,19 @@
+{
+  "id": "1c8159aa-380f-5891-8bb2-cacac69c5ae3",
+  "name": "Remove ALL crescent slash effects, white smear planes, glowi",
+  "prompt": "Remove ALL crescent slash effects, white smear planes, glowing trails and magical streaks. Replace each slash crescent with ONLY a thin straight solid sword blade attached to its existing hand/hilt: one green and one pink/red. Exactly two held thin straight swords, exactly two floating thin straight swords (blue and gold). Keep the character's pose in each frame, hand and arm placement, face, white hair, robe, bare feet, size, deck alignment and pixel-art detail unchanged. Preserve the continuous motion of lowering the two held swords between frames. This is a calm sword-drawing martial-arts guard transition with no effects. Transparent background, clean hard pixel edges. Do not add sparkles or alter body proportions.",
+  "width": 256,
+  "height": 256,
+  "model": "edit-animation",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "2x2",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png"
+    ]
+  }
+}

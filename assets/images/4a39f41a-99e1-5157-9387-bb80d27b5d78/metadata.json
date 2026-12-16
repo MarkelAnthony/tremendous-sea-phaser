@@ -1,0 +1,20 @@
+{
+  "id": "4a39f41a-99e1-5157-9387-bb80d27b5d78",
+  "name": "Tiny slow sword release interpolation only. Preserve pose, b",
+  "prompt": "Tiny slow sword release interpolation only. Preserve pose, body, face, bare feet, robe, size. Two hands open gradually as thin green and pink straight swords move just a few pixels upward from the palms. Gold and blue swords hover. No effects, no trails, no slashes, no arcs, no extra swords, no movement of feet. Ease between exact endpoint sword positions.",
+  "width": 384,
+  "height": 256,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x2",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png"
+    ]
+  }
+}

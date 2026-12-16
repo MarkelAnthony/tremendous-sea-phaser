@@ -1,0 +1,28 @@
+{
+  "id": "d73a46e1-6c88-57b9-a934-84a008ee85c0",
+  "name": "A quiet precise martial arts stance change facing right, not",
+  "prompt": "A quiet precise martial arts stance change facing right, not an attack. Small sliding step along the same floor line; knees remain bent. Both hands slowly lift their green and pink-red sword hilts up and release them gently beside the shoulders; the two blades rise a short distance to join the two already hovering behind her. Empty hands sweep inward through a very short compact form and settle into the final forward fist guard. End in the supplied final pose. Four rigid swords total, green and pink-red leave the hands visibly; blue and gold remain hovering behind. No swinging blades, slashes, trails, wind, rings, magic bursts, spinning, jumping, camera motion or zoom. Keep the same character size, robe, bare feet and planted ground baseline. Calm controlled continuous movement, clear connected wrists and fingers, swords never cross the face or leave the canvas.",
+  "width": 640,
+  "height": 384,
+  "model": "animate_minimax_h3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "5x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png",
+      "frames/9.png",
+      "frames/10.png",
+      "frames/11.png",
+      "frames/12.png"
+    ]
+  }
+}

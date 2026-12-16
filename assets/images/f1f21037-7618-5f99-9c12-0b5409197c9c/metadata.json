@@ -1,0 +1,11 @@
+{
+  "id": "f1f21037-7618-5f99-9c12-0b5409197c9c",
+  "name": "Make exactly one small change: add a clearly readable round",
+  "prompt": "Make exactly one small change: add a clearly readable round gold-rimmed monocle over the wolf captain's visible eye, with a fine short gold chain at the cheek. Keep his eye visible through clear glass. Preserve absolutely everything else: exact short grey wolf individual, stern soldier face, upright ears, blue French musket-era uniform, gold epaulettes and trim, white crossbelts, brown boots, golden rifle held forward, east-facing side view, pose, proportions, silhouette, dark outline weight and native pixel-art detail. No hat. Transparent background.",
+  "width": 128,
+  "height": 128,
+  "model": "edit_image_pro_flash",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": null
+}

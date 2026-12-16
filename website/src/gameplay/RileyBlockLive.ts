@@ -17,7 +17,7 @@ function activeScene(): Battle | undefined {
   return (globals.game as Phaser.Game | undefined)?.scene.getScenes(true)[0] as Battle | undefined;
 }
 function busy(sprite: Phaser.GameObjects.Sprite): boolean {
-  return !!(sprite.getData("clarityAttackPlaying") || sprite.getData("contactReviewCancel") || globals.knuckleRapPending);
+  return !!(sprite.getData("clarityAttackPlaying") || sprite.getData("contactReviewCancel") || globals.knuckleRapPending || (globals.rileySupportBusy as (() => boolean) | undefined)?.());
 }
 
 function ensureAura(scene: Battle, sprite: Phaser.GameObjects.Sprite): RileyBlockAura {

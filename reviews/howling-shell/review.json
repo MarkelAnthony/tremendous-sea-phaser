@@ -1,0 +1,25 @@
+{
+  "status": "DRAFT ONLY \u2014 awaiting user approval; not integrated or published",
+  "source_asset_id": "a1b17832-0504-56ea-ade5-8c0369642ea8",
+  "generation_cost": 25,
+  "approved_budget": "20\u201350 plus chat usage",
+  "layer_size": [
+    1000,
+    494
+  ],
+  "native_art_size": [
+    500,
+    247
+  ],
+  "presentation_scale": "2x nearest-neighbor, no interpolation",
+  "combat_feet_y": 355,
+  "floor_split_y": 332,
+  "cleanup": "Existing central wood pixels replace foreground prop intrusion from native y166 down. No new generated pixels.",
+  "comparisons": "Existing Branch/Riley arena images untouched; approved Broderick stills composited for scale only.",
+  "limitations": [
+    "Cabin nameplate lettering needs visual approval; small generated text may not spell the ship name correctly.",
+    "Review scenery backplate contains wood behind cannons above floor split."
+  ],
+  "runtime_modified": false,
+  "deployed": false
+}

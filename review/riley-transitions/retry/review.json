@@ -1,0 +1,240 @@
+[
+  {
+    "direction": "Four Sword to Fist Blade",
+    "asset_root": "assets/images/73989f25-1692-5b14-bf55-8ca21d9505d1",
+    "frames": [
+      "1/0.png",
+      "1/1.png",
+      "1/2.png",
+      "1/3.png",
+      "1/4.png",
+      "1/5.png",
+      "1/6.png",
+      "1/7.png",
+      "1/8.png"
+    ],
+    "durationMs": [
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      40
+    ],
+    "totalMs": 520,
+    "measurements": [
+      {
+        "frame": 0,
+        "bounds": [
+          9,
+          7,
+          127,
+          124
+        ],
+        "rawEndpointExact": true
+      },
+      {
+        "frame": 1,
+        "bounds": [
+          9,
+          7,
+          127,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 2,
+        "bounds": [
+          8,
+          7,
+          125,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 3,
+        "bounds": [
+          10,
+          7,
+          106,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 4,
+        "bounds": [
+          7,
+          8,
+          106,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 5,
+        "bounds": [
+          4,
+          8,
+          106,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 6,
+        "bounds": [
+          6,
+          9,
+          106,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 7,
+        "bounds": [
+          3,
+          8,
+          111,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 8,
+        "bounds": [
+          5,
+          4,
+          111,
+          124
+        ],
+        "rawEndpointExact": false
+      }
+    ]
+  },
+  {
+    "direction": "Fist Blade to Four Sword",
+    "asset_root": "assets/images/24ccf67f-dbab-5c8b-8d6c-b81287deec30",
+    "frames": [
+      "2/0.png",
+      "2/1.png",
+      "2/2.png",
+      "2/3.png",
+      "2/4.png",
+      "2/5.png",
+      "2/6.png",
+      "2/7.png",
+      "2/8.png"
+    ],
+    "durationMs": [
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      40
+    ],
+    "totalMs": 520,
+    "measurements": [
+      {
+        "frame": 0,
+        "bounds": [
+          5,
+          4,
+          111,
+          124
+        ],
+        "rawEndpointExact": true
+      },
+      {
+        "frame": 1,
+        "bounds": [
+          5,
+          4,
+          112,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 2,
+        "bounds": [
+          5,
+          3,
+          105,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 3,
+        "bounds": [
+          6,
+          2,
+          105,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 4,
+        "bounds": [
+          6,
+          2,
+          105,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 5,
+        "bounds": [
+          6,
+          1,
+          105,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 6,
+        "bounds": [
+          7,
+          0,
+          105,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 7,
+        "bounds": [
+          5,
+          7,
+          120,
+          124
+        ],
+        "rawEndpointExact": null
+      },
+      {
+        "frame": 8,
+        "bounds": [
+          9,
+          7,
+          127,
+          124
+        ],
+        "rawEndpointExact": false
+      }
+    ]
+  }
+]

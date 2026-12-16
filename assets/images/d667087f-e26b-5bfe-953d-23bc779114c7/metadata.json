@@ -1,0 +1,11 @@
+{
+  "id": "d667087f-e26b-5bfe-953d-23bc779114c7",
+  "name": "Broderick normal-form design OPTION 2. A DIFFERENT character",
+  "prompt": "Broderick normal-form design OPTION 2. A DIFFERENT character from reference. Very short broad-shouldered adult male WEREWOLF CAPTAIN, full body facing RIGHT EAST, strict side view profile with wolf muzzle pointing right. Grey wolf head, pointed ears, silver-grey short swept-back head fur and heavy cheek ruff, stern disciplined expression. Soldier first, no hat, no eyewear. Musket-era French infantry officer: royal BLUE fitted military coat with GOLD lapels, gold shoulder fringes and button rows, white crossed chest straps, navy breeches and dark leather boots. Short powerful legs, compact barrel chest, unmistakably much shorter than a normal adult human. Holding ONE long oversized ornate GOLD flintlock rifle diagonally forward in both hands, ready but calm; readable gold stock and long musket barrel, no modern firearm. Different silhouette from attention pose: boots planted in compact ready stance, slightly forward elbow. Entire character ear-to-sole about 96 native pixels high, contained in 128x128 canvas. Pixel art matching reference outline thickness, native pixel scale, crisp limited colour clusters and cel shading. Transparent background. No ground, text, extra limbs, swords or other figures.",
+  "width": 128,
+  "height": 128,
+  "model": "pro_flash",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": null
+}

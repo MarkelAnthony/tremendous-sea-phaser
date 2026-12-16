@@ -1,0 +1,11 @@
+{
+  "id": "a1b17832-0504-56ea-ade5-8c0369642ea8",
+  "name": "HOWLING SHELL: pixel-art fighting-game arena, view FROM ONBO",
+  "prompt": "HOWLING SHELL: pixel-art fighting-game arena, view FROM ONBOARD a musket-era military frigate, NOT an exterior ship portrait. Wide flat frontal side-view, same perspective and chunky crisp pixel-art craftsmanship as reference. Navy blue, brass gold and weathered timber, under moonlit indigo night sky. Disciplined wolf captain's military pack-den. Composition important: upper 58% scenery; lower 42% uninterrupted EMPTY horizontal wood fighting floor, no props or symbols on floor, no perspective vanishing point. A horizontal rear rail at y=142 on this 500x247 canvas; the level combat feet line is y=177.5, across empty floor. Two masts near left/right edges, wrapped in broad brass collar rings with small hanging dog tags, rigging high above floor. Navy mainsail with a BIG pale moon containing ONE clearly readable paw-print. Black flag with wolf skull above crossed bones. Visible moon in night sky. Bone-shaped rail posts, small brass cannons BETWEEN posts along rear rail, facing outward. Rear-left kennel-shaped captain cabin, angular doghouse roof, brass dog-tag nameplate above door reading HOWLING SHELL. At extreme rear corners only: powder kegs, stacked ammunition crates, open barrels visibly filled with small bone-shaped candy biscuits. All cabin, cannon, barrels, mast bases and other scenery must stop ABOVE the straight floor boundary y=142; no intrusion into lower floor. Lower 105 pixels: plain weathered horizontal wooden deck boards, broad and open for five fighters; absolutely NO paw prints, emblems, bones, symbols, ropes, props, or characters on deck surface. Do not draw ship hull, bow, exterior ship, people, animals, crew, dogs, UI, labels or lettering except cabin nameplate. Crisp hard-edged pixel clusters, limited palette, strong navy/brass silhouettes, restrained silver moonlight, no blur, no painted gradients. Reference supplies STYLE and perspective only, NOT trees, glowing cracks or festive decorations.",
+  "width": 500,
+  "height": 247,
+  "model": "generate_image_new",
+  "no_background": false,
+  "image": "image.png",
+  "spritesheet": null
+}

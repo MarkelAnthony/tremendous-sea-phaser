@@ -1,0 +1,24 @@
+{
+  "id": "73989f25-1692-5b14-bf55-8ca21d9505d1",
+  "name": "Calm precise martial-arts stance transition facing east, NOT",
+  "prompt": "Calm precise martial-arts stance transition facing east, NOT an attack. Begin in supplied bent-knee two-sword guard. Tiny controlled sliding step along the same deck line, torso stays upright at the same height and size. Hands trace one short slow inward-to-upward open-hand form, gently RELEASE green and pink/red swords upward to their final floating positions; blue and gold swords hover steadily. Finish with both empty hands in the exact supplied Fist Blade guard. Show the release clearly, one connected arm per hand throughout. Compact motion wholly inside canvas, planted bare feet, no jump, spin, slash, swing, sword trails, wind, rings, energy, motion streaks, extra limbs, or stray lines. Preserve crisp pixels and identity; only pose changes. Ease into the supplied final frame.",
+  "width": 384,
+  "height": 384,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

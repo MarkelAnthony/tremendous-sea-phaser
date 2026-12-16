@@ -527,7 +527,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     return;
   }
   if (e.status.tire > 0){ dmg = Math.round(dmg * 0.5); }
-  if (immovableCharge.on){ immovableCharge.on = false; log(`${player.name} negates the attack with Immovable!`); if (e.enraged > 0) e.enraged--; return; }
+  if (immovableCharge.on){ immovableCharge.on = false; if (captainName === "Riley") window.rileyNegateUsed?.(); log(`${player.name} negates the attack with Immovable!`); if (e.enraged > 0) e.enraged--; return; }
   if (incomingDmgMult && incomingDmgMult !== 1){ dmg = Math.round(dmg * incomingDmgMult); }
   const dealt = takeDamage(player, dmg, null, false);
   if (hasChipReduction && dealt > 0 && dealt <= 3 && player.hp > 0){

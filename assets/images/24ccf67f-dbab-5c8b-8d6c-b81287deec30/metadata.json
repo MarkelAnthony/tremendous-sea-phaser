@@ -1,0 +1,24 @@
+{
+  "id": "24ccf67f-dbab-5c8b-8d6c-b81287deec30",
+  "name": "Quiet confident martial-arts stance change facing east, NOT",
+  "prompt": "Quiet confident martial-arts stance change facing east, NOT a sword attack. Begin with empty hands in supplied Fist Blade guard. Tiny low sliding step keeping feet on deck line and body at identical size. Show both hands reaching UP toward the hovering GREEN and PINK/RED sword HILTS, close fingers around those two hilts, then draw them DOWN into the exact supplied bent-knee Four Sword guard. Green and pink/red remain visibly connected to hands after grasp. Gold and blue swords stay floating behind her. Compact deliberate short form, no flourish, slash, spin, jump, trails, streaks, wind or energy. Every arm remains anatomically connected, exactly two arms, clean pixels, steady robe silhouette, all motion within canvas. Ease calmly into exact final supplied stance.",
+  "width": 384,
+  "height": 384,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

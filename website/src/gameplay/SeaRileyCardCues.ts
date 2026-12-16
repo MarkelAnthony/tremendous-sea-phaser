@@ -13,6 +13,9 @@ globals.preloadSeaCaptain = (scene: Phaser.Scene): void => {
 };
 globals.updateSeaCaptainStance = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: string): void => {
   const previous = sprite.getData("stance");
+  if (previous !== stance && ["FourSword", "FistBlade"].includes(previous) && ["FourSword", "FistBlade"].includes(stance)
+      && !sprite.getData("clarityAttackPlaying") && !sprite.getData("contactReviewCancel") && !globals.knuckleRapPending
+      && (globals.queueRileyStanceTransition as ((scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, stance: string, apply: () => void) => boolean) | undefined)?.(scene, sprite, stance, () => updateSeaCaptainStance(scene, sprite, stance))) return;
   updateSeaCaptainStance(scene, sprite, stance);
   if (!globals.rileyPlayingCard || stance !== "Entropy" || previous === "Entropy" || sprite.getData("clarityAttackPlaying") || sprite.getData("contactReviewCancel")) return;
   const home = { x: sprite.x, y: sprite.y, sx: sprite.scaleX, sy: sprite.scaleY, ox: sprite.originX, oy: sprite.originY };

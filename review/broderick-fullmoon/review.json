@@ -1,0 +1,17 @@
+{
+  "status": "Awaiting approval of monocle revision and Full Moon pick. No integration or publishing authorized.",
+  "normal_source": "d667087f-e26b-5bfe-953d-23bc779114c7",
+  "normal_monocle": "f1f21037-7618-5f99-9c12-0b5409197c9c",
+  "fullmoon_options": {
+    "A": "9bdd1052-d047-5228-b8ea-b4a2f01d0eb2",
+    "B": "06a4ba1a-6719-500d-bcf7-e412853ab788",
+    "C": "e2e83d09-4264-5f40-9402-9125642bb3f7"
+  },
+  "estimate": "24\u201327 plus chat usage",
+  "charged_generations": 24,
+  "display_heights": {
+    "normal": 130,
+    "fullmoon": 220
+  },
+  "reference_sprites": "Unmodified crop from prior comparison; runtime files unchanged."
+}

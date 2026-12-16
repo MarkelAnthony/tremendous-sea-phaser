@@ -1,0 +1,11 @@
+{
+  "id": "087e3d36-c735-5b05-8824-2176e5cf7223",
+  "name": "Broderick normal-form design OPTION 3, single full-body shor",
+  "prompt": "Broderick normal-form design OPTION 3, single full-body short adult male werewolf captain FACING EAST RIGHT in SIDE PROFILE. Grey WOLF HEAD with angular long muzzle, upright triangular ears, darker grey brow and short silver cheek tufts, stern narrow eyes, no hat. Very short compact stout soldier with short legs, upright formal disciplined bearing. Blue musket-era FRENCH soldier uniform with dark blue long-tailed coat, gold stand collar, ornate gold sleeve cuffs, gold officer epaulettes, brass-gold buttons, pale waistcoat and broad belt, knee high dark boots. Stays soldier first, not a wild beast. ONE grand GOLDEN RIFLE: large ornate gold flintlock musket held horizontally across chest pointing right, solid recognizable shoulder stock and long barrel, both hands correctly gripping. Distinct elegant officer variation with high collar and squared shoulders. Fit the entire ear-to-boot body about 96 native pixels tall within 128x128 canvas; leave room for rifle. Crisp readable game sprite, one pixel dark outline at native size, limited hard-edged cel shading matching style reference pixel density. No swords, scenery, pedestal, lettering, additional figures or modern weapons. Transparent background.",
+  "width": 128,
+  "height": 128,
+  "model": "pro_flash",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": null
+}

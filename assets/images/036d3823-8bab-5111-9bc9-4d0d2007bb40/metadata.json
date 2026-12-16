@@ -1,0 +1,28 @@
+{
+  "id": "036d3823-8bab-5111-9bc9-4d0d2007bb40",
+  "name": "Slow restrained preparation, not combat. Facing right throug",
+  "prompt": "Slow restrained preparation, not combat. Facing right throughout, small sliding foot adjustment, bent knees, steady head height. Empty hands rise individually to shoulder height, visibly close around the nearby green and pink-red hilts, and LOWER those rigid straight swords directly into the final low guard. The blades travel short direct paths WITHOUT accelerating, swinging, sweeping, striking or crossing the torso. Blue and gold swords stay still behind the back. No arcs, curved blades, streaks, slash shapes, glow, particles, wind, sparkle bursts, camera movement, resizing, extra arms or extra swords. Four swords only. Body remains same size, bare feet on the same deck line. Finish exactly at supplied final image. Calm, precise, confident martial arts stance adjustment, keep wrists connected and each rigid blade clearly separate.",
+  "width": 640,
+  "height": 384,
+  "model": "animate_minimax_h3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "5x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png",
+      "frames/9.png",
+      "frames/10.png",
+      "frames/11.png",
+      "frames/12.png"
+    ]
+  }
+}

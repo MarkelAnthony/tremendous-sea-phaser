@@ -1,0 +1,19 @@
+{
+  "id": "d9ae6023-9660-52c4-ab8d-1c71a6ecbe1c",
+  "name": "Clean this quiet martial arts sword-release transition. Remo",
+  "prompt": "Clean this quiet martial arts sword-release transition. Remove every broad crescent slash, white smear plane and motion trail. Each green or red shape must be ONLY a slender straight solid sword blade with a hilt, never an arc. Preserve the exact human body pose of each frame, face, robe, sash, white hair, planted bare feet, size and baseline. During early frames green and pink swords are held by their hilts. Later frames hands open to release those same swords just above the palms. Blue and gold swords remain hovering behind shoulders, four swords total. No duplicate swords, no sparkles, no streaks, no effects, no sword passing through her head. Calm restrained continuous short guard form with unchanged pixel detail and transparent background.",
+  "width": 256,
+  "height": 256,
+  "model": "edit-animation",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "2x2",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png"
+    ]
+  }
+}

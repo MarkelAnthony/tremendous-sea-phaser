@@ -1,0 +1,11 @@
+{
+  "id": "a6831d96-36ea-5b4b-82d3-4d6c90563394",
+  "name": "Character design concept option 1 for Broderick, NOT the ref",
+  "prompt": "Character design concept option 1 for Broderick, NOT the reference woman. Single full-body very SHORT stocky adult male werewolf military captain standing at attention facing RIGHT EAST in true SIDE VIEW profile, face muzzle pointed right. Stern disciplined soldier first. Grey WOLF head with long canine muzzle, upright triangular ears, grey cheek ruff, severe brow, compact short-legged strong body. No hat. Blue musket-era French soldier uniform: navy blue long-tailed military coat, gold epaulettes, gold buttons and gold cuff trim, cream crossbelt and waistcoat, dark boots. Holds one ornate GOLDEN FLINTLOCK RIFLE musket, butt near hip and barrel angled up and forwards. Recognizable rifle stock, lock and long barrel, no modern gun. Compact soldier silhouette, NOT a tall human with tiny wolf ears. Entire body from ear tips to boot soles about 96 native pixels high within the 128x128 transparent canvas, feet near y=115. Crisp one-native-pixel dark outline and limited hard-edged cel shaded colour clusters matching the style reference, same pixel density. No platform, shadow, text, additional characters or scenery.",
+  "width": 128,
+  "height": 128,
+  "model": "pro_flash",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": null
+}

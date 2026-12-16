@@ -334,10 +334,16 @@ function playCardOnTarget(enemyIdx){
 }
 
 function playCard(idx, target, isRepeatedPlay){
+  if (!window.rileySupportResolving && window.rileySupportBusy?.()) return;
   if (!isRepeatedPlay && window.rileyBlockPresentationBusy?.()) return;
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
   if (!card || (!isRepeatedPlay && (sprite?.getData("clarityAttackPlaying") || !affordable(card)))) return;
+  if (isRiley() && !window.rileySupportResolving && window.queueRileySupport?.(card, {
+    stance:G.player.stance, hp:G.player.hp, clarity:G.player.clarity,
+    debuffs:Object.values(G.player.status).some(v=>typeof v === "number" && v>0),
+    doubled:!!(G.combat.nextEntropyCardDoubled && card.homeStance === "Entropy")
+  }, () => playCard(idx, target, isRepeatedPlay))) return;
   const before = G.combat?.thisTurnCardNames.length;
   const wasPlaying = window.rileyPlayingCard;
   window.rileyPlayingCard = isRiley();
@@ -346,7 +352,7 @@ function playCard(idx, target, isRepeatedPlay){
   finally { window.rileyPlayingCard = wasPlaying; window.rileyCardBlockContext--; }
   if ((isKnuckleRap(card) || isBasicSlash(card)) && !window.knuckleRapPending && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) settleRileyBasicAttack(card);
   const attack = card.name === "Fraying Edge" || card.dmg > 0 || card.scaleWithClarity || card.consumeClarityForDamage > 0 || card.consumeClarityMinForDamage > 0;
-  if (isRiley() && !attack && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before)) window.rileyIdleCue?.(G.player.stance);
+  if (isRiley() && !attack && (isRepeatedPlay || G.combat?.thisTurnCardNames.length !== before) && !window.rileySupportResolving) window.rileyIdleCue?.(G.player.stance);
 }
 
 function playCardWithContacts(idx, target, isRepeatedPlay){
@@ -812,7 +818,12 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       const repeatTarget = G.combat.lastCardTarget;
       pushLogQuiet(`You play ${card.name}.`);
       checkCombatEnd();
-      if (G.player.alive) playCard(repeatCard, repeatTarget, true);
+      if (G.player.alive) {
+        const resolvingSupport = window.rileySupportResolving;
+        window.rileySupportResolving = false;
+        try { playCard(repeatCard, repeatTarget, true); }
+        finally { window.rileySupportResolving = resolvingSupport; }
+      }
       if (G.player.clarity < 0) G.player.clarity = 0;
       if (G.player.hp < 0) G.player.hp = 0;
       recomputeEffectiveMaxHp();
@@ -1207,6 +1218,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
 }
 
 function endTurn(){
+  if (window.rileySupportBusy?.()) return;
   if (window.rileyBlockPresentationBusy?.()) return;
   if (window.game?.scene.getScenes(true)[0]?.playerBody?.getData("clarityAttackPlaying")) return;
   window.game?.scene.getScenes(true)[0]?.playerBody?.getData("contactReviewCancel")?.();
@@ -1338,6 +1350,8 @@ function resolveEnemyPhase(){
   }
 
   c.turn++;
+  // Negate covers the granting turn and its enemy phase, never the next player turn.
+  if (c.immovableCharge.on) { c.immovableCharge.on = false; if (isRiley()) window.rileyNegateExpired?.(); }
   c.phase = "player";
   c.energy = (isRiley() && G.player.stance === "Entropy") ? 5 : 3;
   if (hasRelicHook("candyCornCrown")) c.energy += 2;
@@ -3128,3 +3142,6 @@ function renderEndScreen(){
 
 render();
 
+
+// Presentation snapshots only: the renderer never mutates these rules.
+window.rileySupportSnapshot = () => G?.combat && !G.combat.over ? ({combat:G.combat,captain:G.captainKey,stance:G.player.stance,hp:G.player.hp,clarity:G.player.clarity,energy:G.combat.energy,negate:G.combat.immovableCharge.on,amp:!!G.combat.nextEntropyCardDoubled,phase:G.combat.phase}) : null;

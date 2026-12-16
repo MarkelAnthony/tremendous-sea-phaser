@@ -1,0 +1,11 @@
+{
+  "id": "aa1ba6b7-815f-47e9-9634-d69bf7efd502",
+  "name": "Howling Shell \u2014 backdrop and deck draft layers",
+  "prompt": "Howling Shell backdrop and deck draft layers shown at half display size, checkerboard means transparency. Actual layer files each 1000x494, combat feet y355. Approval pending.",
+  "width": 500,
+  "height": 540,
+  "model": "pixelart_workbench",
+  "no_background": false,
+  "image": "image.png",
+  "spritesheet": null
+}

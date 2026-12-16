@@ -78,3 +78,7 @@ attack and applies its existing Bleed at final contact, adding no direct damage.
 Entropy entry uses source frames 1,3,...,33 at 50 ms each (850 ms), original
 pixels, scale and anchor. Fist Blade sword metadata is empty; Four Sword and
 Entropy metadata retain their canonical colours. Phase 1 attacks are unchanged.
+
+
+## Approved stance transition integration
+User requested “add that” for the final reviewed Four Sword ↔ Fist Blade transitions. Live switching now uses the exact 12-frame native 128×128 sequences from review/riley-transitions/continued/final-review.json, published under website/public/art/riley-stance-transitions/. Each direction lasts 520 ms (60 ms endpoint holds, 40 ms interior holds), resumes the approved destination idle, and preserves live scale and deck placement. Earlier review-only holds for these final sequences are superseded; retired attempts remain excluded. No new generation.

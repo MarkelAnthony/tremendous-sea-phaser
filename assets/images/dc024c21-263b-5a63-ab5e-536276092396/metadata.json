@@ -1,0 +1,24 @@
+{
+  "id": "dc024c21-263b-5a63-ab5e-536276092396",
+  "name": "A calm precise confident east-facing martial-arts stance tra",
+  "prompt": "A calm precise confident east-facing martial-arts stance transition. Begin in supplied approved Fist Blade empty-hand guard, four swords floating behind her. A restrained sliding step on the same ground line; hands reach up, grasp the GREEN and PINK/RED sword hilts from the air and lower them into the supplied approved bent-knee Four Sword guard endpoint. Gold and blue swords remain floating behind. A small controlled martial-arts form, no strike or flourish. Preserve character identity, outfit, body proportions and native pixel size throughout; same camera, no zoom, no scaling. Feet remain on y=123 deck line; no vertical drift. All four distinct swords stay intact; hands and arms remain anatomically connected. Clean hard pixel edges, no trails, rings, wind, sparks, extra limbs or stray lines. Short economical motion suitable for 0.5 seconds; match supplied start and end poses seamlessly.",
+  "width": 384,
+  "height": 384,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

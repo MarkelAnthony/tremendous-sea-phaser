@@ -1,0 +1,11 @@
+{
+  "id": "1ac5f66f-3f1d-4e35-8755-bff024d4cfda",
+  "name": "Howling Shell \u2014 arena comparison for approval",
+  "prompt": "Howling Shell approval comparison. Top draft, middle existing Kindleroot, bottom existing Riley arena. Approved Broderick normal and Full Moon stills used only for scale. Draft only, no release.",
+  "width": 500,
+  "height": 795,
+  "model": "pixelart_workbench",
+  "no_background": false,
+  "image": "image.png",
+  "spritesheet": null
+}

@@ -568,6 +568,9 @@ class MainScene extends Phaser.Scene {
       const stanceName = G.player.stance === "FourSword" ? "Four Swords" : G.player.stance === "FistBlade" ? "Fist Blade" : "One With Entropy";
       captainInfo = `🗡️ ${stanceName}   ✨ Clarity ${G.player.clarity}/6`;
     } else if (isBroderick()){
+      window.updateBroderickForm(this.playerBody, !!G.player.fullMoonActive);
+      // Keep the captain label above the approved model in either form.
+      this.playerLabel.setY(G.player.fullMoonActive ? -161 : -100);
       const clipMax = G.player.clipMax || 4;
       const slots = Array.from({length:clipMax}, (_,i)=>{
         const b = G.player.clip[i];
@@ -782,6 +785,17 @@ window.startVoyage = (captain) => startGame(captain);
 window.chooseSeaCard = (index) => selectCard(index);
 window.chooseSeaTarget = (index) => playCardOnTarget(index);
 window.endSeaTurn = () => endTurn();
+// Deterministic check of the real Full Moon card path, not an art-only toggle.
+window.testBroderickFullMoonCard = () => {
+  if (G?.captainKey !== 'Broderick' || !G.combat || G.combat.over || G.player.fullMoonActive) return false;
+  const card = G.pool.find(c => c.fullMoonSweep);
+  if (!card) return false;
+  G.player.clip = [];
+  G.combat.energy = Math.max(3, G.combat.energy);
+  G.deck.hand.push({...card}); render();
+  selectCard(G.deck.hand.length - 1);
+  return !!G.player.fullMoonActive;
+};
 // Deterministic checks exercise the real card and victory/reward paths.
 window.testBranchFuryCard = (lethal = false) => {
   if (!G?.combat || G.combat.over || G.captainKey !== 'Branch') return false;
@@ -857,6 +871,7 @@ window.playtest = () => ({
   errors: window.gameErrors.getErrors(),
   sprite: window.game.scene.getScenes(true)[0]?.playerBody?.texture?.key || null,
   frame: window.game.scene.getScenes(true)[0]?.playerBody?.frame?.name || null,
+  broderick: G?.captainKey === 'Broderick' ? {fullMoon: !!G.player.fullMoonActive, artFullMoon: !!window.game.scene.getScenes(true)[0]?.playerBody?.getData('fullMoonArt'), visibleHeight: window.game.scene.getScenes(true)[0]?.playerBody?.getData('visibleModelHeight')} : null,
   stance: G?.player?.stance,
   artStance: window.game.scene.getScenes(true)[0]?.playerBody?.getData?.("stance"),
   clarity: G?.player?.clarity,

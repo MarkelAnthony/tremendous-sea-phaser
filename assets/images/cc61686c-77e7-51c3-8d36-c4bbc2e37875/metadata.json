@@ -1,0 +1,28 @@
+{
+  "id": "cc61686c-77e7-51c3-8d36-c4bbc2e37875",
+  "name": "A single calm martial arts stance transition, not an attack.",
+  "prompt": "A single calm martial arts stance transition, not an attack. Facing right throughout, fixed camera and constant body size. Slide the front bare foot just a few pixels along the floor, both soles keep the same deck baseline. Both hands slowly raise their held green and pink swords hilt-first to shoulder level, then open to release them into the floating fan behind the shoulders. The gold and blue swords hover quietly in place. Empty hands trace a small circular guard, one fist settles extended forward into the exact final pose. Continuous slow precision, quiet confidence. Exactly four solid swords remain visible and separate throughout. No slashes, no streaks, no wind, no rings, no magic or trails. No spinning swords, no jump, no body turn, no camera motion. Settle gently into the supplied final frame with no last-frame jump.",
+  "width": 640,
+  "height": 384,
+  "model": "animate_minimax_h3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "5x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png",
+      "frames/9.png",
+      "frames/10.png",
+      "frames/11.png",
+      "frames/12.png"
+    ]
+  }
+}

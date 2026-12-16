@@ -1,4 +1,6 @@
 import Phaser from "phaser";
+import { preloadBroderickStill, createBroderickStill } from "./SeaBroderickStill";
+import { preloadRileyTransitions } from "./RileyStanceTransitions";
 import { preloadRileyAttacks, rileyIdle, playRileyAttack, rileySwords } from "./SeaRileyAttacks";
 import { preloadWraithfireBolt } from "./SeaWraithfireBolt";
 import { preloadBranchFury } from "./SeaBranchFury";
@@ -14,8 +16,10 @@ import { preloadCharacterAtlas, characterManifest, characterAtlasKey, selectChar
 const RILEY = "b872b214-8d45-4f34-b202-a5ca77f2e210";
 const BRANCH = "76af08a0-4d26-40fc-b346-558313f02bcb";
 export function preloadSeaCaptain(scene: Phaser.Scene): void {
+  preloadBroderickStill(scene);
   preloadCaptainShips(scene);
   preloadRileyAttacks(scene);
+  preloadRileyTransitions(scene);
   preloadApprovedBranchClips(scene);
   preloadWraithfireBolt(scene);
   preloadBranchFury(scene);
@@ -27,6 +31,7 @@ export function preloadSeaCaptain(scene: Phaser.Scene): void {
   scene.load.image("riley-readable-fist", new URL("art/riley-readable-fist.png", document.baseURI).href);
 }
 export function createSeaCaptain(scene: Phaser.Scene, captain: string): Phaser.GameObjects.Sprite | null {
+  if (captain === "Broderick") return createBroderickStill(scene);
   if (captain === "Branch") {
     if (!scene.textures.exists("branch-approved-guard")) return null;
     const sprite = scene.add.sprite(0, 75, "branch-approved-guard");
