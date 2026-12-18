@@ -15,6 +15,21 @@ const PALETTE = {
   captain: { Branch: 0xd9534f, Riley: 0x7ea6c9, Broderick: 0xc9962c },
 };
 
+// Damage type a card will deal right now (Phoenix Awakening turns Fire into Magical;
+// Broderick's bullet cards take the type of the bullet they will fire).
+function cardDtype(card){
+  if (!card) return "";
+  if (!card.dtype && typeof isBroderick==="function" && isBroderick() && /Fire (your|the|every)|bullet/i.test(card.desc||"") && /Fire (your|the|every)|Bullet Hell|Double Tap|Trick Shot/i.test((card.desc||"")+" "+card.name)){
+    if (card.consumesBullets >= 99 || card.loadBullet === "Random") return "Bullet";
+    const clip = G.combat && G.player.clip;
+    if (clip && clip.length){ const t = clip[clip.length-1]; return t==="Fire"?"Fire":t==="Magic"?"Magical":"Blunt"; }
+    return "Bullet";
+  }
+  if (!card.dtype) return "";
+  if (typeof isBranch==="function" && isBranch() && G.player.fireToMagical && card.dtype==="Fire") return "Magical";
+  return card.dtype;
+}
+window.cardDtype = cardDtype;
 function stripTags(html){
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -41,6 +56,8 @@ function statusChipList(c){
   if (s.harden) chips.push(["📈"+s.harden, STATUS_COLORS.harden]);
   if (s.corrosion) chips.push(["☠️"+s.corrosion, STATUS_COLORS.corrosion]);
   if (s.undertow) chips.push(["🌊Undertow", STATUS_COLORS.undertow]);
+  if (s.scent) chips.push(["🐾"+s.scent, "#d9a066"]);
+  if (s.marked) chips.push(["🎯Marked", "#ffc46b"]);
   if (s.noAttack) chips.push(["🚫⚔️", STATUS_COLORS.noAttack]);
   if (s.noHeal) chips.push(["🚫❤️", STATUS_COLORS.noHeal]);
   if (s.noBlock) chips.push(["🚫🛡️", STATUS_COLORS.noBlock]);
@@ -380,7 +397,7 @@ class MainScene extends Phaser.Scene {
     G.pendingReward.forEach((c,i)=>{
       const x = startX + i*(cardW+gap);
       const panel = this.makeCardPanel(x, 350, cardW, cardH, c.name, c.desc, cardRarity(c), `${c.cost} energy`, ()=>pickReward(i));
-      panel.setData("readableInfo", {kind:"choice", name:c.name, text:c.desc, cost:c.cost, width:cardW, height:cardH, rarity:cardRarity(c)});
+      panel.setData("readableInfo", {kind:"choice", name:c.name, text:c.desc, dtype:cardDtype(c), cost:c.cost, width:cardW, height:cardH, rarity:cardRarity(c)});
       panel.setData("readableChoose", ()=>pickReward(i));
       // The DOM choice owns the approved face and click action. Keep only its
       // positioning container; old canvas art/text must not show around it.
@@ -577,7 +594,7 @@ class MainScene extends Phaser.Scene {
     this.uiRoot.add(stripBg);
     this.captainInfoText = this.add.text(20, 16, "", {fontFamily:"sans-serif", fontSize:13, color:"#eef3f7"}).setOrigin(0,0);
     this.uiRoot.add(this.captainInfoText);
-    this.enchantText = this.add.text(20, 34, "", {fontFamily:"sans-serif", fontSize:11, color:"#c9962c"}).setOrigin(0,0);
+    this.enchantText = this.add.text(150, 432, "", {fontFamily:"Georgia, serif", fontSize:14, fontStyle:"bold", color:"#ffc46b", shadow:{offsetX:2, offsetY:2, color:"#2a1530", blur:0, fill:true}}).setOrigin(0.5);
     this.uiRoot.add(this.enchantText);
     this.logText = this.add.text(980, 12, "", {fontFamily:"sans-serif", fontSize:11, color:"#93a6b8", wordWrap:{width:400}, align:"right"}).setOrigin(1, 0);
     this.uiRoot.add(this.logText);
@@ -611,7 +628,7 @@ class MainScene extends Phaser.Scene {
     this.playerStatusContainer.removeAll(true);
     this.layoutStatusChips(this.playerStatusContainer, statusChipList(G.player), 0, 0, 170);
 
-    this.enchantText.setText(`🔮 Enchant ${G.player.enchant||0}/5`);
+    { const n = Math.min(5, G.player.enchant||0); this.enchantText.setText(`Enchant ${"◆".repeat(n)}${"◇".repeat(5-n)}`); }
     this.energyText.setText(`⚡ ${c.energy} energy`);
     this.rattledText.setText(G.player.status.rattled>0 ? "😵 Rattled (+1 cost)" : "");
     this.logText.setText(G.log.slice(0,4).join("\n"));
@@ -774,7 +791,7 @@ class MainScene extends Phaser.Scene {
       const costBadge = this.add.circle(-cardW/2+16, -cardH/2+16, 12, 0x65422b).setStrokeStyle(1, canPlay ? 0x79512f : 0x87745c);
       const cardRule = this.add.rectangle(0, -cardH/2+cardH*0.68, cardW-20, 1, 0x79512f, 0.45);
       const cardContainer = this.add.container(x, y, [parchment, cardBg, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText]);
-      cardContainer.setData("readableInfo", {kind:"card", name:card.name, text:card.desc, cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
+      cardContainer.setData("readableInfo", {kind:"card", name:card.name, text:card.desc, dtype:cardDtype(card), cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
       [parchment, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText].forEach(part => part.setVisible(false));
       if (canPlay){
         cardBg.setInteractive();

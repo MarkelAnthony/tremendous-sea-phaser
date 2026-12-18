@@ -5,7 +5,7 @@
 .sea-shop-sign h1{margin:2px 0 0;font:700 clamp(22px,3.2vw,34px) Georgia,serif;letter-spacing:2px;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}
 .sea-shop-purse{position:absolute;top:3%;right:2.5%;display:flex;flex-direction:column;gap:4px;padding:7px 12px;background:#150d1ce0;border:2px solid #c99a4a;border-radius:7px;font:700 15px Georgia,serif;color:#ffe9c4;box-shadow:3px 3px 0 #0b0610}
 /* glass display case */
-.sea-shop-case{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:min(560px,58%);padding:12px 14px 14px;display:flex;flex-direction:column;gap:12px;
+.sea-shop-case{box-sizing:border-box;position:absolute;left:50%;top:19%;transform:translateX(-50%);width:min(560px,58%);padding:12px 14px 14px;display:flex;flex-direction:column;gap:12px;
   background:linear-gradient(115deg,#bfe9ff2e 0 18%,#bfe9ff12 19% 46%,#bfe9ff26 47% 52%,#bfe9ff0d 53%),#2b1a1ccc;
   border:6px solid #5a3420;border-top-width:10px;border-radius:6px;box-shadow:0 0 0 3px #1a0f0a,inset 0 0 0 2px #d9b36a,inset 0 0 24px #000a,6px 8px 0 #0b0610}
 .sea-shop-case::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-22px;height:16px;background:#5a3420;border:3px solid #1a0f0a;border-radius:3px}
@@ -31,16 +31,17 @@
 .sea-shop-card:hover,.sea-shop-item:hover{transform:translateY(-5px)}
 .sea-shop-card:hover{box-shadow:0 0 0 2px #150d1c,0 0 0 5px var(--r),3px 8px 0 #0b0610}
 /* keepers */
-.sea-shop-keeper{position:absolute;bottom:9%;display:flex;flex-direction:column;align-items:center;gap:8px}
-.sea-shop-keeper img{height:min(42vh,290px);image-rendering:pixelated;filter:drop-shadow(0 6px 0 #0b061088)}
-.sea-shop-flotsam{left:2%}.sea-shop-jetsam{right:2%}
-.sea-shop-service{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 12px;background:#150d1ce8;border:2px solid #c99a4a;border-radius:7px;box-shadow:3px 3px 0 #0b0610;max-width:190px}
+.sea-shop-keeper{position:absolute;z-index:4;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0b061088);pointer-events:none}
+.sea-shop-case{z-index:2}
+.sea-shop-bar{box-sizing:border-box;position:absolute;z-index:3;left:50%;bottom:12%;transform:translateX(-50%);width:min(980px,94%);display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:10px}
+.sea-shop-bar .sea-shop-line{grid-column:1 / -1;grid-row:1}
+.sea-shop-service{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 12px;background:#150d1ce8;border:2px solid #c99a4a;border-radius:7px;box-shadow:3px 3px 0 #0b0610;max-width:none}
 .sea-shop-service b{font:700 14px Georgia,serif;color:#ffc46b}.sea-shop-service span{font:12px Georgia,serif;color:#f6ead2}.sea-shop-service em{font:italic 700 12px Georgia,serif;color:#ffd25a}
 .sea-shop-service[data-poor]{cursor:default;border-color:#6d5a44}.sea-shop-service[data-poor] em{color:#e07a6a}
 .sea-shop-service:not([data-poor]):hover{transform:translateY(-3px);border-color:#ffd86a}
-.sea-shop-line{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-width:52%;text-align:center;padding:8px 14px;background:#150d1cdd;border:2px solid #8f7a55;border-radius:8px;font:italic 14px Georgia,serif;color:#f6ead2}
+.sea-shop-line{justify-self:center;max-width:100%;text-align:center;padding:8px 14px;background:#150d1cdd;border:2px solid #8f7a55;border-radius:8px;font:italic 14px Georgia,serif;color:#f6ead2}
 .sea-shop-line b{font-style:normal;color:#ffd25a}
-.sea-shop-leave{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);padding:9px 28px;border:2px solid #edb85e;border-radius:8px;background:#713419;color:#fff0cc;font:bold 16px Georgia,serif;box-shadow:3px 3px 0 #2a1530}
+.sea-shop-leave{position:absolute;z-index:3;left:50%;bottom:3%;transform:translateX(-50%);padding:9px 28px;border:2px solid #edb85e;border-radius:8px;background:#713419;color:#fff0cc;font:bold 16px Georgia,serif;box-shadow:3px 3px 0 #2a1530}
 .sea-shop-leave:hover{background:#8a4220}
 .sea-shop-tip i{display:block;margin-top:5px;font:italic 700 13px Georgia,serif;color:#ffd25a}
-@media (max-width:700px){.sea-shop-case{width:92%;top:17%}.sea-shop-keeper img{height:22vh}.sea-shop-card{width:84px;height:130px}.sea-shop-line{display:none}}
+@media (max-width:700px){.sea-shop-case{width:92%;top:17%}.sea-shop-bar{grid-template-columns:1fr 1fr}.sea-shop-card{width:84px;height:130px}.sea-shop-line{display:none}}

@@ -34,18 +34,18 @@ function C(id, name, cost, opts) {
 const BRANCH_STARTER = [
   C("bfj1","Flame Jab",1,{dmg:5,dtype:"Fire",enflame:2,desc:"Deal 5 dmg. Apply 2 Enflame."}),
   C("bfj0","Flame Jab",1,{dmg:5,dtype:"Fire",enflame:2,desc:"Deal 5 dmg. Apply 2 Enflame."}),
-  C("bcf1","Cinder Fist",1,{dmg:8,dtype:"Blunt",doubleDmgIfEnflamed:true,desc:"Deal 8 dmg. Double if target has Enflame."}),
-  C("bcf2","Cinder Fist",1,{dmg:8,dtype:"Blunt",doubleDmgIfEnflamed:true,desc:"Deal 8 dmg. Double if target has Enflame."}),
+  C("bcf1","Cinder Fist",1,{dmg:8,dtype:"Blunt",dmgMultIfEnflamed:1.5,desc:"Deal 8 dmg. 1.5x damage if the target has Enflame."}),
+  C("bcf2","Cinder Fist",1,{dmg:8,dtype:"Blunt",dmgMultIfEnflamed:1.5,desc:"Deal 8 dmg. 1.5x damage if the target has Enflame."}),
   C("bres1","Branch's Resolve",1,{block:6,desc:"Gain 6 Block."}),
   C("bres2","Branch's Resolve",1,{block:6,desc:"Gain 6 Block."}),
   C("bres3","Branch's Resolve",1,{block:6,desc:"Gain 6 Block."}),
-  C("bsb1","Slow Burn",0,{enflame:3,desc:"Apply 3 Enflame."}),
-  C("bsb2","Slow Burn",0,{enflame:3,desc:"Apply 3 Enflame."}),
+  C("bsb1","Slow Burn",0,{enflame:3,escalatingCost:1,desc:"Apply 3 Enflame. Costs 1 more each time you play a Slow Burn this turn."}),
+  C("bsb2","Slow Burn",0,{enflame:3,escalatingCost:1,desc:"Apply 3 Enflame. Costs 1 more each time you play a Slow Burn this turn."}),
   C("bcc1","Charred Cross",2,{dmg:11,dtype:"Fire",enflame:2,desc:"Deal 11 dmg. Apply 2 Enflame."}),
 ];
 const BRANCH_POOL = [
   C("bfj2","Flame Jab",1,{dmg:5,dtype:"Fire",enflame:2,desc:"Deal 5 dmg. Apply 2 Enflame."}),
-  C("brb","Reckless Blaze",1,{dmg:10,dazeSelf:true,desc:"Deal 10 dmg. Apply 1 Daze to yourself (the next attack against you deals double)."}),
+  C("brb","Reckless Blaze",1,{dmg:10,dtype:"Fire",dazeSelf:true,desc:"Deal 10 dmg. Apply 1 Daze to yourself (the next attack against you deals double)."}),
   C("bsk","Scorch Kick",2,{dmg:15,dtype:"Blunt",scorchKickCombo:true,desc:"Deal 15 dmg. Costs 0 if this is your 2nd Attack card played this turn."}),
   C("bbe","Blazing Edge",2,{dmg:13,dtype:"Slashing",enflame:3,desc:"Deal 13 dmg. Apply 3 Enflame."}),
   C("bdf","Dark Flame",2,{dmg:16,dtype:"Magical",detonate:true,desc:"Deal 16 dmg. Detonate Enflame (1x)."}),
@@ -53,7 +53,7 @@ const BRANCH_POOL = [
   C("bpf","Phoenix Straight",1,{dmg:5,dtype:"Magical",enflame:2,healOnKill:true,desc:"Deal 5 dmg. Apply 2 Enflame. If this kills, heal = dmg dealt."}),
   C("bwb","Wraithfire Bolt",3,{dmg:28,dtype:"Magical",energyGainOnKill:3,desc:"Deal 28 dmg. Gain 3 energy if this kills the target."}),
   C("bwh","Wildfire Haymaker",3,{dmg:16,dtype:"Fire",enflame:3,aoe:true,haymakerCombo:true,desc:"Deal 16 dmg to ALL. Apply 3 Enflame. Costs 2 if Flame Jab + Charred Cross played last turn."}),
-  C("bbf","Branch's Fury",3,{dmg:14,dtype:"Fire",furyConditional:true,desc:"Deal 14 dmg. If target has Enflame: +10 bonus dmg AND permanent +1 Fire damage for rest of combat."}),
+  C("bbf","Branch's Fury",2,{dmg:14,dtype:"Fire",furyConditional:true,desc:"Deal 14 dmg. If target has Enflame: +10 bonus dmg AND permanent +1 Fire damage for rest of combat."}),
   C("bffa","Fireball Candy - Fafnir",3,{dmg:20,dtype:"Fire",detonateRate:2,desc:"★ Deal 20 dmg. Detonate all Enflame on target for 2x stacks as bonus damage."}),
   C("bemb","Emberfy",1,{dmg:5,dtype:"Fire",enflame:3,desc:"Deal 5 dmg. Apply 3 Enflame."}),
   C("bwl","Wildfire Lash",1,{dmg:3,dtype:"Fire",enflame:3,aoe:true,desc:"Deal 3 dmg to ALL. Apply 3 Enflame. (Cheap AoE Enflame seed.)"}),
@@ -103,9 +103,26 @@ const BRANCH_POOL = [
   C("bme5","Phoenix Cascade",2,{dmg:8,dtype:"Magical",aoe:true,detonate:true,healOnKill:true,desc:"Deal 8 dmg to ALL. Detonates Enflame (1x) on any that have it. Heals on kill."}),
   C("bme6","Phantom Volley",2,{dmg:4,dtype:"Magical",randomHits:3,enflame:1,desc:"3 random hits, 4 dmg each. Each hit applies 1 Enflame."}),
   C("bme7","Wraith's Grasp",2,{dmg:10,dtype:"Magical",stun:true,desc:"Deal 10 dmg. Stun if it penetrates Block."}),
-  C("bme8","Phoenix Rebirth",3,{dmg:14,dtype:"Magical",healPctOfDamage:1.0,desc:"Deal 14 dmg. Heal 100% of damage dealt."}),
+  C("bme8","Phoenix Rebirth",3,{dmg:20,dtype:"Magical",healPctOfDamage:1.0,desc:"Deal 20 dmg. Heal 100% of damage dealt."}),
   C("bme9","Fireball Candy - Arcane Immolation",3,{dmg:13,dtype:"Magical",enflame:4,aoe:true,desc:"Deal 13 dmg to ALL. Apply 4 Enflame to all."}),
   C("bme10","Fireball Candy - Phoenix Reckoning",3,{dmg:14,dtype:"Magical",enflame:5,aoe:true,heal:6,desc:"★ Deal 14 dmg to ALL. Apply 5 (heavy) Enflame to all. Heal 6 HP."}),
+  // ---- Jawbreaker Boxer (Blunt combo) ----
+  C("bnsj","Sweet Jab",0,{dmg:3,dtype:"Blunt",comboDmg:2,desc:"Deal 3 dmg, +2 for each Attack already played this turn."}),
+  C("bnjb","Jawbreaker",1,{dmg:7,dtype:"Blunt",dazeIfAttackN:3,desc:"Deal 7 dmg. If this is your 3rd+ Attack this turn, apply 1 Daze."}),
+  C("bncl","Clinch",1,{dmg:4,dtype:"Blunt",block:4,nextAttackDiscount:1,desc:"Deal 4 dmg. Gain 4 Block. Your next Attack this turn costs 1 less."}),
+  C("bnup","Uppercut",2,{dmg:10,dtype:"Blunt",comboDmg:4,desc:"Deal 10 dmg, +4 for each Attack already played this turn."}),
+  C("bnrh","Repeater Hand",1,{block:8,repeaterHand:true,desc:"Gain 8 Block. Your first Attack next turn hits twice."}),
+  C("bncm","Corner Man Thistle",1,{draw:2,turnAttackBonus:2,desc:"Draw 2. Your Attacks deal +2 dmg per hit this turn."}),
+  C("bntm","Rock Candy - Tag Me In",3,{dmg:18,dtype:"Blunt",knockoutAt:4,desc:"Deal 18 dmg. If this is your 4th+ Attack this turn, deal triple damage and Stun."}),
+  C("bnef","Fireball Candy - Ember Flurry",2,{emberFlurryPower:true,exhaust:true,desc:"★ Exhaust. Permanent: every 3rd Attack you play each turn applies 3 Enflame to its target and refunds 1 energy."}),
+  // ---- support for existing builds ----
+  C("bnak","Arcane Kindling",1,{dmg:6,dtype:"Magical",enflame:1,desc:"Deal 6 dmg. Apply 1 Enflame."}),
+  C("bnpf","Phoenix Feather",0,{dmg:3,dtype:"Magical",returnOnSurge:true,desc:"Deal 3 dmg. If this makes Enchant surge, return it to your hand."}),
+  C("bnwc","Wraithfire Conduit",2,{dmg:8,dtype:"Magical",aoe:true,enchantPerEnemyHit:true,desc:"Deal 8 dmg to ALL. Gain 1 Enchant for each enemy hit."}),
+  C("bnhc","Heat Check",1,{enflame:4,dtype:"Fire",heatCheck:6,desc:"Apply 4 Enflame. If the target already had 6+ Enflame, detonate it (1x)."}),
+  C("bnhd","Heat Damage",1,{enflame:2,dtype:"Fire",aoe:true,tireIfEnflameAtLeast:5,desc:"Apply 2 Enflame to ALL. Enemies with 5+ Enflame are Tired."}),
+  C("bnsc","Smog Cloud",2,{dtype:"Fire",smogCloud:true,needsTarget:true,desc:"If the target has 8+ Enflame, Stun it. Otherwise apply 4 Enflame."}),
+  C("bnss","Fireball Candy - Smokestack",2,{smokestackPower:true,exhaust:true,desc:"★ Exhaust. Permanent: whenever you Stun, Tire or Daze an enemy, apply 3 Enflame to it."}),
 ];
 
 // ============ RILEY ============
@@ -114,7 +131,7 @@ const RILEY_STARTER = [
   C("rbs2","Basic Slash",1,{dmg:4,dtype:"Slashing",bleed:2,homeStance:"FourSword",stanceSwitchTo:"FourSword",switchThreshold:0,desc:"Deal 4 dmg. Apply 2 Bleed. Switches you into Four Sword Style."}),
   C("rbs3","Basic Slash",1,{dmg:4,dtype:"Slashing",bleed:2,homeStance:"FourSword",stanceSwitchTo:"FourSword",switchThreshold:0,desc:"Deal 4 dmg. Apply 2 Bleed. Switches you into Four Sword Style."}),
   C("rgu1","Guard Up",0,{block:6,homeStance:"FistBlade",stanceSwitchTo:"FourSword",switchThreshold:0,desc:"Gain 6 Block. Switches you into Four Sword Style."}),
-  C("rgu2","Guard Up",0,{block:6,homeStance:"FistBlade",stanceSwitchTo:"FourSword",switchThreshold:0,desc:"Gain 6 Block. Switches you into Four Sword Style."}),
+  C("rbs4","Basic Slash",1,{dmg:4,dtype:"Slashing",bleed:2,homeStance:"FourSword",stanceSwitchTo:"FourSword",switchThreshold:0,desc:"Deal 4 dmg. Apply 2 Bleed. Switches you into Four Sword Style."}),
   C("rwf1","Whirlwind Focus",0,{stanceSwitchAlways:true,desc:"Switch to the other main stance (Four Sword <-> Fist Blade)."}),
   C("eclipse0","One With Entropy - Eclipse",2,{dmg:38,dtype:"Magical",homeStance:"Entropy",locked:true,hpCost:5,desc:"★🔒 Consume all Clarity. Deal 38+ dmg. Entropy-exclusive. Costs 5 HP."}),
   C("rfc1","Flicker Cut",0,{dmg:3,dtype:"Slashing",homeStance:"FourSword",desc:"Deal 3 dmg."}),
@@ -130,7 +147,7 @@ const RILEY_POOL = [
   C("rpb","Purging Blade",1,{dmg:5,dtype:"Slashing",cleanse:true,homeStance:"FourSword",desc:"Deal 5 dmg. Remove Tire, Daze, and Enflame."}),
   C("rps2","Precision Strike",2,{dmg:14,alwaysClarity:true,dtype:"Slashing",stun:true,homeStance:"FourSword",desc:"Deal 14 dmg. Always generates Clarity, even if blocked. Stun if it penetrates Block."}),
   C("rbd","Blade Dance",2,{dmg:8,dtype:"Slashing",bleed:2,aoe:true,homeStance:"FourSword",desc:"Deal 8 to ALL. Apply 2 Bleed."}),
-  C("row","Overwhelm",3,{dmg:20,dtype:"Slashing",ignoresBlock:true,homeStance:"FourSword",desc:"Deal 20 dmg, ignores Block."}),
+  C("row","Overwhelm",3,{dmg:24,dtype:"Slashing",ignoresBlock:true,homeStance:"FourSword",desc:"Deal 24 dmg, ignores Block."}),
   C("rrfb","Riff's Fifth Blade",2,{dmg:13,bonusClarityOnHit:1,dtype:"Slashing",homeStance:"FourSword",desc:"Deal 13 dmg. Generates 1 bonus Clarity when it lands."}),
   C("rfl","Riley's Flourish",2,{dmg:5,dtype:"Slashing",aoe:true,scaleWithClarity:true,homeStance:"FourSword",desc:"★ Deal 5 + current Clarity damage to ALL enemies (does not consume Clarity). Generates 1 Clarity per enemy hit."}),
   C("rfso","Four Swords As One",3,{dtype:"Slashing",consumeClarityForDamage:5,homeStance:"FourSword",desc:"★ Consume all Clarity. Deal 5x Clarity consumed as damage."}),
@@ -168,10 +185,10 @@ const RILEY_POOL = [
   C("rme3","Belt's Backup",2,{block:10,blockGrantsClarityIfHit:2,forceRarity:"Rare",desc:"Gain 10 Block. If hit while blocked, generate 2 Clarity."}),
   C("rme4","Arcane Barrage",2,{dmg:7,dtype:"Magical",bleed:1,aoe:true,desc:"Deal 7 dmg to ALL. Apply 1 Bleed to all."}),
   C("rme5","Chaos Bolt",2,{dmg:4,dtype:"Magical",randomHits:3,desc:"3 random hits, 4 dmg each."}),
-  C("rme6","Arcane Focus",3,{dmg:14,dtype:"Magical",heal:3,desc:"Deal 14 dmg. Heal 3."}),
+  C("rme6","Arcane Focus",2,{dmg:14,dtype:"Magical",heal:3,desc:"Deal 14 dmg. Heal 3."}),
   C("rme7","Spectral Guard",2,{block:12,desc:"Gain 12 Block, full value regardless of stance."}),
   C("rme8","Piercing Truth",2,{dmg:12,dtype:"Magical",ignoresBlock:true,desc:"Deal 12 dmg, ignores Block."}),
-  C("rme9","Arcane Reckoning",3,{dmg:3,dtype:"Magical",scaleWithClarity:true,desc:"Deal 3 + current Clarity as damage (reads, doesn't consume), unconditional regardless of stance."}),
+  C("rme9","Arcane Reckoning",1,{dmg:3,dtype:"Magical",scaleWithClarity:true,desc:"Deal 3 + current Clarity as damage (reads, doesn't consume), unconditional regardless of stance."}),
   C("rme10","Convergence",3,{dmg:10,dtype:"Magical",aoe:true,desc:"★ Deal 10 dmg to ALL. Cashes in Bleed on every enemy hit for bonus damage."}),
   // ===== Bleed identity =====
   C("rfe","Fraying Edge",1,{dmg:0,bleed:6,dtype:"Slashing",desc:"Apply 6 Bleed. No direct damage. Pure setup."}),
@@ -192,6 +209,23 @@ const RILEY_POOL = [
   C("rufoc","Unbroken Focus",3,{unbrokenFocusPower:true,exhaust:true,desc:"★ Exhaust. Permanent: generate Clarity in every stance. While active, the Entropy auto-trigger threshold rises to 12."}),
   C("rabtm","Above Time",3,{aboveTimePower:true,exhaust:true,desc:"★ Exhaust. Permanent: Entropy lasts 2 cards instead of ending after the first."}),
   C("rfsbf","Four Sword Style - Blood Feud",3,{bloodFeudPower:true,exhaust:true,homeStance:"FourSword",desc:"★ Exhaust. Permanent: all Bleed you apply is doubled; all other damage you deal is halved."}),
+  // ---- Popular Demand (Echo) ----
+  C("rnfc","Fan Chant",1,{dmg:6,dtype:"Slashing",homeStance:"FourSword",echoSelf:true,desc:"Deal 6 dmg. Add an Echo of this card to your hand. (Echo: free copy that Exhausts.)"}),
+  C("rnlc","Lightstick Combo",0,{dmg:3,dtype:"Magical",aoe:true,desc:"Deal 3 dmg to ALL."}),
+  C("rnbs","Belt's Bass Solo",1,{block:5,draw:1,drawIfEcho:1,homeStance:"FistBlade",desc:"Gain 5 Block. Draw 1. Draw 2 instead if you played an Echo this turn."}),
+  C("rnhb","Harmony's Backtrack",1,{block:6,echoNext:1,desc:"Gain 6 Block. Echo the next card you play this turn."}),
+  C("rnrr","Riff Release",2,{dmg:4,hits:3,dtype:"Slashing",homeStance:"FourSword",bonusHitsIfEcho:2,desc:"Deal 4 dmg, 3 hits. +2 hits if you played an Echo this turn."}),
+  C("rna11","Amp to 11",2,{echoNextAttack:2,desc:"Your next Attack this turn is Echoed twice."}),
+  C("rnsod","Sold Out Dates",3,{dmg:4,dtype:"Slashing",aoe:true,dmgPerCardThisTurn:true,desc:"Deal 4 dmg to ALL for each card played this turn (this one included)."}),
+  C("rnpd","Popular Demand",3,{popularDemandPower:true,exhaust:true,desc:"★ Exhaust. Permanent: the first card you play each turn is Echoed."}),
+  // ---- support for existing builds ----
+  C("rnsb","Steady Breath",1,{block:5,clarityGain:1,homeStance:"FourSword",desc:"Gain 5 Block. Generate 1 Clarity."}),
+  C("rnec","Edge of Clarity",1,{dmg:6,dtype:"Slashing",homeStance:"FourSword",clarityHalfBonus:true,desc:"Deal 6 dmg, +1 for every 2 Clarity (doesn't consume it)."}),
+  C("rnss","Sour Slash",1,{dmg:5,dtype:"Slashing",bleed:3,desc:"Deal 5 dmg. Apply 3 Bleed."}),
+  C("rnqc","Quick Change",0,{block:3,stanceSwitchAlways:true,desc:"Switch between Four Sword and Fist Blade. Gain 3 Block."}),
+  C("rngh","Golden Hour",1,{hpCost:4,nextEntropyFree:true,desc:"Costs 4 HP. Your next Entropy card this combat costs 0."}),
+  C("rncf","Crimson Finale",2,{dtype:"Slashing",crimsonFinale:true,needsTarget:true,desc:"Cash in the target's Bleed twice (deals double its Bleed, then removes it)."}),
+  C("rnch","Choreography",1,{choreographyPower:true,exhaust:true,desc:"Exhaust. Permanent: whenever you switch stances, deal 1 dmg to a random enemy. Stacks if played again."}),
 ];
 
 // ============ BRODERICK ============
@@ -231,7 +265,7 @@ const BRODERICK_POOL = [
   C("bfd","Field Dressing",1,{heal:7,cleanse:true,desc:"Heal 7. Remove 1 debuff."}),
   C("lassietk","Lassie's Toolkit",1,{draw:1,drawPerEmptyClipSlot:1,energyGain:1,forceRarity:"Rare",desc:"Draw 1 card, plus 1 more for each empty slot in your clip. Gain 1 energy."}),
   C("bmf","Moonlit Fury",2,{dmg:10,dtype:"Slashing",fullMoonBonusDmgMult:1.5,fullMoonBecomesClaw:true,desc:"Deal 10 dmg. If Full Moon is active: becomes a Claw attack and deals +50% damage."}),
-  C("bsm","Silver Moon",3,{dmg:10,dtype:"Slashing",heal:5,desc:"Deal 10 dmg. Heal based on Bleed."}),
+  C("bsm","Silver Moon",3,{dmg:16,dtype:"Slashing",heal:5,healPerTargetBleed:1,desc:"Deal 16 dmg. Heal 5, plus 1 for each Bleed on the target."}),
   C("badr","Adrenaline",0,{energyGain:1,desc:"Gain 1 energy."}),
   C("bsw","Second Wind",1,{draw:2,desc:"Draw 2 cards."}),
   C("brf3","Rifle Fire",1,{consumesBullets:1,autoLoadIfEmpty:"Plain",linedUpDmgBonus:0.5,desc:"Fire your last loaded bullet (+50% if Lined Up). Empty clip: loads a Plain bullet instead."}),
@@ -269,9 +303,26 @@ const BRODERICK_POOL = [
   C("bds","Defensive Stance",2,{block:10,blockBonusIfClipEmpty:4,desc:"Gain 10 Block. +4 more if your clip is currently empty."}),
   C("bwcsc","Scrappy's Second Chance",2,{dmg:8,dtype:"Slashing",heal:4,isClaw:true,desc:"Deal 8 dmg. Heal 4."}),
   C("bih","Iron Hide",2,{block:12,cleanse:true,desc:"Gain 12 Block. Remove 1 debuff."}),
-  C("bfmed","Field Medic",3,{heal:12,desc:"Heal 12."}),
+  C("bfmed","Field Medic",2,{heal:12,desc:"Heal 12."}),
   C("brp","Retaliation Plating",2,{block:7,retaliateDmg:5,retaliateDtype:"Blunt",desc:"Gain 7 Block. If hit while Blocked, deal 5 dmg back."}),
   C("bwctf","Wolf Candy - Thick Fur",1,{block:6,fullMoonBonusBlock:4,desc:"Gain 6 Block. If Full Moon is active, gain 10 total instead."}),
+  // ---- Pack Hunt (Scent) ----
+  C("dnps","Pick Up the Scent",1,{scent:2,draw:1,needsTarget:true,desc:"Apply 2 Scent. Draw 1. (Every 5 Scent marks the enemy: the next hit on it deals double.)"}),
+  C("dnab","Scrappy's Ankle Bite",0,{dmg:3,dtype:"Slashing",bleed:1,scent:1,crew:true,desc:"Deal 3 dmg. Apply 1 Bleed and 1 Scent."}),
+  C("dnpf","Pluto's Fetch",1,{dmg:6,dtype:"Blunt",scent:1,fetch:true,crew:true,desc:"Deal 6 dmg. Apply 1 Scent. Return the last card in your discard pile to your hand."}),
+  C("dnla","Lassie's Alarm",1,{block:7,scentAll:1,crew:true,desc:"Gain 7 Block. Apply 1 Scent to ALL enemies."}),
+  C("dnct","Cerberus's Three Heads",2,{dmg:5,hits:3,dtype:"Fire",enflame:1,scent:1,isClaw:true,crew:true,desc:"Claw. Deal 5 dmg, 3 hits. Apply 1 Enflame per hit and 1 Scent."}),
+  C("dnyh","Yeller's Howl",1,{tireScented:true,crew:true,desc:"Tire every enemy that has Scent."}),
+  C("dnse","Sic 'Em",2,{dmg:6,dtype:"Slashing",sicEm:6,crew:true,desc:"★ Spend all Scent on the target. Deal 6 dmg, +6 per Scent spent."}),
+  C("dnpl","Wolf Candy - Pack Leader",2,{packLeaderPower:true,exhaust:true,desc:"★ Exhaust. Permanent: whenever you play a crew card, apply 1 Scent to a random enemy and gain 2 Block."}),
+  // ---- support for existing builds ----
+  C("dngr","Gumball Rounds",1,{loadBullet:"Random",loadCount:2,desc:"Load 2 random bullets."}),
+  C("dnls","Lucky Scope",1,{setLinedUpOnly:true,draw:1,desc:"Line up your next shot. Draw 1."}),
+  C("dnsr","Spectral Reload",1,{dmg:5,dtype:"Magical",reloadBullet:"Magic",desc:"Deal 5 dmg. Load a Magic bullet."}),
+  C("dnmr","Moonrise",1,{consumesBullets:99,distributeAcrossEnemies:true,drawIfClipEmptyAfter:1,desc:"Fire every loaded bullet, spread across enemies. Draw 1 if your clip is now empty."}),
+  C("dnhm","Howl at the Moon",0,{requiresEmptyClip:true,energyGain:1,drawIfFullMoon:1,desc:"Requires an empty clip. Gain 1 energy. Draw 1 if Full Moon is active."}),
+  C("dngp","Gachapon",2,{consumesBullets:99,blockPerPlainFired:2,desc:"Fire every loaded bullet at one target. Each Plain bullet also gives 2 Block."}),
+  C("dnff","Feeding Frenzy",2,{dmg:6,hits:3,dtype:"Slashing",isClaw:true,healPerTargetBleed:1,desc:"Claw. Deal 6 dmg, 3 hits. Heal 1 for each Bleed on the target."}),
 ];
 
 const RELIC_POOL = [
@@ -364,7 +415,7 @@ const CAPTAINS = {
   Branch: { name:"Branch", maxHp:75, starter:BRANCH_STARTER, pool:BRANCH_POOL, candy:"Fireball Candy",
             trait:"Flame Body: first attacker each combat is Enflamed; heal 1 HP whenever an Enflamed enemy dies.",
             color:"var(--fire)" },
-  Riley: { name:"Riley", maxHp:70, starter:RILEY_STARTER, pool:RILEY_POOL, candy:"No Candy (Clarity)",
+  Riley: { name:"Riley", maxHp:60, starter:RILEY_STARTER, pool:RILEY_POOL, candy:"No Candy (Clarity)",
             trait:"Honed Clarity: gain 1 Block whenever you switch stances (Four Sword, Fist Blade, or Entropy).",
             color:"var(--slash)" },
   Broderick: { name:"Broderick", maxHp:80, starter:BRODERICK_STARTER, pool:BRODERICK_POOL, candy:"Wolf Candy",
@@ -386,17 +437,17 @@ const ACT1_COMMONS = [
   E("Bilge Crab Swarm",12,2,{resist:{Slashing:0.10},tag:"swarm3",count:3}),
 ];
 const ACT1_ELITES = [
-  E("Middle Class Merman",100,14,{tag:"burst_buff",bounty:32}),
-  E("Rock Candy Brute",105,10,{resist:{Slashing:0.20},weak:{Blunt:0.15},tag:"shield25",bounty:35}),
-  E("Reef Witch",95,12,{tag:"tire_atk_daze",bounty:30}),
-  E("Iron-Hulled Coast Bandit",110,10,{tag:"sea_legs",bounty:28}),
-  E("Drowned Choir",40,4,{tag:"trio_harden",count:3,bounty:25}),
-  E("Anchor Brothers",70,7,{tag:"duo_block_share",count:2,bounty:26}),
+  E("Middle Class Merman",130,17,{tag:"burst_buff",bounty:32}),
+  E("Rock Candy Brute",136,12,{resist:{Slashing:0.20},weak:{Blunt:0.15},tag:"shield25",bounty:35}),
+  E("Reef Witch",124,14,{tag:"tire_atk_daze",bounty:30}),
+  E("Iron-Hulled Coast Bandit",143,12,{tag:"sea_legs",bounty:28}),
+  E("Drowned Choir",52,5,{tag:"trio_harden",count:3,bounty:25}),
+  E("Anchor Brothers",91,8,{tag:"duo_block_share",count:2,bounty:26}),
 ];
 const ACT1_BOSSES = [
-  E("Failed Dread Pirate Scott",200,20,{tag:"rising_tide_boss",bounty:70}),
-  E("Rejected Sirens",60,9,{tag:"trio_lowest_first",count:3,bounty:65}),
-  E("Krabby Twins",90,10,{tag:"twins",count:2,bounty:65}),
+  E("Failed Dread Pirate Scott",260,24,{tag:"rising_tide_boss",bounty:70}),
+  E("Rejected Sirens",78,11,{tag:"trio_lowest_first",count:3,bounty:65}),
+  E("Krabby Twins",117,12,{tag:"twins",count:2,bounty:65}),
 ];
 const ACT2_COMMONS = [
   E("Scurvy Gum Marine",50,7,{weak:{Blunt:0.10}}),
@@ -449,3 +500,36 @@ const ACT3_ELITES = [
   E("Double Scoop",130,12,{tag:"double_scoop",bounty:55}),
   E("Appetite Concept",160,13,{tag:"appetite_concept",bounty:58}),
 ];
+
+// ============ HAND-PICKED RARITY ============
+// Rarity is a design choice, not a cost formula: Common = simple and efficient,
+// Uncommon = a rider or build piece, Rare = a payoff, Djinn = build-defining power.
+const RARITY_BY_CAPTAIN = {
+  Branch: {
+    Common:["Flame Jab","Phoenix Straight","Emberfy","Wildfire Lash","Draft Up","Lung Smoke","Arcane Cinder","Phoenix Ember","Phoenix Ward","Sweet Jab","Jawbreaker","Clinch","Arcane Kindling","Heat Check"],
+    Rare:["Wraithfire Bolt","Wildfire Haymaker","Branch's Fury","Fireball Candy - Fafnir","Phoenix Fire Storm","Fireball Candy - Wildfire","Rock Candy - Stoneskin","Fireball Candy - Supernova","Fireball Candy - Megaton","Fireball Candy - C4 Trigger","Thistle's Boom","Willow's Prone Shot","Phoenix Rebirth","Fireball Candy - Arcane Immolation","Fireball Candy - Phoenix Reckoning","Rock Candy - Tag Me In","Wraithfire Conduit","Smog Cloud"],
+    Djinn:["Fireball Candy - Eviscerate","Fireball Candy - Phoenix Awakening","Fireball Candy - Flame On!","Fireball Candy - Cinderguard","Fireball Candy - Ember Flurry","Fireball Candy - Smokestack"],
+  },
+  Riley: {
+    Common:["Purging Blade","Riff's Fifth Blade","Knuckle Rap","Parry Step","Arcane Guard","Clear the Mind","Phase Strike","Spectral Guard","Fraying Edge","Unshaken","Momentum's Edge","Fan Chant","Lightstick Combo","Belt's Bass Solo","Steady Breath","Edge of Clarity","Sour Slash","Quick Change"],
+    Rare:["Overwhelm","Riley's Flourish","Four Swords As One","Embrace the Chaos","Consume the Edge","Fourfold Fury","Telekinetic Barrage","Riley's Bulwark","Immovable","Clarity's Shield","Cataclysm","Belt's Backup","Convergence","Critical Mass","Amp to 11","Sold Out Dates","Crimson Finale"],
+    Djinn:["Encore for the Captain","One With Entropy - Eclipse","Amp's Feedback","Unbroken Focus","Above Time","Four Sword Style - Blood Feud","Popular Demand"],
+  },
+  Broderick: {
+    Common:["Pounce","Snap Shot","Ember Fang","Load Magic Bullet","Load Flame Bullet","Steady Aim","Field Dressing","Second Wind","Rifle Fire","Ricochet Shot","Ghost Load","Wolf Candy - Lycan Instinct","Brace","Rending Bite","Defensive Stance","Scrappy's Second Chance","Pick Up the Scent","Scrappy's Ankle Bite","Pluto's Fetch","Gumball Rounds"],
+    Rare:["Wolf Barrage","Alpha's Roar","Mag Dump","Prone Shot","Screaming Candy - Yeller's Wall","Lassie's Toolkit","Silver Moon","Ether Storm","Ether Reckoning","Savage Finisher","Wolf Candy - Ember Claw","Cerberus's Bite","Sic 'Em","Gachapon","Feeding Frenzy"],
+    Djinn:["Wolf Candy - Full Moon","Wolf Candy - Bloodlust Blessing","Extended Mag","Wolf Candy - Pack Leader"],
+  },
+};
+(function applyRarity(){
+  const pools = {Branch:BRANCH_POOL, Riley:RILEY_POOL, Broderick:BRODERICK_POOL};
+  for (const cap of Object.keys(pools)){
+    const map = RARITY_BY_CAPTAIN[cap];
+    for (const c of pools[cap]){
+      let r = "Uncommon";
+      for (const tier of ["Common","Rare","Djinn"]) if (map[tier].includes(c.name)) r = tier;
+      c.forceRarity = r;
+      if (cap === "Broderick" && /^(Pluto|Scrappy|Lassie|Cerberus)|Yeller/.test(c.name)) c.crew = true;
+    }
+  }
+})();

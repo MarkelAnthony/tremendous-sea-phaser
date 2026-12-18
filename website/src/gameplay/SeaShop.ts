@@ -36,9 +36,12 @@ export function showShop(c: Ctx): void {
     <img class="sea-shop-bg" src="${art("emporium.png")}" alt="">
     <div class="sea-shop-sign"><small>Heralds of Yellow Yonka</small><h1>F&amp;J Emporium</h1></div>
     <div class="sea-shop-purse"><span>❤ ${c.hp}/${c.maxHp}</span><span>💰 ${c.rubees} Rubees</span></div>
-    <div class="sea-shop-keeper sea-shop-flotsam">
-      <img src="${art("flotsam.png")}" alt="Flotsam">
+    <img class="sea-shop-keeper sea-shop-flotsam" src="${art("flotsam.png")}" alt="Flotsam">
+    <img class="sea-shop-keeper sea-shop-jetsam" src="${art("jetsam.png")}" alt="Jetsam">
+    <div class="sea-shop-bar">
       <button class="sea-shop-service" data-svc="heal" ${afford(c.healPrice) ? "" : "data-poor"}><b>Flotsam’s Patch-Up</b><span>Heal 50% of max HP</span><em>${c.healPrice} Rubees</em></button>
+      <div class="sea-shop-line"><b>${esc(who)}:</b> “${esc(line)}”</div>
+      <button class="sea-shop-service" data-svc="remove" ${afford(c.removalPrice) ? "" : "data-poor"}><b>Jetsam’s Blessing</b><span>Remove a card from your deck</span><em>${c.removalPrice} Rubees</em></button>
     </div>
     <div class="sea-shop-case">
       <div class="sea-shop-shelf sea-shop-cards">${c.shop.cards.map((card, i) => `
@@ -56,11 +59,6 @@ export function showShop(c: Ctx): void {
           <span class="sea-shop-tag">${g.shopPrice}</span>
         </button>`).join("") || `<span class="sea-shop-empty">Sold out!</span>`}</div>
     </div>
-    <div class="sea-shop-keeper sea-shop-jetsam">
-      <img src="${art("jetsam.png")}" alt="Jetsam">
-      <button class="sea-shop-service" data-svc="remove" ${afford(c.removalPrice) ? "" : "data-poor"}><b>Jetsam’s Blessing</b><span>Remove a card from your deck</span><em>${c.removalPrice} Rubees</em></button>
-    </div>
-    <div class="sea-shop-line"><b>${esc(who)}:</b> “${esc(line)}”</div>
     <button class="sea-shop-leave">Set sail ⟶</button>`;
   const say = (w: string, l: string) => { lastLine = JSON.stringify([w, l]); };
   el.querySelectorAll<HTMLButtonElement>(".sea-shop-card").forEach(b => {
@@ -81,5 +79,39 @@ export function showShop(c: Ctx): void {
   (el.querySelector('[data-svc="remove"]') as HTMLButtonElement).onclick = () => { if (!afford(c.removalPrice)) return; say("Jetsam", "Let go of what weighs you down."); hideShop(); c.remove(); };
   (el.querySelector(".sea-shop-leave") as HTMLButtonElement).onclick = () => { lastLine = ""; hideShop(); c.leave(); };
   document.getElementById("hud-root")!.append(el);
+  layoutShop();
 }
+// Keepers are drawn at the background's own pixel scale and stand on the shop floor,
+// in front of the display case, so pixel density and footing match the room.
+const BG_W = 640, BG_H = 360, FLOOR = 0.965;
+function layoutShop(): void {
+  if (!el) return;
+  const W = el.clientWidth, H = el.clientHeight;
+  const px = Math.max(W / BG_W, H / BG_H);
+  const caseEl = el.querySelector<HTMLElement>(".sea-shop-case")!;
+  const bar = el.querySelector<HTMLElement>(".sea-shop-bar")!;
+  const imgs = [...el.querySelectorAll<HTMLImageElement>(".sea-shop-keeper")];
+  if (imgs.some(i => !i.complete || !i.naturalWidth)) { imgs.forEach(i => { i.onload = () => layoutShop(); }); return; }
+  const [fl, je] = imgs;
+  const wF = fl.naturalWidth * px, wJ = je.naturalWidth * px;
+  // Keepers tuck a little behind the case; on narrow screens they tuck further (up to 30% of
+  // their width) and the case slims down so neither keeper is cut off by the screen edge.
+  const margin = W * 0.01, minOv = 6 * px;
+  let cw = Math.min(560, W * 0.58);
+  const side = () => (W - cw) / 2 - margin;
+  let ovF = Math.max(minOv, wF - side()), ovJ = Math.max(minOv, wJ - side());
+  const excess = Math.max(ovF - 0.3 * wF, ovJ - 0.3 * wJ, 0);
+  if (excess > 0) { cw = Math.max(320, cw - 2 * excess); ovF = Math.max(minOv, wF - side()); ovJ = Math.max(minOv, wJ - side()); }
+  if (W > 700) caseEl.style.width = `${cw}px`; else caseEl.style.width = "";
+  const hr = el.getBoundingClientRect(), cr = caseEl.getBoundingClientRect();
+  const floor = H * FLOOR;
+  bar.style.width = W > 700 ? `${cw}px` : "";
+  const put = (img: HTMLImageElement, x: number) => {
+    const w = img.naturalWidth * px, h = img.naturalHeight * px;
+    Object.assign(img.style, { width: `${w}px`, height: `${h}px`, top: `${floor - h}px`, left: `${Math.max(-w * 0.1, Math.min(W - w * 0.9, x))}px` });
+  };
+  put(fl, cr.left - hr.left - wF + ovF);
+  put(je, cr.right - hr.left - ovJ);
+}
+window.addEventListener("resize", () => layoutShop());
 Object.assign(window as unknown as Record<string, unknown>, { showShop, hideShop });

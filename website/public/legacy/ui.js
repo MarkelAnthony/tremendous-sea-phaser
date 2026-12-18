@@ -289,6 +289,9 @@ function currentCost(card){
   if (card.name==="Scorch Kick" && G.combat.attacksPlayedThisTurn===1) cost = 0;
   if (card.name==="Wildfire Haymaker" && G.combat.prevTurnCardNames.includes("Flame Jab") && G.combat.prevTurnCardNames.includes("Charred Cross")) cost = 2;
   if (card.name==="Fuel the Fire" && G.combat.fuelDiscountReady) cost = 0;
+  if (card.escalatingCost) cost += card.escalatingCost * (G.combat.thisTurnCardNames||[]).filter(n=>n===card.name).length;
+  if (G.combat.nextAttackDiscount && card.dmg > 0) cost = Math.max(0, cost - G.combat.nextAttackDiscount);
+  if (G.combat.nextEntropyFree && isRiley() && card.homeStance === "Entropy") cost = 0;
   if (isRiley() && card.homeStance==="Entropy" && G.player.stance==="Entropy" && !card.locked){
     cost = Math.max(0, cost - 1);
   }
@@ -324,7 +327,7 @@ function selectCard(idx){
   if (G.combat.phase!=="player") return;
   const card = G.deck.hand[idx];
   if (!affordable(card)) return;
-  const isSingleTargetEffect = (card.dmg>0 && !card.randomHits) || card.enflame>0 || card.bleed>0 || card.tire>0 || card.daze>0 || card.selfDetonate || card.fuelTheFire || card.bankedCoals || card.consumeClarityForDamage>0 || card.scaleWithClarity || (card.consumesBullets>0 && !card.randomHits && !card.distributeAcrossEnemies) || card.dmgPerBulletLoaded>0 || card.consumeClarityMinForDamage>0 || card.doubleThenDetonate || card.detonate;
+  const isSingleTargetEffect = (card.dmg>0 && !card.randomHits) || card.enflame>0 || card.bleed>0 || card.tire>0 || card.daze>0 || card.selfDetonate || card.fuelTheFire || card.bankedCoals || card.consumeClarityForDamage>0 || card.scaleWithClarity || (card.consumesBullets>0 && !card.randomHits && !card.distributeAcrossEnemies) || card.dmgPerBulletLoaded>0 || card.consumeClarityMinForDamage>0 || card.doubleThenDetonate || card.detonate || card.needsTarget || card.scent>0 || card.sicEm>0;
   const needsTarget = !card.aoe && isSingleTargetEffect;
   const aliveEnemies = G.combat.enemies.filter(e=>e.alive);
   if (needsTarget && aliveEnemies.length>1){
@@ -470,6 +473,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     }
     G.combat.thisTurnCardNames.push(card.name);
     if (card.dmg>0) G.combat.attacksPlayedThisTurn++;
+    onNewCardPlayed(card, target);
   } else {
     pushLogQuiet(`Encore repeats ${card.name}!`);
   }
@@ -483,8 +487,15 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   }
   const isEffectivelyMagical = card.dtype==="Magical" || (isBranch() && G.player.fireToMagical && card.dtype==="Fire");
   if (isEffectivelyMagical && (card.dmg>0 || card.randomHits>0 || card.scaleWithClarity || card.consumeClarityForDamage>0)){
-    grantEnchant(1);
+    const surgesBefore = G.combat.enchantSurges || 0;
+    const extra = card.enchantPerEnemyHit ? Math.max(0, G.combat.enemies.filter(e=>e.alive).length - 1) : 0;
+    grantEnchant(1 + extra);
+    if (card.returnOnSurge && (G.combat.enchantSurges||0) > surgesBefore && !isRepeatedPlay){
+      const di = G.deck.discard.lastIndexOf(card);
+      if (di !== -1){ G.deck.discard.splice(di,1); G.deck.hand.push(card); pushLogQuiet(`${card.name} returns to your hand on the surge.`); }
+    }
   }
+  if (resolveNewPowerCard(card)){ pushLogQuiet(`You play ${card.name}.`); checkCombatEnd(); render(); return; }
   let magicSynergyBonus = 0;
   if (isBroderick()){
     if (card.drawIfMagicLoaded && G.player.clip.includes("Magic")){
@@ -503,6 +514,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
 
   if (isBroderick() && (card.loadBullet || card.consumesBullets)){
     resolveBulletCard(card, target);
+    if (card.drawIfClipEmptyAfter && G.player.clip.length === 0){ drawCards(G.deck, card.drawIfClipEmptyAfter); pushLogQuiet(`The clip is empty. ${card.name} draws ${card.drawIfClipEmptyAfter}.`); }
     pushLogQuiet(`You play ${card.name}.`);
     checkCombatEnd();
     render();
@@ -515,7 +527,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     const bonusBleed = hasRelicHook("lycanBloodWine") ? 1 : 0;
     const template = G.deck.all.find(c=>c.name==="Savage Claw") || {id:"fmclaw",name:"Savage Claw",cost:1,dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."};
     const finalTemplate = bonusBleed ? {...template, bleed:(template.bleed||0)+bonusBleed} : template;
-    const isBulletCard = c => !!(c.loadBullet || c.consumesBullets || c.permanentHealBonus || c.permanentClipSizeBonus || c.fullMoonSweep);
+    const isBulletCard = c => !!(c.loadBullet || c.consumesBullets || c.reloadBullet || c.setLinedUpOnly || c.permanentHealBonus || c.permanentClipSizeBonus || c.fullMoonSweep);
     const sweep = arr => arr.map(c => isBulletCard(c) ? {...finalTemplate} : c);
     G.deck.all = sweep(G.deck.all);
     G.deck.draw = sweep(G.deck.draw);
@@ -729,6 +741,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     drawCards(G.deck, drawAmt);
   }
   if (card.energyGain) G.combat.energy += card.energyGain;
+  applyNewCardRiders(card, target);
   if (card.negate) G.combat.immovableCharge.on = true;
   if (card.block) {
     let blockAmt = Math.round(card.block * stanceMult);
@@ -809,6 +822,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       pushLogQuiet("Read the Strike doubles Block. The intent was an Attack!");
     }
   }
+  if (card.clarityGain && isRiley()){ gainClarity(card.clarityGain); pushLogQuiet(`${card.name} generates ${card.clarityGain} Clarity.`); }
   if (card.generateClarityInEntropy && isRiley()){
     G.player.clarity += card.generateClarityInEntropy;
     recomputeEffectiveMaxHp();
@@ -931,11 +945,27 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     pushLogQuiet(`Consumes ${consumed} Clarity for ${clarityBasedDmg} damage.`);
   }
 
+  if (card.dmgPerCardThisTurn) clarityBasedDmg = card.dmg * Math.max(1, G.combat.cardsPlayedThisTurnCount||1);
+  if (card.clarityHalfBonus && isRiley()) clarityBasedDmg = card.dmg + Math.floor((G.player.clarity||0)/2);
+  let hitsMult = 1;
+  if (!isRepeatedPlay && G.combat.repeaterReady && card.dmg > 0){ hitsMult = 2; G.combat.repeaterReady = false; pushLogQuiet(`Repeater Hand: ${card.name} hits twice!`); }
+  const bonusHits = (card.bonusHitsIfEcho && G.combat.echoPlayedThisTurn) ? card.bonusHitsIfEcho : 0;
+  const knockout = !!(card.knockoutAt && G.combat.attacksPlayedThisTurn >= card.knockoutAt);
+  // Multi-hit cards apply their Bleed/Enflame per hit inside the hit loop, so the single application below is skipped.
+  const multiHit = (clarityBasedDmg > 0) && ((card.randomHits || card.hits || 1) * hitsMult + bonusHits) > 1;
   function* resolveTarget(t){
+    const preEnflame = t.status.enflame || 0;
+    const preBleed = t.status.bleed || 0;
+    let sicBonus = 0;
+    if (card.sicEm && isBroderick()){
+      const spent = t.status.scent || 0; t.status.scent = 0;
+      sicBonus = spent * card.sicEm;
+      if (spent) pushLogQuiet(`Sic 'Em spends ${spent} Scent on ${t.name}.`);
+    }
     // Pure Bleed setup resolves at the final approved stance-attack contact.
     if (isRiley() && card.name === "Fraying Edge" && contactDriven) yield { finalEffects: true };
     if (clarityBasedDmg>0 || card.detonate || card.detonateRate || card.doubleThenDetonate){
-      const numHits = card.randomHits || card.hits || 1;
+      const numHits = (card.randomHits || card.hits || 1) * hitsMult + bonusHits;
       let totalDealt = 0;
       let wasEnflamedBefore = t.status.enflame > 0;
       for (let hitNum = 1; hitNum <= numHits; hitNum++){
@@ -948,7 +978,10 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         }
         yield { hit: hitNum, target: G.combat.enemies.indexOf(hitTarget) };
         const mult = outgoingMultiplier(G.player);
-        let baseDmg = clarityBasedDmg*mult*stanceMult;
+        let baseDmg = (clarityBasedDmg + sicBonus)*mult*stanceMult;
+        if (card.comboDmg) baseDmg += card.comboDmg * Math.max(0, (G.combat.attacksPlayedThisTurn||1) - 1);
+        if (G.combat.turnAttackBonus && card.dmg > 0) baseDmg += G.combat.turnAttackBonus;
+        if (knockout) baseDmg *= 3;
         if (card.blockConditionalBonus && G.player.block > 0) baseDmg += card.blockConditionalBonus;
         if (card.dtype==="Fire") baseDmg += (G.player.fireDamageBonus||0);
         if (magicSynergyBonus) baseDmg += magicSynergyBonus;
@@ -968,6 +1001,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (isRiley() && ampDoubleActive) baseDmg *= 2;
         if (hasRelicHook("sugarbloodCrown")) baseDmg *= 1.4;
         if (card.doubleDmgIfEnflamed && wasEnflamedBefore) baseDmg *= 2;
+        if (card.dmgMultIfEnflamed && wasEnflamedBefore) baseDmg *= card.dmgMultIfEnflamed;
         if (hasRelicHook("bittersweetHeart")) baseDmg += Math.max(0, (G.combat.turn||1) - 1);
         if (G.player.heartOfAbyss) baseDmg *= 2;
         if (hasRelicHook("twoFacedToffee")) baseDmg *= 1.25;
@@ -1135,6 +1169,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       if ((card.stun || (isBroderick() && card.fullMoonBonusStun && G.player.fullMoonActive)) && dealt > 0 && t.alive && (!card.requiresTargetEnflamed || wasEnflamedBefore)){
         t.status.stun = true;
         pushLogQuiet(`${t.name} is stunned!`);
+        smokestackOn(t);
         if (hasRelicHook("stunAppliesTire")){
           applyTire(t);
           pushLogQuiet(`Moonstone Shard applies Tire.`);
@@ -1153,7 +1188,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (t.hp===0) t.alive=false;
         pushLogQuiet(`Kraken's Tooth deals ${bonus} bonus damage for re-Enflaming!`);
       }
-      applyEnflame(t, Math.max(1, Math.round(card.enflame * stanceMult)));
+      if (!multiHit) applyEnflame(t, Math.max(1, Math.round(card.enflame * stanceMult)));
       if (hasRelicHook("instantFirstTick")){
         const tick = Math.round(t.status.enflame * (1+relicVal("tickDamageBonus")));
         t.hp = Math.max(0, t.hp - tick); if(t.hp===0) t.alive=false;
@@ -1175,7 +1210,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         }
       }
     }
-    if (card.bleed && (card.hits||1) === 1){
+    if (card.bleed && !multiHit){
       applyBleed(t, Math.max(1, Math.round(card.bleed * stanceMult * (isRiley() && G.player.bloodFeudActive ? 2 : 1))));
       onPlayerAppliedDebuff(t, "bleed");
     }
@@ -1197,6 +1232,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       }
     }
     if (card.dazeSelf){ applyDaze(G.player); pushLogQuiet(`You are Dazed.`); }
+    resolveNewTargetEffects(card, t, {preEnflame, preBleed, knockout});
     if (card.selfDetonate && t.status.enflame > 0){
       const total = t.status.enflame;
       let dealt2 = takeDamage(t, total, card.dtype, false);
@@ -1246,6 +1282,7 @@ function endTurn(){
   window.game?.scene.getScenes(true)[0]?.playerBody?.getData("phase1BranchCancel")?.();
   if (window.game?.scene.getScenes(true)[0]?.playerBody?.getData?.("clarityAttackPlaying")) return;
   if (!G.combat || G.combat.phase!=="player") return;
+  G.deck.hand = G.deck.hand.filter(c => !c.echo);
   discardHand(G.deck);
   G.player.status.noAttack = false;
   G.player.status.noHeal = false;
@@ -1406,6 +1443,8 @@ function resolveEnemyPhase(){
   c.thisTurnCardNames = [];
   c.attacksPlayedThisTurn = 0;
   c.switchedThisTurn = false;
+  c.turnAttackBonus = 0; c.echoPlayedThisTurn = false; c.echoNext = 0; c.echoNextAttack = 0; c.nextAttackDiscount = 0;
+  c.repeaterReady = !!c.repeaterQueued; c.repeaterQueued = false;
   c.usedFirstBlockThisTurn = false;
   const endedLastTurnEmptyHand = G.deck.hand.length === 0;
   G.player.block = 0; // block resets at start of player's own turn
@@ -2383,6 +2422,7 @@ function leaveShop(){
   advanceFromCurrentNode();
 }
 function onPlayerAppliedDebuff(target, debuffType){
+  if (debuffType === "tire" || debuffType === "daze") smokestackOn(target);
   if (hasRelicHook("healOnDebuffApply") && !G.combat.usedSailorsLocket){
     G.combat.usedSailorsLocket = true;
     const actualHeal6 = healPlayer(relicVal("healOnDebuffApply"));
@@ -2407,6 +2447,7 @@ function grantEnchant(n){
   if (G.player.enchant >= 5){
     G.player.enchant -= 5;
     G.combat.energy += 1;
+    G.combat.enchantSurges = (G.combat.enchantSurges||0) + 1;
     pushLogQuiet(`⚡ Enchant surges! +1 energy.`);
     if (hasRelicHook("enchantBonusDraw")){
       drawCards(G.deck, 1);
@@ -2423,6 +2464,16 @@ function bulletEffect(type){
 function resolveBulletCard(card, target){
   if (!isBroderick() || !G.combat) return;
   const clipMax = G.player.clipMax || 4;
+  if (card.loadBullet === "Random"){
+    const types = ["Plain","Fire","Magic"];
+    for (let i=0;i<(card.loadCount||1);i++){
+      const t = types[Math.floor(Math.random()*types.length)];
+      if (G.player.clip.length >= clipMax) G.player.clip.shift();
+      G.player.clip.push(t);
+    }
+    pushLogQuiet(`${card.name} loads random bullets. Clip: [${G.player.clip.join(", ")}]`);
+    return;
+  }
   if (card.loadBullet){
     if (G.player.clip.length < clipMax){
       G.player.clip.push(card.loadBullet);
@@ -2510,7 +2561,7 @@ function resolveBulletCard(card, target){
         secondaryApplied = true;
       }
     }
-    pushLogQuiet(`Bullet Hell scatters ${card.randomHits} ${type} shots!`);
+    pushLogQuiet(`${card.name} scatters ${card.randomHits} ${type} shots!`);
     return;
   }
 
@@ -2523,7 +2574,7 @@ function resolveBulletCard(card, target){
       const eff = bulletEffect(type);
       fireOneBullet(type, eff, t, dmgMult, secMult, !!card.detonate, card.overrideDtype, card.magicDrawCap, false);
     });
-    pushLogQuiet(`Mag Dump spreads ${bulletsToFire.join(", ")} across the field.`);
+    pushLogQuiet(`${card.name} spreads ${bulletsToFire.join(", ")} across the field.`);
     return;
   }
 
@@ -2535,6 +2586,10 @@ function resolveBulletCard(card, target){
 
   if (bulletsToFire.includes("Magic") && !card.overrideDtype) grantEnchant(1);
   const wasAliveBeforeFire = target && target.alive;
+  if (card.blockPerPlainFired){
+    const plains = bulletsToFire.filter(b=>b==="Plain").length;
+    if (plains){ gainBlock(G.player, plains*card.blockPerPlainFired); pushLogQuiet(`${card.name}: ${plains} Plain bullets give ${plains*card.blockPerPlainFired} Block.`); }
+  }
   for (const type of bulletsToFire){
     const eff = bulletEffect(type);
     const ignoresBlk = !!card.alwaysIgnoresBlock;
@@ -2650,6 +2705,15 @@ function drawSpecificStanceCard(stance){
 function onStanceSwitchTracking(){
   G.combat.switchCountThisCombat = (G.combat.switchCountThisCombat||0) + 1;
   G.combat.switchedThisTurn = true;
+  if (G.combat.choreography){
+    for (let i=0;i<G.combat.choreography;i++){
+      const alive = G.combat.enemies.filter(e=>e.alive);
+      if (!alive.length) break;
+      const t = alive[Math.floor(Math.random()*alive.length)];
+      takeDamage(t, 1, null, false);
+    }
+    pushLogQuiet(`Choreography: the switch lands ${G.combat.choreography} extra hit${G.combat.choreography>1?"s":""}.`);
+  }
   if (G.combat.bonusClarityOnNextSwitch){
     gainClarity(G.combat.bonusClarityOnNextSwitch);
     pushLogQuiet(`Clarity's Turn grants bonus Clarity from the switch.`);
@@ -3205,3 +3269,122 @@ render();
 
 // Presentation snapshots only: the renderer never mutates these rules.
 window.rileySupportSnapshot = () => G?.combat && !G.combat.over ? ({combat:G.combat,captain:G.captainKey,stance:G.player.stance,hp:G.player.hp,clarity:G.player.clarity,energy:G.combat.energy,negate:G.combat.immovableCharge.on,amp:!!G.combat.nextEntropyCardDoubled,phase:G.combat.phase}) : null;
+
+// ============ NEW CARD MECHANICS (Jawbreaker Boxer, Popular Demand, Pack Hunt) ============
+function applyScent(t, n){
+  if (!t || !t.alive || !n) return;
+  t.status.scent = (t.status.scent||0) + n;
+  while (t.status.scent >= 5){
+    t.status.scent -= 5;
+    t.status.marked = true;
+    pushLogQuiet(`${t.name} is Marked. The next hit on it deals double damage.`);
+  }
+}
+function smokestackOn(t){
+  if (!G.combat || !G.combat.smokestack || !t || !t.alive) return;
+  applyEnflame(t, 3 * G.combat.smokestack);
+  pushLogQuiet(`Smokestack: ${t.name} catches ${3 * G.combat.smokestack} Enflame.`);
+}
+function makeEcho(card){
+  return {...card, cost:0, exhaust:true, echo:true, echoSelf:false, desc:"Echo: free, Exhausts. " + card.desc.replace(/^Echo: free, Exhausts\. /, "")};
+}
+function addEchoes(card, n){
+  for (let i=0;i<n;i++){
+    if (G.deck.hand.length >= 8) break;
+    G.deck.hand.push(makeEcho(card));
+  }
+  if (n) pushLogQuiet(`${card.name} gets ${n > 1 ? n + " Echoes" : "an Echo"}.`);
+}
+function onNewCardPlayed(card, target){
+  const c = G.combat;
+  if (card.dmg > 0 && c.nextAttackDiscount && !card.nextAttackDiscount) c.nextAttackDiscount = 0;
+  if (card.homeStance === "Entropy" && c.nextEntropyFree && isRiley()) c.nextEntropyFree = false;
+  if (card.echo) c.echoPlayedThisTurn = true;
+  if (!card.echo){
+    let echoes = 0;
+    if (card.echoSelf) echoes += 1;
+    if (c.echoNext > 0){ echoes += c.echoNext; c.echoNext = 0; }
+    if (c.echoNextAttack > 0 && card.dmg > 0){ echoes += c.echoNextAttack; c.echoNextAttack = 0; }
+    if (c.popularDemand && (c.cardsPlayedThisTurnCount||0) === 1) echoes += c.popularDemand;
+    addEchoes(card, echoes);
+  }
+  if (c.emberFlurry && card.dmg > 0 && c.attacksPlayedThisTurn % 3 === 0){
+    const alive = c.enemies.filter(e=>e.alive);
+    const t = (target && target.alive) ? target : alive[0];
+    if (t){ applyEnflame(t, 3 * c.emberFlurry); }
+    c.energy += c.emberFlurry;
+    pushLogQuiet(`Ember Flurry: 3rd Attack! Enflame and +${c.emberFlurry} energy.`);
+  }
+  if (c.packLeader && card.crew && isBroderick()){
+    for (let i=0;i<c.packLeader;i++){
+      const alive = c.enemies.filter(e=>e.alive);
+      if (alive.length) applyScent(alive[Math.floor(Math.random()*alive.length)], 1);
+      gainBlock(G.player, 2);
+    }
+    pushLogQuiet(`Pack Leader: the crew picks up a scent.`);
+  }
+}
+function resolveNewPowerCard(card){
+  const c = G.combat; let hit = false;
+  if (card.emberFlurryPower){ c.emberFlurry = (c.emberFlurry||0) + 1; hit = true; }
+  if (card.smokestackPower){ c.smokestack = (c.smokestack||0) + 1; hit = true; }
+  if (card.popularDemandPower){ c.popularDemand = (c.popularDemand||0) + 1; hit = true; }
+  if (card.choreographyPower){ c.choreography = (c.choreography||0) + 1; hit = true; }
+  if (card.packLeaderPower){ c.packLeader = (c.packLeader||0) + 1; hit = true; }
+  if (hit) pushLogQuiet(`${card.name} takes permanent effect.`);
+  return hit;
+}
+function applyNewCardRiders(card, target){
+  const c = G.combat;
+  if (card.nextAttackDiscount) c.nextAttackDiscount = card.nextAttackDiscount;
+  if (card.repeaterHand) c.repeaterQueued = true;
+  if (card.turnAttackBonus) c.turnAttackBonus = (c.turnAttackBonus||0) + card.turnAttackBonus;
+  if (card.echoNext) c.echoNext = (c.echoNext||0) + card.echoNext;
+  if (card.echoNextAttack) c.echoNextAttack = (c.echoNextAttack||0) + card.echoNextAttack;
+  if (card.nextEntropyFree) c.nextEntropyFree = true;
+  if (card.drawIfEcho && c.echoPlayedThisTurn) drawCards(G.deck, card.drawIfEcho);
+  if (card.drawIfFullMoon && G.player.fullMoonActive) drawCards(G.deck, card.drawIfFullMoon);
+  if (card.scentAll) c.enemies.filter(e=>e.alive).forEach(e=>applyScent(e, card.scentAll));
+  if (card.tireScented){
+    const hit = c.enemies.filter(e=>e.alive && ((e.status.scent||0) > 0 || e.status.marked));
+    hit.forEach(e=>{ applyTire(e); onPlayerAppliedDebuff(e, "tire"); });
+    pushLogQuiet(hit.length ? `Yeller's Howl tires ${hit.length} scented ${hit.length>1?"enemies":"enemy"}.` : `No enemy has Scent yet.`);
+  }
+  if (card.fetch){
+    const pick = [...G.deck.discard].reverse().find(x => x !== card);
+    if (pick){ G.deck.discard.splice(G.deck.discard.lastIndexOf(pick),1); G.deck.hand.push(pick); pushLogQuiet(`Pluto fetches ${pick.name}.`); }
+  }
+  if (card.reloadBullet && isBroderick()){
+    const clipMax = G.player.clipMax || 4;
+    if (G.player.clip.length >= clipMax) G.player.clip.shift();
+    G.player.clip.push(card.reloadBullet);
+    pushLogQuiet(`Loads a ${card.reloadBullet} bullet. Clip: [${G.player.clip.join(", ")}]`);
+  }
+  if (card.setLinedUpOnly){ c.linedUp = true; pushLogQuiet(`Lined up for the next shot.`); }
+}
+function resolveNewTargetEffects(card, t, ctx){
+  if (card.scent) applyScent(t, card.scent);
+  if (!t.alive) return;
+  if (card.dazeIfAttackN && G.combat.attacksPlayedThisTurn >= card.dazeIfAttackN){ applyDaze(t, 1); onPlayerAppliedDebuff(t, "daze"); pushLogQuiet(`${t.name} is Dazed!`); }
+  if (ctx.knockout){ t.status.stun = true; pushLogQuiet(`Knockout! ${t.name} is stunned!`); smokestackOn(t); }
+  if (card.heatCheck && ctx.preEnflame >= card.heatCheck && t.status.enflame > 0){
+    const amt = t.status.enflame; t.status.enflame = 0;
+    t.hp = Math.max(0, t.hp - amt); if (t.hp === 0) t.alive = false;
+    pushLogQuiet(`Heat Check detonates ${amt} Enflame on ${t.name}!`);
+  }
+  if (card.tireIfEnflameAtLeast && t.alive && t.status.enflame >= card.tireIfEnflameAtLeast){ applyTire(t); onPlayerAppliedDebuff(t, "tire"); }
+  if (card.smogCloud && t.alive){
+    if (ctx.preEnflame >= 8){ t.status.stun = true; pushLogQuiet(`Smog Cloud stuns ${t.name}!`); smokestackOn(t); }
+    else { applyEnflame(t, 4); onPlayerAppliedDebuff(t, "enflame"); }
+  }
+  if (card.crimsonFinale && t.alive){
+    const b = t.status.bleed || 0;
+    if (b > 0){ t.status.bleed = 0; t.hp = Math.max(0, t.hp - b*2); if (t.hp===0) t.alive=false; pushLogQuiet(`Crimson Finale cashes in ${b} Bleed twice for ${b*2}!`); }
+    else pushLogQuiet(`${t.name} isn't Bleeding.`);
+  }
+  if (card.healPerTargetBleed && ctx.preBleed > 0){
+    let h = ctx.preBleed * card.healPerTargetBleed;
+    if (G.player.healBonusPct) h = Math.round(h * (1+G.player.healBonusPct));
+    const got = healPlayer(h); pushLogQuiet(`${card.name} heals ${got} from the Bleed.`);
+  }
+}

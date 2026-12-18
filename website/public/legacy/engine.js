@@ -1,5 +1,5 @@
 // ============ ENGINE ============
-function newStatus(){ return {enflame:0,bleed:0,bleedPendingHits:0,tire:0,daze:0,rattled:0,stun:false,harden:0,corrosion:0,undertow:0,noAttack:false,noHeal:false,noBlock:false,energyDrain:0,muted:0}; }
+function newStatus(){ return {enflame:0,bleed:0,bleedPendingHits:0,tire:0,daze:0,rattled:0,stun:false,harden:0,corrosion:0,undertow:0,noAttack:false,noHeal:false,noBlock:false,energyDrain:0,muted:0,scent:0,marked:false}; }
 
 function makeCombatant(name, hp, opts){
   opts = opts||{};
@@ -25,6 +25,7 @@ function takeDamage(c, amount, dtype, ignoresBlock){
     amount = 0;
   }
   if (c.status.daze > 0){ amount = amount * 2; c.status.daze--; }
+  if (c.status.marked && amount > 0 && typeof G !== "undefined" && G && c !== G.player){ amount = amount * 2; c.status.marked = false; }
   amount = Math.max(0, Math.round(amount * typeMod(c, dtype)));
   let dealt = 0;
   if (ignoresBlock){

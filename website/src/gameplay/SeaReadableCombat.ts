@@ -7,7 +7,7 @@ import "./SeaJewelCards.css";
 import "./SeaAmethystCards.css";
 import { createRibbonTitle, fitRibbonTitles } from "./SeaRibbonTitle";
 
-interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; cost?: number; width: number; height: number; offsetY?: number; playable?: boolean; index?: number; rarity?: string; status?: Record<string, number | boolean>; armored?: boolean }
+interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; cost?: number; width: number; height: number; offsetY?: number; playable?: boolean; index?: number; rarity?: string; dtype?: string; status?: Record<string, number | boolean>; armored?: boolean }
 export function mountSeaReadability(game: Phaser.Game): void {
   const layer = document.createElement("div");
   layer.className = "sea-readability";
@@ -86,6 +86,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
         const action = document.createElement("small");
         action.textContent = "Add to deck";
         el.append(cost, title, desc, action);
+        appendTypeTag(el, info.dtype);
         el.setAttribute("aria-label", `Choose ${info.name}. ${info.cost} energy. ${info.text}`);
         el.dataset.rarity = String(info.rarity || "").toLowerCase();
         el.onclick = () => choose?.();
@@ -143,6 +144,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
         cost.textContent = String(info.cost ?? 0);
         cost.setAttribute("aria-label", `${info.cost ?? 0} energy`);
         el.prepend(cost);
+        appendTypeTag(el, info.dtype);
         el.setAttribute("aria-label", `${info.name}. ${info.cost} energy. ${info.text}${info.playable ? "" : ". Cannot play now"}`);
         el.title = `${info.name} · ${info.cost} energy\n${info.text}`;
         el.dataset.playable = String(info.playable);
@@ -150,7 +152,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
         const detail = document.createElement("div");
         detail.className = "sea-card-inspect";
         detail.style.bottom = `${window.innerHeight - top + 10}px`; 
-        detail.textContent = `${info.name} · ${info.cost} energy\n${info.text}`;
+        detail.textContent = `${info.name} · ${info.cost} energy${info.dtype ? ` · ${info.dtype}` : ""}\n${info.text}${typeNote(info.dtype)}`;
         el.append(detail);
       } else {
         el.dataset.attack = String(/attack|damage/i.test(info.text));
@@ -178,3 +180,18 @@ export function mountSeaReadability(game: Phaser.Game): void {
   });
 }
 (window as unknown as Record<string, unknown>).mountSeaReadability = mountSeaReadability;
+
+const TYPE_NOTES: Record<string, string> = {
+  Magical: "Magical damage builds Enchant. 5 Enchant = +1 energy.",
+  Bullet: "Takes the type of the bullet it fires: Plain is Blunt, Fire is Fire, Magic is Magical.",
+};
+function typeNote(dtype?: string): string { return dtype && TYPE_NOTES[dtype] ? `\n\n${TYPE_NOTES[dtype]}` : ""; }
+function appendTypeTag(el: HTMLElement, dtype?: string): void {
+  if (!dtype) return;
+  const tag = document.createElement("i");
+  tag.className = "sea-card-type";
+  tag.dataset.type = dtype;
+  tag.textContent = dtype === "Magical" ? "Magical ✦" : dtype;
+  tag.title = TYPE_NOTES[dtype] || `${dtype} damage`;
+  el.append(tag);
+}

@@ -4,7 +4,8 @@ const effects: [RegExp, string, string][] = [
   [/bleed/i, "🩸", "Bleed"], [/fire|enflame|burn/i, "🔥", "Fire"],
   [/tire/i, "🌀", "Tire"], [/daze/i, "✦", "Daze"], [/rattl/i, "〰", "Rattled"],
   [/muted|mute/i, "🔇", "Muted"], [/corrosion/i, "☠", "Corrosion"],
-  [/undertow/i, "🌊", "Undertow"], [/stun/i, "💫", "Stun"],
+  [/scent/i, "🐾", "Scent"], [/marked/i, "🎯", "Marked"],
+    [/undertow/i, "🌊", "Undertow"], [/stun/i, "💫", "Stun"],
   [/lock.*energy/i, "🔒", "Energy lock"], [/drain|energyDrain/i, "⌛", "Energy drain"],
   [/heal/i, "♥", "Healing"], [/steal.*rubee/i, "💰", "Steal Rubees"],
   [/devour.*card|seize.*card|scrambl|curs/i, "🃏", "Card disruption"],
@@ -30,7 +31,8 @@ export function statusSymbols(status: Record<string, number | boolean> = {}, arm
     daze: "Daze: disrupts actions.", rattled: "Rattled: cards cost more energy.",
     muted: "Muted: restricts abilities.", corrosion: "Corrosion: erodes defenses.",
     undertow: "Undertow: a tidal status effect.", noAttack: "Cannot attack.", noHeal: "Cannot heal.",
-    noBlock: "Cannot gain Block.", energyDrain: "Energy drain: less energy next turn."
+    noBlock: "Cannot gain Block.", energyDrain: "Energy drain: less energy next turn.",
+    scent: "Scent: every 5 Scent marks this enemy.", marked: "Marked: the next hit on this enemy deals double damage."
   };
   const result = Object.entries(status).filter(([, value]) => !!value).map(([key, value]) => ({
     icon: `${/^no/.test(key) ? "🚫" : effects.find(([pattern]) => pattern.test(key))?.[1] || "✧"}${typeof value === "number" ? ` ${value}` : ""}`,

@@ -82,3 +82,19 @@
   text-shadow:0 1px 1px #362441;
 }
 .sea-readable-cost::before, .sea-choice-cost::before { display:none; }
+
+/* Damage type tag: house dark plate, gold edge, type-coloured lettering. */
+.sea-card-type {
+  position:absolute; left:50%; bottom:6.5%; transform:translateX(-50%);
+  font-style:normal; font-family:Georgia,serif; font-weight:700;
+  font-size:clamp(9px,calc(var(--card-width) * .064),13px); line-height:1;
+  padding:.28em .6em; white-space:nowrap; pointer-events:auto;
+  background:#150d1c; border:1px solid #c99a4a; border-radius:2px;
+  color:#ffc46b; text-shadow:1px 1px 0 #2a1530; letter-spacing:.02em;
+}
+.sea-card-type[data-type=Fire] { color:#ff8a4c; }
+.sea-card-type[data-type=Slashing] { color:#dfe7ee; }
+.sea-card-type[data-type=Blunt] { color:#e0b36a; }
+.sea-card-type[data-type=Magical] { color:#d7a8ff; }
+.sea-card-type[data-type=Bullet] { color:#c9c2b4; }
+.sea-readable-choice .sea-card-type { bottom:13%; }
