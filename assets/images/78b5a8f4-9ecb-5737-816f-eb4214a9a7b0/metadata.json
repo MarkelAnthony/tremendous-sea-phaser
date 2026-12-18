@@ -1,0 +1,24 @@
+{
+  "id": "78b5a8f4-9ecb-5737-816f-eb4214a9a7b0",
+  "name": "East-facing muscular pink werewolf soldier makes ONE huge sw",
+  "prompt": "East-facing muscular pink werewolf soldier makes ONE huge sweeping claw rake: draws clawed arm high back, twists shoulders, sweeps long claws in a powerful wide forward diagonal arc to right, follows through and recovers to exact starting battle stance. Clearly different large windup contact recovery poses. Rifle stays slung on back throughout, same uniform and anatomy, fixed boot baseline. No painted slash effects.",
+  "width": 576,
+  "height": 576,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

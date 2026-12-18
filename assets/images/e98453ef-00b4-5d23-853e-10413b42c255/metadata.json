@@ -1,0 +1,32 @@
+{
+  "id": "e98453ef-00b4-5d23-853e-10413b42c255",
+  "name": "Seamless restrained idle loop: very slow subtle chest breath",
+  "prompt": "Seamless restrained idle loop: very slow subtle chest breathing once, a tiny ear twitch, then exactly back to the initial pose. Stay stern and ready. Boots remain completely planted at their original pixel locations throughout. Head stays facing east. Hands maintain their exact grip; rifle remains rigid and stationary, with no bending, length change or tip wobble. No stepping, turning, camera motion, glints, flashes, smoke, effects or extra objects. Preserve silhouette, anatomy, proportions and all clothing and face details. Minimal movement, clean stable pixel clusters.",
+  "width": 640,
+  "height": 512,
+  "model": "animate_minimax_h3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "5x4",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png",
+      "frames/9.png",
+      "frames/10.png",
+      "frames/11.png",
+      "frames/12.png",
+      "frames/13.png",
+      "frames/14.png",
+      "frames/15.png",
+      "frames/16.png"
+    ]
+  }
+}

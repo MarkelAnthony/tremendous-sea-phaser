@@ -1,0 +1,24 @@
+{
+  "id": "6b13107d-2367-5634-a667-ee1a4cc11b0b",
+  "name": "Quick FREE PAW CLAW SLASH, NOT rifle thrust. Grey wolf soldi",
+  "prompt": "Quick FREE PAW CLAW SLASH, NOT rifle thrust. Grey wolf soldier holds golden musket DOWN close to left hip with his LEFT paw completely stationary. RIGHT paw releases rifle, lifts high above shoulder, spreads grey fingers with pointed claws, and swings across front to right in a fast broad slashing arc. Right hand clearly visibly separate from rifle. Returns right paw to ready grip at end. Boots planted. Unchanged monocle face uniform and golden musket. Do not stab, aim, or thrust with gun.",
+  "width": 384,
+  "height": 384,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

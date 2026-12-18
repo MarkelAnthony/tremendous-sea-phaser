@@ -1,0 +1,32 @@
+{
+  "id": "a6e01572-d919-5305-940a-ecdac0e2abe6",
+  "name": "A seamless extremely restrained breathing idle, standing com",
+  "prompt": "A seamless extremely restrained breathing idle, standing completely in place facing east. One slow inhale then exhale, returning exactly to the reference pose. Only the chest subtly breathes and one ear gives a tiny twitch once. The boots, legs, hips, hands, golden rifle, eye and monocle stay absolutely motionless at their original pixel coordinates. No head turn, no stepping, no leaning, no whole-body bobbing, no weapon motion, no flashing or effects. Preserve the reference silhouette, anatomy, clothing and every accessory throughout. Keep identical character scale and position on the transparent canvas. End exactly at the starting pose for a smooth loop.",
+  "width": 640,
+  "height": 512,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "5x4",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png",
+      "frames/9.png",
+      "frames/10.png",
+      "frames/11.png",
+      "frames/12.png",
+      "frames/13.png",
+      "frames/14.png",
+      "frames/15.png",
+      "frames/16.png"
+    ]
+  }
+}

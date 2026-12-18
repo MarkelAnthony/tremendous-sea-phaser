@@ -1,0 +1,24 @@
+{
+  "id": "f09e8bbb-aaac-537f-add1-21dc142356a6",
+  "name": "East-facing wolf soldier shoulders his same golden musket, l",
+  "prompt": "East-facing wolf soldier shoulders his same golden musket, levels long straight barrel to right, cheek against stock, FIRES once with very hard backward shoulder recoil, barrel kicks up, then recovers to exact starting ready stance. No projectile or muzzle flash painted into frames; flash added separately in game. Feet planted, unchanged monocle, uniform and anatomy, distinct aimed firing pose.",
+  "width": 384,
+  "height": 384,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

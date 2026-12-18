@@ -1,0 +1,11 @@
+{
+  "id": "3fd2b139-320f-42c1-9336-2af3af249f14",
+  "name": "Broderick precision idle contact sheet",
+  "prompt": "Review only Broderick exact-master normal idle. Cloth shading only, 18 frames 100 ms. No ear twitch, not approved or integrated.",
+  "width": 816,
+  "height": 456,
+  "model": "pixelart_workbench",
+  "no_background": false,
+  "image": "image.png",
+  "spritesheet": null
+}

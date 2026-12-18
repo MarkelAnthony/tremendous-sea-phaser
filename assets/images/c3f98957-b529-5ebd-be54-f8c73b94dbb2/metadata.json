@@ -1,0 +1,24 @@
+{
+  "id": "c3f98957-b529-5ebd-be54-f8c73b94dbb2",
+  "name": "East-facing grey wolf soldier quickly slashes forward with h",
+  "prompt": "East-facing grey wolf soldier quickly slashes forward with his free right clawed paw while left paw holds his SAME golden musket firmly throughout. Windup arm back, fast extended claw swipe across front, recovery to exact ready pose. No duplicate rifle, do not transform. Keep boots baseline, monocle uniform and identity unchanged.",
+  "width": 384,
+  "height": 384,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

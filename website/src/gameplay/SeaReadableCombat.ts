@@ -144,7 +144,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
         cost.setAttribute("aria-label", `${info.cost ?? 0} energy`);
         el.prepend(cost);
         el.setAttribute("aria-label", `${info.name}. ${info.cost} energy. ${info.text}${info.playable ? "" : ". Cannot play now"}`);
-        el.title = `${info.name} — ${info.cost} energy\n${info.text}`;
+        el.title = `${info.name} · ${info.cost} energy\n${info.text}`;
         el.dataset.playable = String(info.playable);
         el.onclick = () => { if (info.playable) (window as unknown as {chooseSeaCard: (index: number) => void}).chooseSeaCard(info.index!); };
         const detail = document.createElement("div");

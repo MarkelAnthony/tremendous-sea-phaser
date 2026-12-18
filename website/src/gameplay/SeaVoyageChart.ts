@@ -3,8 +3,9 @@ import "./SeaVoyageChart.css";
 import "./SeaVoyageRefinements.css";
 import "./SeaVoyageScroll.css";
 import "./SeaCandyChartFrame.css";
-import { candyChartFrame } from "./SeaCandyChartFrame";
-import { chartIcon, chartMarginArt, voyageSeaArt, voyageFoam } from "./SeaChartIllustrations";
+import "./SeaPixelChart.css";
+import { mountSailing, shipName, preloadSailing } from "./SeaSailing";
+preloadSailing();
 
 interface SeaNode { id: string; floor: number; lane: number; kind: string; connectsTo: string[] }
 interface SeaState {
@@ -48,17 +49,36 @@ function sail(destination: SeaNode, choose: (id: string) => void): void {
   if (sailing || !activeState?.pendingMapChoice) return;
   sailing = true;
   const target = root();
-  target.innerHTML = `<div class="sea-voyage">${voyageSeaArt()}<div class="sea-voyage-title"><small>THE KINDLEROOT · UNDER WAY</small><h2>Sailing to ${escape(labels[destination.kind] || destination.kind)}</h2><p>Ocean of Tears · Act ${activeState.act}</p></div><div class="sea-voyage-vessel"><div class="sea-voyage-hull-clip"><img src="${shipArt}" alt="Kindleroot: living tree ship with a leaf sail"/></div>${voyageFoam()}</div><div class="sea-voyage-caption">The wind carries us onward.<div class="sea-voyage-progress"></div></div></div>`;
+  // Each captain's own ship crossing a pixel sea, with house-style lettering.
+  const ship = shipName(activeState.captainKey);
+  target.innerHTML = `<div class="sea-sail"><div class="sea-sail-title"><small>${escape(ship)} · Under way</small><h2>Sailing to ${escape(labels[destination.kind] || destination.kind)}</h2><p>Ocean of Tears · Act ${activeState.act}</p></div><div class="sea-sail-caption">The wind carries us onward.<div class="sea-sail-bar"><i></i></div></div></div>`;
+  const stopSail = mountSailing(target.querySelector(".sea-sail") as HTMLElement, activeState.captainKey, 2600);
   arrivalTimer = setTimeout(() => {
     sailing = false;
+    stopSail();
     target.hidden = true;
     choose(destination.id);
   }, 2600);
 }
+// ---- Pixel sea chart (Act maps) ----
+const SEA_BACKDROPS = ["art/map/sea-1.png", "art/map/sea-2.png", "art/map/sea-3.png"];
+// Where the voyage starts on each backdrop: open water just past the dock's end,
+// so the captain's ship is moored in the sea instead of parked on the planks.
+const SEA_MOORINGS: Array<[number, number]> = [[588, 1880], [618, 1805], [494, 1715]];
+const SEA_ASPECT = 768 / 340; // backdrop art is 340x768
+const art = (p: string) => new URL(p, document.baseURI).href;
+const nodeIcon = (kind: string) => art(`art/map/icon-${({common:"fight", elite:"elite", boss:"boss", event:"event", shop:"shop", oasis:"oasis"} as Record<string,string>)[kind] || "fight"}.png`);
+const shipIcon = (captain: string) => art(`art/map/ship-${["branch","riley","broderick"].includes(captain.toLowerCase()) ? captain.toLowerCase() : "branch"}.png`);
+const actName = (act: number) => act===1 ? "Ocean of Tears" : act===2 ? "Candied Ocean" : "The Eternal Dark";
+type ChartState = SeaState & { chartSeaAct?: number; chartSeaIndex?: number };
 function draw(state: SeaState, current: SeaNode | null, choose: (id: string) => void): void {
   if (sailing) return;
   activeState = state;
+  const cs = state as ChartState;
+  // One of the sea charts is rolled per act and kept for the whole act (saved with the run).
+  if (cs.chartSeaAct !== state.act || cs.chartSeaIndex === undefined) { cs.chartSeaAct = state.act; cs.chartSeaIndex = Math.floor(Math.random() * SEA_BACKDROPS.length); }
   const target = root(); target.hidden = false;
+  target.classList.add("pixel-chart");
   const nodes = state.mapFloors.flat();
   const reachable = new Set(state.pendingMapChoice ? current?.connectsTo || [] : []);
   const revealed = new Set(state.revealedChartAct === state.act ? state.revealedChartNodes || [] : []);
@@ -66,45 +86,49 @@ function draw(state: SeaState, current: SeaNode | null, choose: (id: string) => 
   state.visitedNodeIds.forEach(id => revealed.add(id));
   reachable.forEach(id => revealed.add(id));
   state.revealedChartNodes = [...revealed];
-  // Preserve the full graph at a readable scale; the viewport follows the current port.
-  const stageSpacing = Math.min(180, Math.max(110, (target.clientHeight - 190) * .4));
-  const chartHeight = Math.max(780, (state.mapFloors.length - 1) * stageSpacing + 240);
-  // A single bottom-to-top branching chart, not a folded serpentine track.
+  // Design space: 1000 wide, as tall as the backdrop art. Ports run up the open water
+  // from the harbour dock (bottom) to the skull lair (top); island margins stay clear.
+  const H = Math.round(1000 * SEA_ASPECT);
+  const floors = state.mapFloors.length;
+  const [moorX, moorY] = SEA_MOORINGS[cs.chartSeaIndex!] || [500, H - 215];
+  const bottomY = moorY, topY = 330;
+  const step = floors > 1 ? (bottomY - topY) / (floors - 1) : 0;
   const positions = new Map(nodes.map(node => {
     const row = state.mapFloors[node.floor];
-    const laneCount = row.length;
-    const laneIndex = row.indexOf(node);
-    // Even stage spacing, with a gentle shared drift rather than random offsets.
-    // Keep the outer quarters clear for the chart's candy illustrations.
-    const drift = laneCount > 1 ? Math.sin(node.floor * 1.35) * 14 : 0;
-    return [node.id, {x:500 + (laneIndex - (laneCount - 1) / 2) * (560 / Math.max(2, laneCount - 1)) + drift, y:chartHeight - 120 - node.floor * stageSpacing}];
+    const laneCount = row.length, laneIndex = row.indexOf(node);
+    const drift = laneCount > 1 ? Math.sin(node.floor * 1.35) * 12 : 0;
+    if (node.floor === 0 && laneCount === 1) return [node.id, {x: moorX, y: moorY}];
+    return [node.id, {x: 500 + (laneIndex - (laneCount - 1) / 2) * (330 / Math.max(2, laneCount - 1)) + drift, y: bottomY - node.floor * step}];
   }));
   let routes = "";
   nodes.forEach(node => node.connectsTo.forEach(id => {
     const a = positions.get(node.id), b = positions.get(id); if (!a || !b) return;
     const available = current?.id === node.id && reachable.has(id);
     const visited = state.visitedNodeIds.has(node.id) && state.visitedNodeIds.has(id);
-    routes += `<path d="M${a.x} ${a.y} C${a.x} ${(a.y+b.y)/2},${b.x} ${(a.y+b.y)/2},${b.x} ${b.y}" fill="none" stroke="${available ? "#ad4156" : visited ? "#54745c" : "#806e56"}" stroke-width="${available ? 3 : 1.6}" opacity="${available ? .95 : visited ? .55 : .16}" ${visited ? "" : 'stroke-dasharray="3 6"'}/>`;
+    const d = `M${a.x} ${a.y} C${a.x} ${(a.y+b.y)/2},${b.x} ${(a.y+b.y)/2},${b.x} ${b.y}`;
+    // A dark under-stroke keeps every route readable over busy water.
+    routes += `<path d="${d}" fill="none" stroke="#0b1a2a" stroke-width="${available ? 7 : 5}" opacity="${available ? .55 : visited ? .45 : .3}" vector-effect="non-scaling-stroke" ${available || visited ? "" : 'stroke-dasharray="4 8"'}/>`;
+    routes += `<path d="${d}" fill="none" stroke="${available ? "#ffd86a" : "#f6ecd2"}" stroke-width="${available ? 3.5 : 2}" opacity="${available ? 1 : visited ? .85 : .6}" vector-effect="non-scaling-stroke" ${available ? 'class="route-live"' : visited ? 'stroke-dasharray="8 6"' : 'stroke-dasharray="4 8"'}/>`;
   }));
-  target.innerHTML = `${candyChartFrame()}<header class="sea-chart-header"><small>THE TREMENDOUS SEA · ACT ${state.act}</small><h2>${state.act===1 ? "Ocean of Tears" : state.act===2 ? "Candied Ocean" : "The Eternal Dark"}</h2><p>${escape(state.cap.name)} <span>♥ ${state.player.hp}/${state.player.maxHp} · ${state.rubees} Rubees</span></p></header><div class="sea-chart-scroll" tabindex="0" role="region" aria-label="Voyage chart, scroll to explore the journey"><div class="sea-chart-body"><svg viewBox="0 0 1000 ${chartHeight}" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 ${Math.max(0, chartHeight-720)})">${chartMarginArt()}</g>${routes}</svg></div></div><footer class="sea-chart-footer"><b>${state.pendingMapChoice ? "Choose your next port" : "Your journey"}</b><span>Rose paths lead onward · Scroll to explore</span></footer>`;
+  target.innerHTML = `<header class="sea-chart-header"><small>THE TREMENDOUS SEA · ACT ${state.act}</small><h2>${actName(state.act)}</h2><p>${escape(state.cap.name)} <span>♥ ${state.player.hp}/${state.player.maxHp} · ${state.rubees} Rubees</span></p></header><div class="sea-chart-scroll" tabindex="0" role="region" aria-label="Voyage chart, scroll to explore the journey"><div class="sea-chart-body" style="background-image:url('${art(SEA_BACKDROPS[cs.chartSeaIndex!])}')"><svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true">${routes}</svg></div></div><footer class="sea-chart-footer"><b>${state.pendingMapChoice ? "Choose your next port" : "Your journey"}</b><span>Gold routes lead onward · Scroll to explore</span></footer>`;
   const body = target.querySelector<HTMLDivElement>(".sea-chart-body")!;
   const scroller = target.querySelector<HTMLDivElement>(".sea-chart-scroll")!;
-  body.style.height = `${chartHeight}px`;
-  body.style.setProperty("--chart-port-size", "54px");
+  const fit = () => { body.style.height = `${Math.round(body.clientWidth * SEA_ASPECT)}px`; body.style.setProperty("--map-px", String(body.clientWidth / 340)); };
+  fit();
   nodes.forEach(node => {
     const p = positions.get(node.id)!; const known = revealed.has(node.id), visited = state.visitedNodeIds.has(node.id), here = node.id === current?.id;
     const el = document.createElement("button"); el.type = "button";
-    el.className = `sea-chart-node${reachable.has(node.id) ? " reachable" : ""}${visited ? " visited" : ""}${here ? " current" : ""}`;
-    el.style.cssText = `left:${p.x/10}%;top:${p.y/chartHeight*100}%;`;
+    el.className = `sea-chart-node${reachable.has(node.id) ? " reachable" : ""}${visited ? " visited" : ""}${here ? " current" : ""}${node.kind === "boss" ? " boss" : ""}`;
+    el.style.cssText = `left:${p.x/10}%;top:${p.y/H*100}%;`;
     el.disabled = !reachable.has(node.id);
-    el.dataset.nodeId = node.id; el.dataset.revealed = String(known);
+    el.dataset.nodeId = node.id; el.dataset.revealed = String(known); el.dataset.kind = node.kind;
     el.setAttribute("aria-label", known ? `${here ? "Current port: " : visited ? "Visited: " : "Sail to "}${labels[node.kind] || node.kind}, stage ${node.floor+1}` : `Uncharted port, stage ${node.floor+1}`);
-    el.innerHTML = `<span class="sea-chart-dot">${known ? chartIcon(node.kind) : ""}</span>${reachable.has(node.id) ? `<span class="sea-chart-label">${labels[node.kind]}</span>` : ""}${here ? `<span class="sea-chart-here">Kindleroot ⚓</span>` : ""}`;
+    el.innerHTML = `${known ? `<img class="sea-chart-icon" src="${nodeIcon(node.kind)}" alt="">` : `<span class="sea-chart-dot"></span>`}${reachable.has(node.id) ? `<span class="sea-chart-label">${labels[node.kind]}</span>` : ""}${here ? `<img class="sea-chart-ship" src="${shipIcon(state.captainKey)}" alt="${escape(state.cap.name)}'s ship">` : ""}`;
     el.onclick = () => sail(node, choose);
     body.append(el);
   });
-  const hereY = current ? positions.get(current.id)?.y : chartHeight - 120;
-  scroller.scrollTop = Math.max(0, (hereY ?? chartHeight - 120) - scroller.clientHeight + 110);
+  const hereY = (current ? positions.get(current.id)?.y : bottomY) ?? bottomY;
+  requestAnimationFrame(() => { fit(); scroller.scrollTop = Math.max(0, hereY / H * body.clientHeight - scroller.clientHeight + 150); });
 }
 const globals = window as unknown as Record<string, unknown>;
 globals.drawSeaChart = draw;

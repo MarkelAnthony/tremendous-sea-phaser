@@ -1,0 +1,24 @@
+{
+  "id": "dc8f5dc5-559c-5a8c-a8ea-36fb5c9330ef",
+  "name": "East-facing grey wolf soldier makes a fierce bite attack: dr",
+  "prompt": "East-facing grey wolf soldier makes a fierce bite attack: draws head back, opens wolf jaws showing teeth, lunges head and shoulders forward right and snaps jaws shut, recovers to exact starting stance. Holds same golden musket throughout, no transformation, no extra limbs, monocle stays, same uniform and feet baseline.",
+  "width": 384,
+  "height": 384,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

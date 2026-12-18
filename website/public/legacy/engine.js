@@ -38,14 +38,14 @@ function takeDamage(c, amount, dtype, ignoresBlock){
   if (c.tag === "djinnball_jar" && dtype === "Fire" && dealt > 0 && Gref2 && Gref2.player){
     if (Gref2.player.status.energyDrain > 0){
       Gref2.player.status.energyDrain = Math.max(0, Gref2.player.status.energyDrain - 1);
-      if (typeof pushLogQuiet === "function") pushLogQuiet(`The Fire cracks the jar — 1 locked energy freed!`);
+      if (typeof pushLogQuiet === "function") pushLogQuiet(`The Fire cracks the jar. 1 locked energy freed!`);
     }
   }
   if (c.tag === "uncounted_veil" && c !== (Gref2 && Gref2.player) && dealt > 0){
     c.cumulativeDamageTaken = (c.cumulativeDamageTaken||0) + dealt;
     if (!c.veilBroken && c.cumulativeDamageTaken >= c.maxHp*0.3){
       c.veilBroken = true;
-      if (typeof pushLogQuiet === "function") pushLogQuiet(`The veil cracks — its true HP is revealed!`);
+      if (typeof pushLogQuiet === "function") pushLogQuiet(`The veil cracks. Its true HP is revealed!`);
     }
   }
   if (c.tag === "true_yonk_shadow" && c.phase4Active && Gref2 && Gref2.player && c !== Gref2.player && dealt > 0){
@@ -153,6 +153,8 @@ function outgoingMultiplier(c){ return c.status.tire > 0 ? 0.5 : 1.0; }
 // ============ ENEMY AI TURN ============
 // returns a log line
 function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, hasChipReduction, incomingDmgMult){
+  // Krabby Twins keep their Block (armor) between turns, but it wears down by 1 each turn.
+  if (e.tag === "twins" && e.block > 0) e.block -= 1;
   if (e.status.stun){ e.status.stun = false; log(`${e.name} is stunned and skips its turn.`); return; }
   e.turn++;
   let dmg = e.atk + e.status.harden;
@@ -237,11 +239,10 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     if (e.hp <= e.maxHp*0.5){
       if (!e.ultimateFired){
         dmg = e.status.harden * 3;
-        e.status.harden = 0;
-        e.ultimateFired = true;
+        e.ultimateFired = true; // keeps his Harden for The Toll
         log(`${e.name} unleashes Captain's Last Stand!`);
       } else if (e.turn%2===1){ dmg = 20 + e.status.harden; }
-      else { dmg = e.status.harden; e.status.harden = 0; log(`${e.name} unleashes The Toll!`); }
+      else { dmg = e.status.harden; e.status.harden = Math.max(0, e.status.harden - 1); log(`${e.name} unleashes The Toll!`); }
     } else {
       if (e.turn%2===1){ dmg = 20; }
       else { applyHarden(e,2); noDamage=true; log(`${e.name} channels Rising Tide.`); }
@@ -280,9 +281,9 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     dmg = e.atk;
     player.status.noAttack = false; player.status.noHeal = false; player.status.noBlock = false;
     const cyclePos = e.turn % 3;
-    if (cyclePos === 1){ player.status.noAttack = true; log(`${e.name} silences your ability to Attack — your next turn's attacks deal no damage!`); }
-    else if (cyclePos === 2){ player.status.noHeal = true; log(`${e.name} silences your ability to Heal — no healing takes effect next turn!`); }
-    else { player.status.noBlock = true; log(`${e.name} silences your ability to Block — no Block can be gained next turn!`); }
+    if (cyclePos === 1){ player.status.noAttack = true; log(`${e.name} silences your ability to Attack. Your next turn's attacks deal no damage!`); }
+    else if (cyclePos === 2){ player.status.noHeal = true; log(`${e.name} silences your ability to Heal. No healing takes effect next turn!`); }
+    else { player.status.noBlock = true; log(`${e.name} silences your ability to Block. No Block can be gained next turn!`); }
   }
   if (tag==="yellow_yonka"){
     dmg = e.atk;
@@ -303,7 +304,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     } else {
       dmg = e.atk;
       player.status.energyDrain = (player.status.energyDrain||0) + 2;
-      log(`${e.name} steals your momentum — your next turn opens with 2 less energy!`);
+      log(`${e.name} steals your momentum. Your next turn opens with 2 less energy!`);
     }
   }
   if (tag==="true_yonk_shadow"){
@@ -318,7 +319,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
           if (typeof isRiley === "function" && isRiley() && Gref.player.baseMaxHp!==undefined){
             Gref.player.baseMaxHp = Math.max(1, Gref.player.baseMaxHp - 4);
           }
-          log(`${e.name} devours a piece of you permanently — max HP -4!`);
+          log(`${e.name} devours a piece of you permanently. Max HP -4!`);
         }
       } else {
         log(`${e.name}, in its true form, strikes without pattern or mercy.`);
@@ -357,7 +358,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
   if (tag==="muted_source"){
     dmg = e.atk;
     applyMuted(player, 2);
-    log(`${e.name} plants a smiling silence on you — Muted.`);
+    log(`${e.name} plants a smiling silence on you. Muted.`);
   }
   if (tag==="uncounted_veil"){
     dmg = e.atk;
@@ -389,7 +390,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     const blockedOrHealedLastTurn = Gref && Gref.combat && Gref.combat.playerBlockedOrHealedLastTurn;
     if (blockedOrHealedLastTurn){
       e.atk = Math.round(e.atk * 1.5);
-      log(`${e.name} grows explosively — your caution feeds it!`);
+      log(`${e.name} grows explosively. Your caution feeds it!`);
     } else {
       e.atk += 2;
     }
@@ -406,7 +407,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     const Gref = (typeof G !== "undefined") ? G : null;
     if (Gref){
       Gref.player.status.energyDrain = (Gref.player.status.energyDrain||0) + 1;
-      log(`${e.name} locks away 1 of your energy — deal Fire damage to unlock it.`);
+      log(`${e.name} locks away 1 of your energy. Deal Fire damage to unlock it.`);
     }
   }
   if (tag==="double_scoop"){
@@ -432,7 +433,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
       const idx = Math.floor(Math.random()*Gref.deck.discard.length);
       const eaten = Gref.deck.discard.splice(idx,1)[0];
       Gref.deck.all = Gref.deck.all.filter(c => c !== eaten);
-      log(`${e.name} devours ${eaten.name} from your discard — gone for the rest of this combat.`);
+      log(`${e.name} devours ${eaten.name} from your discard. Gone for the rest of this combat.`);
     }
   }
   if (tag==="king_in_green"){
@@ -514,7 +515,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
       if (usesJudgment){
         noDamage = true;
         for (const s of siblings){ if (s!==e) applyHarden(s, 1, 8); }
-        log(`${e.name} calls Judgment — its schoolmates grow Hardened.`);
+        log(`${e.name} calls Judgment. Its schoolmates grow Hardened.`);
       } else {
         dmg = e.atk + e.status.harden;
         if (e.enraged > 0){ dmg *= 2; }

@@ -1,0 +1,204 @@
+{
+  "duration_ms": 1800,
+  "method": "manual cloth-only pixel translation, not an approved animation; no ear twitch",
+  "checks": [
+    {
+      "frame": 0,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 1,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 2,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 3,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 4,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 5,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 6,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 7,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 8,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 9,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 10,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 11,
+      "changed_pixels": 22,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 12,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 13,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 14,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 15,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 16,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    },
+    {
+      "frame": 17,
+      "changed_pixels": 0,
+      "bounds": [
+        6,
+        15,
+        117,
+        122
+      ],
+      "duration_ms": 100
+    }
+  ]
+}

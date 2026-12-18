@@ -1,0 +1,24 @@
+/* Victory eyecatch: pixel stage fills the screen, victory panel floats over its right side. */
+.sea-eyecatch{position:absolute;inset:0;z-index:900;overflow:hidden;background:#120a14;color:#ffe4ad;font-family:Georgia,serif}
+.sea-eyecatch-stage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;image-rendering:pixelated;image-rendering:crisp-edges;animation:sea-ec-in .22s steps(3) both}
+@keyframes sea-ec-in{from{transform:scale(1.18);filter:brightness(2.2)}to{transform:none;filter:none}}
+.sea-eyecatch-stamp{position:absolute;left:18px;top:14px;font:italic 700 clamp(16px,2.4vw,26px) Georgia;letter-spacing:2px;color:#fff3cf;
+  text-shadow:2px 0 #2a1530,-2px 0 #2a1530,0 2px #2a1530,0 -2px #2a1530,3px 3px 0 #2a1530;transform:rotate(-4deg);pointer-events:none}
+.sea-eyecatch-panel{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:min(380px,40%);box-sizing:border-box;padding:22px 22px 20px;
+  background:#150d1ce8;border:3px solid #c99a4a;box-shadow:0 0 0 3px #150d1c,6px 6px 0 #0b0610;border-radius:10px;text-align:center;
+  display:flex;flex-direction:column;gap:8px;animation:sea-ec-panel .35s steps(5) .12s both}
+@keyframes sea-ec-panel{from{opacity:0;transform:translate(40px,-50%)}to{opacity:1;transform:translateY(-50%)}}
+.sea-eyecatch-panel h1{margin:0;font:700 clamp(26px,4vw,44px) Georgia;letter-spacing:4px;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}
+.sea-eyecatch[data-tier=boss] .sea-eyecatch-panel{border-color:#ffd25a}
+.sea-eyecatch[data-tier=boss] .sea-eyecatch-panel h1{color:#ffe07a}
+.sea-eyecatch-line{font:italic clamp(14px,1.8vw,18px) Georgia;color:#ffe9c4}
+.sea-eyecatch-amount{font:bold clamp(20px,3vw,30px) Georgia;color:#ffcb62;margin-top:6px}
+.sea-eyecatch-total{font-size:13px;color:#d9c39a}
+.sea-eyecatch-panel button{pointer-events:auto;cursor:pointer;margin-top:10px;padding:13px 22px;border:2px solid #edb85e;border-radius:8px;background:#713419;color:#fff0cc;font:bold 17px Georgia;box-shadow:3px 3px 0 #2a1530}
+.sea-eyecatch-panel button:hover{background:#8a4220}
+@media (max-width:640px){
+  .sea-eyecatch-panel{top:auto;bottom:12px;right:50%;transform:translateX(50%);width:92%}
+  @keyframes sea-ec-panel{from{opacity:0}to{opacity:1}}
+}
+.sea-eyecatch-kicker{font:italic 700 15px Georgia;letter-spacing:6px;text-transform:uppercase;color:#d9c39a;margin-bottom:-4px}
+.sea-eyecatch-panel h1.sea-eyecatch-foe{font-size:clamp(22px,3.2vw,34px);letter-spacing:2px;line-height:1.1}

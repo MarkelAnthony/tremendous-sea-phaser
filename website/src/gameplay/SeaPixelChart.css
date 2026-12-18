@@ -1,0 +1,31 @@
+/* Pixel sea chart: overrides the old pastel chart. */
+.sea-chart-screen.pixel-chart{background:#0b1a2a;border:6px solid #3a2416;box-shadow:inset 0 0 0 3px #c99a4a,inset 0 0 0 6px #241409;color:#f6ead2}
+.sea-chart-screen.pixel-chart .sea-chart-header{background:#150d1c;border-bottom:3px solid #c99a4a;padding:8px 8px 6px}
+.sea-chart-screen.pixel-chart .sea-chart-header small{color:#c9b38a;letter-spacing:4px}
+.sea-chart-screen.pixel-chart .sea-chart-header h2{color:#ffe0a0;text-shadow:0 3px 0 #04101b;margin:2px 0}
+.sea-chart-screen.pixel-chart .sea-chart-header p{color:#e9d8b4;margin:2px}
+.sea-chart-screen.pixel-chart .sea-chart-scroll{scrollbar-color:#c99a4a #150d1c}
+.sea-chart-screen.pixel-chart .sea-chart-body{margin:0;isolation:isolate;border:0;border-radius:0;flex:none;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;overflow:visible}
+.sea-chart-screen.pixel-chart .sea-chart-node{width:52px;height:52px;color:#ffe0a0}
+.sea-chart-screen.pixel-chart .sea-chart-icon{width:48px;height:48px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0b1a2acc);transition:transform .12s}
+.sea-chart-screen.pixel-chart .sea-chart-node.boss .sea-chart-icon{width:72px;height:72px}
+.sea-chart-screen.pixel-chart .sea-chart-node .sea-chart-dot,.sea-chart-screen.pixel-chart .sea-chart-node[data-revealed] .sea-chart-dot{box-sizing:content-box;width:8px;height:8px;padding:0;border-radius:0;background:#f6ecd2;border:3px solid #0b1a2a;box-shadow:0 0 0 2px #f6ecd255;opacity:.9}
+.sea-chart-screen.pixel-chart .sea-chart-node.visited .sea-chart-icon{opacity:.55;filter:grayscale(.6) drop-shadow(0 3px 0 #0b1a2acc)}
+.sea-chart-screen.pixel-chart .sea-chart-node.reachable .sea-chart-icon{animation:pixel-port 1.1s steps(2) infinite}
+.sea-chart-screen.pixel-chart .sea-chart-node.reachable:hover .sea-chart-icon,.pixel-chart .sea-chart-node.reachable:focus-visible .sea-chart-icon{transform:scale(1.18);outline:none}
+.sea-chart-screen.pixel-chart .sea-chart-label{top:54px;left:50%;transform:translateX(-50%);line-height:15px;letter-spacing:0;background:#150d1c;border:2px solid #c99a4a;border-radius:0;color:#ffe0a0;font:bold 12px Georgia,serif;padding:2px 7px}
+.sea-chart-screen.pixel-chart .sea-chart-ship{position:absolute;left:50%;top:50%;width:calc(34px * var(--map-px,1.9));height:calc(34px * var(--map-px,1.9));margin:calc(-20px * var(--map-px,1.9)) 0 0 calc(-17px * var(--map-px,1.9));z-index:2;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0b1a2a99);animation:pixel-bob 1.6s steps(4) infinite;pointer-events:none}
+.sea-chart-screen.pixel-chart .route-live{stroke-dasharray:10 6;animation:route-flow 1s linear infinite}
+.sea-chart-screen.pixel-chart .sea-chart-footer{background:#150d1c;border-top:3px solid #c99a4a;color:#c9b38a;padding:6px}
+.sea-chart-screen.pixel-chart .sea-chart-footer b{color:#ffe0a0;font-size:17px;margin-bottom:2px}
+.sea-chart-screen.pixel-chart .sea-chart-footer span{margin-bottom:2px}
+@keyframes pixel-port{50%{filter:drop-shadow(0 0 0 #ffd86a) drop-shadow(0 0 6px #ffd86a) drop-shadow(0 3px 0 #0b1a2acc)}}
+@keyframes pixel-bob{50%{transform:translateY(-3px)}}
+@keyframes route-flow{to{stroke-dashoffset:-16}}
+.sea-chart-screen.pixel-chart .sea-chart-node{isolation:isolate}
+
+/* The captain's ship replaces the port it is at: no badge or icon under the hull. */
+.sea-chart-screen.pixel-chart .sea-chart-node.current .sea-chart-icon,.sea-chart-screen.pixel-chart .sea-chart-node.current .sea-chart-dot{opacity:0}
+.sea-chart-screen.pixel-chart .sea-chart-node.current[data-revealed]::before{display:none}
+
+/* Ship tokens are drawn on the map's own pixel grid: one art pixel = one backdrop pixel. */

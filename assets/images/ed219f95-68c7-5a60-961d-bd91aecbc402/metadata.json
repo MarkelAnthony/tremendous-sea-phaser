@@ -1,0 +1,28 @@
+{
+  "id": "ed219f95-68c7-5a60-961d-bd91aecbc402",
+  "name": "East-facing muscular pink werewolf soldier rises from a deep",
+  "prompt": "East-facing muscular pink werewolf soldier rises from a deep low hunch into full battle-ready stance, shoulders rise and roll back, opens huge jaws in a roaring howl upward, flexes both clawed hands, lowers head into exact starting battle-ready pose. Same stretched blue and gold uniform and rifle slung on back, no additional weapon, fixed boot baseline. No painted light or background.",
+  "width": 960,
+  "height": 576,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "5x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png",
+      "frames/9.png",
+      "frames/10.png",
+      "frames/11.png",
+      "frames/12.png"
+    ]
+  }
+}

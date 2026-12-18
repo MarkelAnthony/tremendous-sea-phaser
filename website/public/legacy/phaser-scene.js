@@ -52,7 +52,12 @@ function statusChipList(c){
 class MainScene extends Phaser.Scene {
   constructor(){ super("MainScene"); }
 
-  preload(){ window.preloadSeaCaptain(this); }
+  preload(){
+    window.preloadSeaCaptain(this); window.preloadSeaEnemies?.(this);
+    // Gear icons (one 48px pixel icon per item).
+    const gear = [...(typeof RELIC_POOL !== "undefined" ? RELIC_POOL : []), ...(typeof BOSS_RELIC_POOL !== "undefined" ? BOSS_RELIC_POOL : [])];
+    for (const r of gear) this.load.image("gear-" + r.id, new URL("art/gear/" + r.id + ".png", document.baseURI).href);
+  }
 
   makeBar(x, y, w, h, pct, fillColor, bgColor){
     bgColor = bgColor !== undefined ? bgColor : 0x1a2733;
@@ -102,7 +107,10 @@ class MainScene extends Phaser.Scene {
         if (G && G.over) clearSave();
         // Resolve combat immediately, but keep the finishing hit on screen until
         // its actual clip completes. Never rebuild/destroy its sprite mid-strike.
-        if (G?.combat?.over && scene.playerBody?.active && (scene.playerBody.getData?.("clarityAttackPlaying") || scene.playerBody.getData?.("contactReviewCancel") || scene.playerBody.getData?.("phase1BranchCancel"))) {
+        const captainBusy = () => scene.playerBody?.active && (scene.playerBody.getData?.("clarityAttackPlaying") || scene.playerBody.getData?.("contactReviewCancel") || scene.playerBody.getData?.("phase1BranchCancel"));
+        const bossDeathAhead = G?.combat?.over && G.combat.win && !scene.bossDeathShown && window.seaHasCustomDeath?.(G.combat.enemies);
+        if (G?.combat?.over && !scene.victoryWaitDone && scene.playerBody?.active && (captainBusy() || bossDeathAhead)) {
+          if (bossDeathAhead) scene.bossDeathShown = true;
           if (!scene.finishingAttackPending) {
             scene.finishingAttackPending = true;
             scene.updateCombatDisplay(true);
@@ -111,20 +119,31 @@ class MainScene extends Phaser.Scene {
               if (Array.isArray(object.list)) object.list.forEach(disableControls);
             };
             disableControls(scene.uiRoot);
+            // Watchdog: whatever an animation does, the victory must never be held back for good.
+            const waitStarted = Date.now();
+            const giveUp = () => Date.now() - waitStarted > 7000;
+            let finished = false;
+            const proceed = () => {
+              if (finished) return; finished = true;
+              scene.time.delayedCall(150, () => { scene.finishingAttackPending = false; scene.victoryWaitDone = true; render(); });
+            };
+            setTimeout(() => { if (!finished && scene.finishingAttackPending) { finished = true; scene.finishingAttackPending = false; scene.victoryWaitDone = true; render(); } }, 9000);
             const waitForSequence = () => {
               // A healing/block follow-up may start on the same completion event.
               scene.time.delayedCall(30, () => {
-                if (scene.playerBody?.active && (scene.playerBody.getData?.("clarityAttackPlaying") || scene.playerBody.getData?.("contactReviewCancel") || scene.playerBody.getData?.("phase1BranchCancel"))) {
+                if (finished) return;
+                if (captainBusy() && !giveUp()) {
                   scene.playerBody.once(Phaser.Animations.Events.ANIMATION_COMPLETE, waitForSequence);
+                  scene.time.delayedCall(1500, waitForSequence);   // in case the clip never reports completion
                   return;
                 }
-                scene.time.delayedCall(150, () => {
-                  scene.finishingAttackPending = false;
-                  render();
-                });
+                // A boss's own death animation plays out before the victory screen.
+                if (window.seaDeathPending?.() && !giveUp()) { scene.time.delayedCall(100, waitForSequence); return; }
+                proceed();
               });
             };
-            scene.playerBody.once(Phaser.Animations.Events.ANIMATION_COMPLETE, waitForSequence);
+            if (captainBusy()) scene.playerBody.once(Phaser.Animations.Events.ANIMATION_COMPLETE, waitForSequence);
+            else waitForSequence();
           }
           return;
         }
@@ -147,10 +166,14 @@ class MainScene extends Phaser.Scene {
     console.error(err);
   }
 
-  clearRoot(){
+  clearRoot(enemyNames){
+    if (window.hideGearPick) window.hideGearPick();
+    if (window.hideShop) window.hideShop();
+    if (window.hideTitle) window.hideTitle();
+    window.hideGearTip?.();
     this.uiRoot.removeAll(true);
     this.enemySprites = {};
-    window.decorateSeaScreen(this, this.uiRoot, G?.captainKey);
+    window.decorateSeaScreen(this, this.uiRoot, G?.captainKey, enemyNames);
   }
 
   // ---- top-level dispatch, mirrors the old renderX() functions in ui.js ----
@@ -177,7 +200,7 @@ class MainScene extends Phaser.Scene {
   }
 
   drawRestartConfirmScreen(){
-    this.drawTextScreen("⚠️ Abandon this run?", "All progress — deck, Gear, Rubees, and map position — will be lost.", [
+    this.drawTextScreen("⚠️ Abandon this run?", "All progress (deck, Gear, Rubees, and map position) will be lost.", [
       {label:"Cancel", onClick:()=>cancelRestart()},
       {label:"Yes, Abandon Run", onClick:()=>restart()},
     ]);
@@ -185,7 +208,7 @@ class MainScene extends Phaser.Scene {
 
   drawRemovalScreen(){
     this.clearRoot();
-    this.addTitle("The Siren claims a card — choose which to remove");
+    this.addTitle("The Siren claims a card. Choose which to remove");
     const counts = {};
     const example = {};
     for (const c of G.deck.all){ counts[c.name] = (counts[c.name]||0)+1; example[c.name] = c; }
@@ -212,6 +235,11 @@ class MainScene extends Phaser.Scene {
   // ---- simple functional screens (not this pass's animation priority) ----
   drawCaptainSelect(){
     this.clearRoot();
+    // Title screen + captain select (HTML overlay in the house style).
+    if (window.showTitle){
+      window.showTitle({captains:CAPTAINS, hasSave:hasSavedGame(), resume:()=>resumeGame(), start:(key)=>startGame(key)});
+      return;
+    }
     this.addTitle("The Tremendous Sea");
     this.uiRoot.add(this.add.text(400, 76, "CHOOSE YOUR CAPTAIN  ·  CHART YOUR LEGEND", {fontFamily:"sans-serif", fontSize:11, color:"#8bd5ce", letterSpacing:3}).setOrigin(0.5));
     Object.keys(CAPTAINS).forEach((key, i)=>{
@@ -251,7 +279,21 @@ class MainScene extends Phaser.Scene {
     const ev = G.pendingEvent;
     const buttons = [{label:ev.choiceA, onClick:()=>resolveEvent("A")}, {label:ev.choiceB, onClick:()=>resolveEvent("B")}];
     if (ev.choiceC) buttons.push({label:ev.choiceC, onClick:()=>resolveEvent("C")});
-    this.drawTextScreen("❓ Event", ev.text, buttons);
+    const bgKey = window.seaEventBackdrop?.(this, G.act || 1);
+    if (!bgKey){ this.drawTextScreen("❓ Event", ev.text, buttons); return; }
+    // Act event backdrop: the scene full width, the story on a dark panel, choices centred below.
+    this.clearRoot();
+    this.uiRoot.add(this.add.image(0, 0, bgKey).setOrigin(0).setScale(2));
+    this.addTitle("❓ Event", 500);
+    const body = this.add.text(500, 0, ev.text, {fontFamily:"Georgia, serif", fontSize:17, color:"#f6ead2", wordWrap:{width:600}, align:"center", lineSpacing:4}).setOrigin(0.5);
+    const panelH = Math.max(90, body.height + 36), panelY = 92 + panelH/2;
+    body.setY(panelY);
+    const panel = this.add.rectangle(500, panelY, 660, panelH, 0x150d1c, 0.78).setStrokeStyle(2, 0xe8c36a, 0.85);
+    this.uiRoot.add([panel, body]);
+    const firstY = panelY + panelH/2 + 44;
+    buttons.forEach((b,i)=>{
+      this.uiRoot.add(this.makeButton(500, firstY + i*58, 460, 48, b.label, PALETTE.accent, b.onClick));
+    });
   }
 
   makeCardPanel(x, y, w, h, name, desc, rarity, priceLabel, onClick){
@@ -290,6 +332,13 @@ class MainScene extends Phaser.Scene {
 
   drawShopScreen(){
     this.clearRoot();
+    // F&J Emporium: HTML overlay (display case + keepers) in the house style.
+    if (window.showShop){
+      window.showShop({shop:G.pendingShop, rubees:G.rubees, hp:G.player.hp, maxHp:G.player.maxHp, healPrice:G.healPrice, removalPrice:G.removalPrice,
+        rarity:(c)=>cardRarity(c), buyCard:(i)=>{ if(i>=0) buyShopCard(i); else render(); }, buyGear:(i)=>{ if(i>=0) buyShopGear(i); else render(); },
+        heal:()=>buyShopHeal(), remove:()=>buyShopRemoval(), leave:()=>leaveShop()});
+      return;
+    }
     this.addTitle("🏪 F&J Emporium");
     this.uiRoot.add(this.add.text(500, 60, `❤️ ${G.player.hp}/${G.player.maxHp}   💰 ${G.rubees}`, {fontFamily:"sans-serif", fontSize:16, color:"#e8a33d"}).setOrigin(0.5));
 
@@ -343,6 +392,8 @@ class MainScene extends Phaser.Scene {
 
   drawRelicScreen(){
     this.clearRoot();
+    // Gear pick is an HTML overlay in the house style (pixel icons on pedestals).
+    if (window.showGearPick){ window.showGearPick(G.pendingRelicChoice.choices, (i)=>pickRelicChoice(i)); return; }
     this.addTitle("Choose Gear");
     const choices = G.pendingRelicChoice.choices;
     const n = choices.length;
@@ -371,28 +422,26 @@ class MainScene extends Phaser.Scene {
   drawGearRow(centerX, y, maxWidth){
     const relics = G.player.relics || [];
     if (relics.length === 0){
-      this.uiRoot.add(this.add.text(centerX, y, "No Gear yet", {fontFamily:"sans-serif", fontSize:12, color:"#93a6b8"}).setOrigin(0.5));
+      this.uiRoot.add(this.add.text(centerX, y, "No Gear yet", {fontFamily:"Georgia, serif", fontSize:13, fontStyle:"italic", color:"#d9c39a"}).setOrigin(0.5));
       return;
     }
-    const tooltip = this.add.text(centerX, y+22, "", {fontFamily:"sans-serif", fontSize:12, color:"#eef3f7", wordWrap:{width:maxWidth}, align:"center", backgroundColor:"#16283a"}).setOrigin(0.5, 0).setPadding(6).setVisible(false);
-    this.uiRoot.add(tooltip);
-    let chips = [];
-    relics.forEach(r=>{
-      const t = this.add.text(0, 0, `🏺 ${r.name}`, {fontFamily:"sans-serif", fontSize:12, color:"#c9962c", backgroundColor:"#16283a"}).setPadding(4,2,4,2);
-      t.setInteractive();
-      t.on("pointerover", ()=>{ tooltip.setText(r.desc).setVisible(true); });
-      t.on("pointerout", ()=>{ tooltip.setVisible(false); });
-      chips.push(t);
+    // Gear bar: each item's pixel icon at 1:1 scale on a small dark plate; hover shows name + effect.
+    const size = 48, gap = 6, perRow = Math.max(1, Math.floor((Math.max(maxWidth, 520) + gap) / (size + gap)));
+    const showTip = (r, yy) => window.showGearTip?.(r.name, r.desc, centerX, yy);
+    const hideTip = () => window.hideGearTip?.();
+    relics.forEach((r, i) => {
+      const row = Math.floor(i / perRow), col = i % perRow;
+      const inRow = Math.min(perRow, relics.length - row * perRow);
+      const x = centerX - ((inRow - 1) * (size + gap)) / 2 + col * (size + gap), yy = y + row * (size + gap);
+      const plate = this.add.rectangle(x, yy, size + 4, size + 4, 0x150d1c, 0.82).setStrokeStyle(2, 0xc99a4a);
+      this.uiRoot.add(plate);
+      const key = "gear-" + r.id;
+      const icon = this.textures.exists(key) ? this.add.image(x, yy, key) : this.add.text(x, yy, "🏺", {fontSize:24}).setOrigin(0.5);
+      icon.setInteractive({useHandCursor:false});
+      icon.on("pointerover", () => { plate.setStrokeStyle(2, 0xffd86a); showTip(r, yy + size / 2 + 8); });
+      icon.on("pointerout", () => { plate.setStrokeStyle(2, 0xc99a4a); hideTip(); });
+      this.uiRoot.add(icon);
     });
-    // lay out centered, wrapping rows
-    let cx = centerX - maxWidth/2, cy = y, rowH = 24;
-    for (const t of chips){
-      if (cx + t.width > centerX + maxWidth/2){ cx = centerX - maxWidth/2; cy += rowH; }
-      t.setPosition(cx, cy);
-      this.uiRoot.add(t);
-      cx += t.width + 6;
-    }
-    tooltip.setPosition(centerX, cy + rowH + 4);
   }
 
   drawDeckScreen(){
@@ -494,9 +543,13 @@ class MainScene extends Phaser.Scene {
 
   // ---- COMBAT: the real animation-focused piece ----
   drawCombat(){
-    const isFirstDraw = !this.combatBuilt || this.uiRoot.getData("shipCaptain") !== G.captainKey;
+    const foes = (G.combat?.enemies||[]).map(e=>e.name).join("|");
+    const isFirstDraw = !this.combatBuilt || this.uiRoot.getData("shipCaptain") !== G.captainKey || this.combatFoes !== foes;
     if (isFirstDraw){
-      this.clearRoot();
+      this.combatFoes = foes;
+      this.bossDeathShown = false;
+      this.victoryWaitDone = false;
+      this.clearRoot(G.combat?.enemies?.map(e=>e.name));
       this.buildCombatSkeleton();
       this.combatBuilt = true;
     }
@@ -507,7 +560,7 @@ class MainScene extends Phaser.Scene {
     this.combatBuilt = false;
     const combatY = 280;
     const kindleroot = G.captainKey === "Branch";
-    this.playerContainer = this.add.container(kindleroot ? 300 : 150, combatY);
+    this.playerContainer = this.add.container(window.seaArenaPlayerX?.() ?? (kindleroot ? 300 : 150), combatY);
     if (kindleroot) this.playerContainer.add(this.add.ellipse(0, 75, 84, 14, 0x21170f, 0.32));
     const capColor = PALETTE.captain[G.captainKey] || PALETTE.accent;
     this.playerBody = window.createSeaCaptain(this, G.captainKey) || this.add.rectangle(0, 0, 110, 150, capColor).setStrokeStyle(3, 0xffffff);
@@ -549,6 +602,7 @@ class MainScene extends Phaser.Scene {
   updateCombatDisplay(animate){
     const c = G.combat;
     if (!c) return;
+    window.updateBossArena?.(this, c.enemies);
 
     const playerPct = Math.max(0, G.player.hp) / G.player.maxHp;
     this.updateBar(this.playerHpBarBg, playerPct, playerPct > 0.3 ? 0x6fbf6f : 0xe5484d);
@@ -587,7 +641,8 @@ class MainScene extends Phaser.Scene {
 
     const combatY = 280;
     const kindleroot = G.captainKey === "Branch";
-    const zoneStart = kindleroot ? 580 : 470, zoneEnd = kindleroot ? 850 : 830;
+    const arenaZone = window.seaArenaEnemyZone?.();
+    const zoneStart = arenaZone ? arenaZone[0] : (kindleroot ? 580 : 470), zoneEnd = arenaZone ? arenaZone[1] : (kindleroot ? 850 : 830);
     const n = c.enemies.length;
     c.enemies.forEach((e, i)=>{
       let spr = this.enemySprites[i];
@@ -595,8 +650,11 @@ class MainScene extends Phaser.Scene {
         const x = n === 1 ? (zoneStart+zoneEnd)/2 : zoneStart + i*(zoneEnd-zoneStart)/(n-1);
         const container = this.add.container(x, combatY);
         if (kindleroot) container.add(this.add.ellipse(0, 75, 96, 14, 0x21170f, 0.32));
-        const body = this.add.rectangle(0, 0, 110, 150, PALETTE.enemyHp).setStrokeStyle(3, 0xffffff);
-        const label = this.add.text(0, -100, e.name, {fontFamily:"sans-serif", fontSize:13, fontStyle:"bold", color:"#eef3f7", wordWrap:{width:170}, align:"center"}).setOrigin(0.5);
+        const memberIndex = c.enemies.slice(0, i).filter(x => x.name === e.name).length;
+        const art = window.createSeaEnemyArt?.(this, e.name, 75, memberIndex) || null;
+        const body = art || this.add.rectangle(0, 0, 110, 150, PALETTE.enemyHp).setStrokeStyle(3, 0xffffff);
+        const label = this.add.text(0, art ? Math.min(-100, 75 - art.displayOriginY*art.scaleY + 25) : -100, e.name, {fontFamily:"sans-serif", fontSize:13, fontStyle:"bold", color:"#eef3f7", wordWrap:{width:170}, align:"center"}).setOrigin(0.5);
+        if (label.y < -100) label.setStroke("#0b1420", 4);
         const hpBarBg = this.makeBar(0, 90, 130, 16, 1, 0xd9534f);
         const hpText = this.add.text(0, 90, "", {fontFamily:"sans-serif", fontSize:11, fontStyle:"bold", color:"#ffffff"}).setOrigin(0.5);
         const blockText = this.add.text(0, 110, "", {fontFamily:"sans-serif", fontSize:12, fontStyle:"bold", color:"#7ea6c9"}).setOrigin(0.5);
@@ -604,12 +662,18 @@ class MainScene extends Phaser.Scene {
         const statusContainer = this.add.container(0, 148);
         const intentText = this.add.text(0, 178, "", {fontFamily:"sans-serif", fontSize:12, fontStyle:"bold", color:"#c9962c", wordWrap:{width:170}, align:"center"}).setOrigin(0.5, 0);
         container.add([body, label, hpBarBg, hpText, blockText, typeText, statusContainer, intentText]);
-        container.setInteractive(new Phaser.Geom.Rectangle(-55,-75,110,150), Phaser.Geom.Rectangle.Contains);
+        container.setInteractive(art ? window.enemyArtBounds(art) : new Phaser.Geom.Rectangle(-55,-75,110,150), Phaser.Geom.Rectangle.Contains);
         container.on("pointerdown", ()=>{ if (c.pendingCardIdx!=null) playCardOnTarget(i); });
-        container.on("pointerover", ()=>{ if (c.pendingCardIdx!=null) body.setStrokeStyle(4, PALETTE.accent); });
-        container.on("pointerout", ()=>{ body.setStrokeStyle(3, 0xffffff); });
+        if (art){
+          const restoreTint = ()=>{ const t = art.getData("memberTint"); if (t && t !== 0xffffff) art.setTint(t); else art.clearTint(); };
+          container.on("pointerover", ()=>{ if (c.pendingCardIdx!=null) art.setTint(0xffe7a3); });
+          container.on("pointerout", restoreTint);
+        } else {
+          container.on("pointerover", ()=>{ if (c.pendingCardIdx!=null) body.setStrokeStyle(4, PALETTE.accent); });
+          container.on("pointerout", ()=>{ body.setStrokeStyle(3, 0xffffff); });
+        }
         this.enemyContainer.add(container);
-        spr = { container, body, label, hpBarBg, hpText, blockText, typeText, statusContainer, intentText };
+        spr = { container, body, art, label, hpBarBg, hpText, blockText, typeText, statusContainer, intentText };
         this.enemySprites[i] = spr;
       }
       const isVeiled = e.tag==="uncounted_veil" && !e.veilBroken;
@@ -624,9 +688,14 @@ class MainScene extends Phaser.Scene {
       spr.statusContainer.removeAll(true);
       spr.intentText.setText(e.alive ? getIntent(e) : "💀 Defeated").setVisible(false);
       spr.intentText.setData("readableInfo", null);
-      spr.container.setData("readableInfo", e.alive && !this.playerBody?.getData("contactReviewCancel") ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:-145} : null);
+      spr.container.setData("readableInfo", e.alive && !this.playerBody?.getData("contactReviewCancel") ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:Math.min(-145, spr.label.y - 42)} : null);
       spr.container.setVisible(true);
-      spr.container.setAlpha(e.alive ? 1 : 0.3);
+      spr.container.setAlpha(e.alive ? 1 : (spr.art?.getData?.("customDeath") ? spr.container.alpha : 0.3));
+      // Stunned enemies turn around, dazed, and turn back when the stun wears off (feet stay put).
+      if (spr.art?.active && spr.art.getData?.("baseOriginX") != null && !spr.art.getData("customDeath")){
+        const dazed = !!(e.alive && e.status?.stun), bx = spr.art.getData("baseOriginX");
+        if (spr.art.flipX !== dazed) spr.art.setFlipX(dazed).setOrigin(dazed ? 1 - bx : bx, spr.art.originY);
+      }
 
       if (animate && prev && prev.enemies[i]){
         const before = prev.enemies[i];
@@ -658,7 +727,7 @@ class MainScene extends Phaser.Scene {
           } else react();
         }
         if (before.alive && !e.alive){
-          const fall = () => { if (spr.container.active) this.tweens.add({ targets: spr.container, alpha:0, scale:0.6, duration:400 }); };
+          const fall = () => { if (spr.art && window.playEnemyDeath?.(this, spr)) return; if (spr.container.active) this.tweens.add(spr.art ? { targets: spr.container, alpha:0, y: spr.container.y + 14, duration:450 } : { targets: spr.container, alpha:0, scale:0.6, duration:400 }); };
           if (haymakerDelay > 0) this.time.delayedCall(haymakerDelay + 160, fall);
           else fall();
         }
@@ -724,12 +793,14 @@ class MainScene extends Phaser.Scene {
   // ---- animation helpers ----
   flashAndShake(container, body){
     const origColor = body.fillColor;
-    if (body.setTintFill) body.setTintFill(0xffffff);
-    else body.setFillStyle(0xffffff);
+    const isSprite = typeof body.setTintMode === "function";
+    // Phaser 4: sprites flash with a FILL tint; placeholder rectangles swap their fill colour.
+    if (isSprite) body.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    else if (body.setFillStyle) body.setFillStyle(0xffffff);
     this.time.delayedCall(100, () => {
       if (!body.active) return;
-      if (body.clearTint) body.clearTint();
-      else body.setFillStyle(origColor);
+      if (isSprite){ body.clearTint(); const t = body.getData?.("memberTint"); if (t && t !== 0xffffff) body.setTint(t); }
+      else if (body.setFillStyle) body.setFillStyle(origColor);
     });
     this.tweens.add({ targets: container, x: container.x+8, duration:40, yoyo:true, repeat:3 });
   }
@@ -910,3 +981,23 @@ window.previewSeaChart = () => {
   window.drawSeaChart(G, getCurrentNode(), chooseNextNode);
   return window.voyageState();
 };
+
+// Deterministic Broderick checks use the same selection and card resolution as play.
+window.testBroderickCard = (name) => {
+  if (G?.captainKey !== 'Broderick' || !G.combat || G.combat.over || G.combat.phase !== 'player') return false;
+  const sprite = window.game.scene.getScenes(true)[0]?.playerBody;
+  if (sprite?.getData('clarityAttackPlaying')) return false;
+  const card = [...G.pool, ...CAPTAINS.Broderick.starter].find(c => c.name === name);
+  if (!card) return false;
+  G.combat.energy = Math.max(10, G.combat.energy);
+  G.deck.hand.push({...card}); render();
+  selectCard(G.deck.hand.length - 1);
+  if (G.combat.pendingCardIdx != null) playCardOnTarget(G.combat.enemies.findIndex(e => e.alive));
+  return true;
+};
+window.broderickCombatSnapshot = () => ({
+  block:G?.player?.block, clip:G?.player?.clip?.slice(), energy:G?.combat?.energy,
+  fullMoon:!!G?.player?.fullMoonActive, phase:G?.combat?.phase,
+  hp:G?.combat?.enemies.map(e=>e.hp), animation:window.broderickAnimationState?.(),
+  errors:window.gameErrors.getErrors()
+});

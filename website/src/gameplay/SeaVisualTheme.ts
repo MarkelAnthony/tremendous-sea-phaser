@@ -1,11 +1,12 @@
 import Phaser from "phaser";
 import { nauticalIllustration } from "./SeaNauticalArt";
 import { drawCaptainShip } from "./SeaShipBackdrop";
+import { drawBossArena } from "./SeaBossArena";
 
 /** Decorative scenery only; game rules and hit targets remain unchanged. */
-function decorateSeaScreen(scene: Phaser.Scene, root: Phaser.GameObjects.Container, captain?: string): void {
+function decorateSeaScreen(scene: Phaser.Scene, root: Phaser.GameObjects.Container, captain?: string, enemyNames?: string[]): void {
   if (captain) {
-    drawCaptainShip(scene, root, captain);
+    if (!drawBossArena(scene, root, captain, enemyNames)) drawCaptainShip(scene, root, captain);
     const trim = scene.add.graphics();
     trim.fillGradientStyle(0x302016, 0x3d291b, 0x100e0c, 0x211a15, 1);
     trim.fillRect(0, 494, 1000, 206);

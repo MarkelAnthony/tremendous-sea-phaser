@@ -1,0 +1,11 @@
+{
+  "id": "01630b6e-2d01-4edd-8495-846acb4976ac",
+  "name": "Broderick idle attempt 2 \u2014 review only",
+  "prompt": "Broderick normal idle attempt 2 review sheet. Frame 00 locked master, 01\u201316 PixMiniMax draft. Not approved or integrated.",
+  "width": 864,
+  "height": 462,
+  "model": "pixelart_workbench",
+  "no_background": false,
+  "image": "image.png",
+  "spritesheet": null
+}

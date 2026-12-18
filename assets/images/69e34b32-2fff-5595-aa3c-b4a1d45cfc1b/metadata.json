@@ -1,0 +1,24 @@
+{
+  "id": "69e34b32-2fff-5595-aa3c-b4a1d45cfc1b",
+  "name": "East-facing muscular pink werewolf soldier crosses both larg",
+  "prompt": "East-facing muscular pink werewolf soldier crosses both large clawed forearms firmly over chest to BLOCK, hunkers down into a deep defensive brace, shoulders up head tucked behind crossed arms, holds guard then uncrosses arms returning to exact original battle stance. Rifle remains slung on back, uniform unchanged, feet planted on same baseline. No aura or light painted.",
+  "width": 576,
+  "height": 576,
+  "model": "animate_with_text_v3",
+  "no_background": true,
+  "image": "image.png",
+  "spritesheet": {
+    "grid_size": "3x3",
+    "frames": [
+      "frames/0.png",
+      "frames/1.png",
+      "frames/2.png",
+      "frames/3.png",
+      "frames/4.png",
+      "frames/5.png",
+      "frames/6.png",
+      "frames/7.png",
+      "frames/8.png"
+    ]
+  }
+}

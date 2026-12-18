@@ -1,0 +1,38 @@
+.sea-title{position:absolute;inset:0;z-index:860;overflow:hidden;background:#0d1130;font-family:Georgia,serif;color:#ffe0a0;pointer-events:auto}
+.sea-title-stage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.sea-title-logo{position:absolute;top:9%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.sea-title-logo small{display:block;font:italic 700 clamp(11px,1.4vw,15px) Georgia,serif;letter-spacing:6px;text-transform:uppercase;color:#ffd25a;text-shadow:2px 2px 0 #150d1c}
+.sea-title-logo h1{margin:6px 0 0;font:700 clamp(44px,8vw,92px)/1 Georgia,serif;letter-spacing:3px;color:#ffc46b;
+  text-shadow:-3px 0 #fff3cf,3px 0 #e0457b,0 -3px #fff3cf,0 3px #e0457b,-3px -3px #fff3cf,3px 3px #e0457b,6px 6px 0 #150d1c,9px 9px 0 #0b0610;
+  -webkit-text-stroke:2px #2a1530;paint-order:stroke fill;animation:sea-logo 3.2s steps(4) infinite}
+@keyframes sea-logo{50%{transform:translateY(-4px)}}
+.sea-title-menu{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:12px;align-items:center}
+.sea-title-btn,.sea-title-back{cursor:pointer;min-width:240px;padding:12px 28px;border:2px solid #8f7a55;border-radius:8px;background:#150d1ce8;color:#f6ead2;font:bold 19px Georgia,serif;box-shadow:0 0 0 3px #150d1c,4px 4px 0 #0b0610;transition:transform .1s steps(2)}
+.sea-title-btn.primary{border-color:#edb85e;background:#713419;color:#fff0cc}
+.sea-title-btn:hover{transform:translateY(-3px);border-color:#ffd86a}
+/* captain select */
+.sea-select{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:radial-gradient(ellipse at 50% 50%,#120c1c80 0%,#0b0610b8 80%);animation:sea-select-in .25s steps(4) both}
+@keyframes sea-select-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sea-title.selecting .sea-title-logo,.sea-title.selecting .sea-title-menu{opacity:0;pointer-events:none;transition:opacity .2s steps(3)}
+.sea-select-head{text-align:center}
+.sea-select-head small{display:block;font:italic 700 13px Georgia,serif;letter-spacing:5px;text-transform:uppercase;color:#d9c39a}
+.sea-select-head h1{margin:4px 0 0;font:700 clamp(28px,4vw,42px) Georgia,serif;letter-spacing:2px;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}
+.sea-select-row{display:flex;gap:clamp(10px,2vw,22px);justify-content:center;padding:0 10px}
+.sea-select-card{width:clamp(190px,28vw,280px);display:flex;flex-direction:column;padding:0;cursor:pointer;overflow:hidden;background:#150d1c;border:3px solid #c99a4a;border-radius:10px;
+  box-shadow:0 0 0 3px #150d1c,6px 6px 0 #0b0610;color:inherit;font:inherit;text-align:center;transition:transform .12s steps(2),box-shadow .12s steps(2)}
+.sea-select-card[data-cap=Branch]{--c:#f07a2a}.sea-select-card[data-cap=Riley]{--c:#d93d78}.sea-select-card[data-cap=Broderick]{--c:#4c9a52}
+.sea-select-card:hover{transform:translateY(-8px);box-shadow:0 0 0 3px #150d1c,0 0 0 7px var(--c),6px 14px 0 #0b0610}
+.sea-select-stage{position:relative;display:block;height:clamp(170px,30vh,240px);border-bottom:3px solid #c99a4a;overflow:hidden}
+.sea-select-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 50%;image-rendering:pixelated}
+.sea-select-plate{display:flex;flex-direction:column;gap:5px;padding:10px 12px 14px}
+.sea-select-name{font:700 clamp(22px,2.6vw,28px) Georgia,serif;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}
+.sea-select-meta{font:italic 13px Georgia,serif;color:#ffd25a}
+.sea-select-trait{font:13px/1.35 Georgia,serif;color:#f6ead2;min-height:5.3em}
+.sea-select-trait b{display:block;font:700 13px Georgia,serif;color:var(--c);letter-spacing:1px;text-transform:uppercase}
+.sea-select-go{margin-top:4px;align-self:center;padding:7px 16px;border:2px solid #edb85e;border-radius:7px;background:#713419;color:#fff0cc;font:bold 14px Georgia,serif;box-shadow:3px 3px 0 #2a1530}
+.sea-select-card.chosen{animation:sea-chosen .5s steps(5) both}
+@keyframes sea-chosen{30%{filter:brightness(2.2)}100%{transform:scale(1.06);filter:brightness(1)}}
+.sea-select.leaving .sea-select-card:not(.chosen){opacity:.35;transition:opacity .3s steps(3)}
+.sea-title-back{min-width:0;padding:8px 20px;font-size:15px}
+@media (max-width:700px){.sea-select-row{flex-direction:column;align-items:center;max-height:70vh;overflow:auto}.sea-select-card{width:86vw;flex-direction:row}.sea-select-stage{width:42%;height:auto;border-bottom:0;border-right:3px solid #c99a4a}}

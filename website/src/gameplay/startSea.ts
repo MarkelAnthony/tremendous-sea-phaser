@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import "./SeaCaptainArt";
+import "./SeaEnemyArt";
 import "./SeaBranchBurn";
 import "./SeaBranchSpecial";
 import "./SeaBranchSupport";

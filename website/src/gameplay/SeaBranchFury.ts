@@ -1,9 +1,11 @@
 import Phaser from "phaser";
 import { prepareApprovedBranchClip } from "./SeaBranchApprovedClips";
 import { paintFury } from "./SeaBranchFuryPainter";
+import { hasEyecatch, mountEyecatch, eyecatchLine, preloadEyecatches, type EyecatchTier } from "./SeaEyecatch";
 
 const url = (folder: string, file: string): string => new URL(`previews/${folder}/${file}`, document.baseURI).href;
 export function preloadBranchFury(scene: Phaser.Scene): void {
+  preloadEyecatches();
   for (let i = 0; i < 17; i++) {
     scene.load.image(`fury-charge-${i}`, url("branch-fury", `body-${i}.png`));
     scene.load.image(`fury-release-${i}`, url("branch-fury-release", `release-${i}.png`));
@@ -49,14 +51,41 @@ export function playBranchFury(scene: Phaser.Scene, sprite: Phaser.GameObjects.S
   return true;
 }
 
-type Victory = { earned: number; total: number; branch: boolean };
+type Victory = { earned: number; total: number; branch: boolean; captain?: string; tier?: string; foe?: string };
 let overlay: HTMLDivElement | undefined;
 let animation: number = 0;
+let stopEyecatch: (() => void) | undefined;
 export function hideSeaVictory(): void {
-  cancelAnimationFrame(animation); overlay?.remove(); overlay = undefined;
+  cancelAnimationFrame(animation); stopEyecatch?.(); stopEyecatch = undefined; overlay?.remove(); overlay = undefined;
+}
+// Eyecatch victory: the captain's card fills the screen and keeps idling behind the panel.
+function showEyecatchVictory(reward: Victory, next: () => void): void {
+  const captain = reward.captain!;
+  const tier: EyecatchTier = reward.tier === "elite" || reward.tier === "boss" ? reward.tier : "common";
+  overlay = document.createElement("div");
+  overlay.id = "sea-victory"; overlay.className = "sea-eyecatch";
+  overlay.dataset.tier = tier;
+  stopEyecatch = mountEyecatch(overlay, captain, tier);
+  const stamp = document.createElement("div"); stamp.className = "sea-eyecatch-stamp"; stamp.textContent = "Tremendous Sea";
+  const panel = document.createElement("div"); panel.className = "sea-eyecatch-panel";
+  // Elite and boss wins name the one you just beat; commons just say Victory.
+  const named = tier !== "common" && !!reward.foe;
+  const kicker = document.createElement("div"); kicker.className = "sea-eyecatch-kicker"; kicker.textContent = "Defeated";
+  const title = document.createElement("h1"); title.textContent = named ? reward.foe!.toUpperCase() : "VICTORY!";
+  if (named) title.classList.add("sea-eyecatch-foe");
+  const subtitle = document.createElement("div"); subtitle.className = "sea-eyecatch-line"; subtitle.textContent = eyecatchLine(captain, tier);
+  const amount = document.createElement("div"); amount.className = "sea-eyecatch-amount"; amount.textContent = `+${reward.earned} Rubees earned`;
+  const total = document.createElement("div"); total.className = "sea-eyecatch-total"; total.textContent = `Purse: ${reward.total} Rubees · Rewards already added`;
+  const button = document.createElement("button"); button.id = "sea-victory-continue"; button.textContent = "Continue to rewards →";
+  button.onclick = () => { hideSeaVictory(); next(); };
+  if (named) panel.append(kicker);
+  panel.append(title, subtitle, amount, total, button);
+  overlay.append(stamp, panel);
+  document.getElementById("hud-root")!.append(overlay);
 }
 export function showSeaVictory(scene: Phaser.Scene, reward: Victory, next: () => void): void {
   if (overlay) return;
+  if (hasEyecatch(reward.captain)) { showEyecatchVictory(reward, next); return; }
   overlay = document.createElement("div");
   overlay.id = "sea-victory";
   overlay.style.cssText = "position:absolute;inset:0;z-index:900;background:rgba(9,18,27,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe4ad;text-align:center;gap:10px;padding:18px;box-sizing:border-box;";

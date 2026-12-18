@@ -1,0 +1,29 @@
+{
+  "normal_sha256": "9e26cc152246ebb3a199454cd0701a16fed35379fbfe007ccfcb95b395aee570",
+  "fullmoon_sha256": "26dd5a2be836aec8f956a969c7957711943e0581b873e0d82da1aecaca8c619b",
+  "precision": {
+    "frames": 18,
+    "sizes": [
+      [
+        128,
+        128
+      ]
+    ],
+    "identical_alpha": true,
+    "unique_poses": 2,
+    "seam_identical": true,
+    "changed_pixels": [
+      0,
+      22
+    ]
+  },
+  "gif": {
+    "loop": 0,
+    "durations_ms": [
+      400,
+      800,
+      600
+    ],
+    "total_ms": 1800
+  }
+}

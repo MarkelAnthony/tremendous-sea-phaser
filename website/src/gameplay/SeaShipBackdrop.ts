@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { drawShipDeck } from "./SeaShipDeck";
+import { preloadBossArenas } from "./SeaBossArena";
 
 /** Captain-specific ship scenery. Act scenery is deliberately left for a later pass. */
 export function drawCaptainShip(scene: Phaser.Scene, root: Phaser.GameObjects.Container, captain: string): void {
@@ -8,6 +9,7 @@ export function drawCaptainShip(scene: Phaser.Scene, root: Phaser.GameObjects.Co
 }
 
 export function preloadCaptainShips(scene: Phaser.Scene): void {
+  preloadBossArenas(scene);
   scene.load.image("howling-shell-backdrop", new URL("art/howling-shell/backdrop.png", document.baseURI).href);
   scene.load.image("howling-shell-deck", new URL("art/howling-shell/deck.png", document.baseURI).href);
   scene.load.image("riley-arena-backdrop", new URL("art/riley-arena/backdrop.png", document.baseURI).href);

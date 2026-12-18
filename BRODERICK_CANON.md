@@ -40,3 +40,7 @@ Show the correct locked master, state the cost before spending, and obtain appro
 
 ## Integration authorized
 The user approved the Howling Shell draft and requested all approved art be added to the game. Normal option 2 and Full Moon B now use the exact locked stills; the existing `fullMoonActive` combat flag selects the form (130/220 px, shared feet at y=355). No new animations, retouching, crew or dogs. Howling Shell uses the approved separate 1000×494 backdrop/deck copied from `reviews/howling-shell/` into `website/public/art/howling-shell/`. This approval supersedes the earlier source-only release boundary and Full Moon source-only restriction. Riley, Branch and combat rules remain unchanged.
+
+
+## Pending approval: rifle shot + claw swipe redo
+New `shot.png` (180x128 frames) and `claw.png` replace the earlier clips on branch `claude/broderick-shot-claw` only. Generated from the locked normal master; see `reviews/broderick-shot-claw/NOTES.md`. Not approved until the user says so.

@@ -246,6 +246,14 @@ function spawnEnemies(def){
   return list;
 }
 
+// Sea Legs (Iron-Hulled Coast Bandit): the rolling deck makes you draw 1 fewer card on your first turn.
+function openingDrawCount(){
+  const seaLegs = G.combat?.enemies?.find(e => e.alive && e.tag === "sea_legs");
+  if (!seaLegs) return 5;
+  pushLogQuiet(`🌊 ${seaLegs.name}'s Sea Legs rock the deck. You draw 1 fewer card this turn.`);
+  return 4;
+}
+
 function enterCombat(def){
   newCombatReset(G.deck);
   G.player.block = 0;
@@ -254,6 +262,7 @@ function enterCombat(def){
   G.player._t1 = true;
   G.combat = {
     startRubees: G.rubees,
+    foeName: def.name,
     enemies: spawnEnemies(def),
     immovableCharge: {on:false},
     turn: 1,
@@ -262,7 +271,7 @@ function enterCombat(def){
     over: false,
     win: null,
   };
-  drawCards(G.deck, 5);
+  drawCards(G.deck, openingDrawCount());
   pushLogQuiet(`--- Combat begins: ${def.name}${def.count>1?` x${def.count}`:""} ---`);
   render();
 }
@@ -339,6 +348,9 @@ function playCard(idx, target, isRepeatedPlay){
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
   if (!card || (!isRepeatedPlay && (sprite?.getData("clarityAttackPlaying") || !affordable(card)))) return;
+  if (isBroderick() && window.queueBroderickCard?.(card, G.player.clip.length === 0, () => {
+    if (G.combat?.phase === 'player' && !G.combat.over) playCard(idx, target, isRepeatedPlay);
+  }, target ? G.combat.enemies.indexOf(target) : -1, G.player.clip[G.player.clip.length - 1])) return;
   if (isRiley() && !window.rileySupportResolving && window.queueRileySupport?.(card, {
     stance:G.player.stance, hp:G.player.hp, clarity:G.player.clarity,
     debuffs:Object.values(G.player.status).some(v=>typeof v === "number" && v>0),
@@ -440,9 +452,9 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     G.deck.hand.splice(idx,1);
     G.combat.cardsPlayedThisTurnCount = (G.combat.cardsPlayedThisTurnCount||0) + 1;
     if (card.exhaust){
-      pushLogQuiet(`${card.name} is exhausted — removed from the deck for the rest of this combat.`);
+      pushLogQuiet(`${card.name} is exhausted. Removed from the deck for the rest of this combat.`);
       if (hasRelicHook("sugarRushSatchel")){
-        pushLogQuiet(`The Sugar Rush Satchel refunds ${card.name}'s Rubees cost — it need not be re-purchased.`);
+        pushLogQuiet(`The Sugar Rush Satchel refunds ${card.name}'s Rubees cost. It need not be re-purchased.`);
       }
     } else {
       G.deck.discard.push(card);
@@ -463,7 +475,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   }
   if (card.cursedCandy){
     G.player.hp = Math.max(0, G.player.hp - 5);
-    pushLogQuiet(`Cursed Candy bites back — 5 damage to yourself!`);
+    pushLogQuiet(`Cursed Candy bites back. 5 damage to yourself!`);
     if (G.player.hp <= 0){ G.player.alive = false; checkCombatEnd(); render(); return; }
     checkCombatEnd();
     render();
@@ -477,7 +489,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   if (isBroderick()){
     if (card.drawIfMagicLoaded && G.player.clip.includes("Magic")){
       drawCards(G.deck, 1);
-      pushLogQuiet(`A Magic bullet hums in the clip — draws a card.`);
+      pushLogQuiet(`A Magic bullet hums in the clip. Draws a card.`);
     }
     if (card.bonusIfMagicLoaded){
       const idx2 = G.player.clip.lastIndexOf("Magic");
@@ -663,7 +675,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   if (isBranch() && card.delayedDetonateMult && target){
     target.c4Marked = true;
     target.c4Mult = card.delayedDetonateMult;
-    pushLogQuiet(`${target.name} is marked — their Enflame will detonate at ${card.delayedDetonateMult}x on their next turn.`);
+    pushLogQuiet(`${target.name} is marked. Their Enflame will detonate at ${card.delayedDetonateMult}x on their next turn.`);
     pushLogQuiet(`You play ${card.name}.`);
     checkCombatEnd();
     render();
@@ -696,7 +708,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     if (inEntropyNow && card.homeStance === "Entropy" && !card.generateClarityInEntropy){
       if (G.player.aboveTimeActive && !G.combat.entropyCardsPlayedThisVisit){
         G.combat.entropyCardsPlayedThisVisit = 1;
-        pushLogQuiet(`Above Time keeps the chaos going — one more Entropy card before it ends.`);
+        pushLogQuiet(`Above Time keeps the chaos going. One more Entropy card before it ends.`);
       } else {
         pushLogQuiet(`Having spent her chaos, Riley's banked Clarity (${G.player.clarity}) is released!`);
         G.player.clarity = 0;
@@ -738,6 +750,10 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       if (bonus>0){ blockAmt += bonus; pushLogQuiet(`Unshaken adds ${bonus} Block from experience.`); }
     }
     gainBlock(G.player, blockAmt);
+    if (isRiley() && card.clarityHalfBlock){
+      const n = Math.floor(blockAmt / 2);
+      if (n > 0){ gainClarity(n); pushLogQuiet(`${card.name} generates ${n} Clarity.`); }
+    }
     if (isBroderick() && card.tireOnPlayRandomEnemy){
       const alive = G.combat.enemies.filter(e=>e.alive);
       if (alive.length>0){
@@ -790,7 +806,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     const intentText = getIntent(target);
     if (intentText.includes("Attack") && card.block){
       gainBlock(G.player, Math.round(card.block * stanceMult));
-      pushLogQuiet("Read the Strike doubles Block — the intent was an Attack!");
+      pushLogQuiet("Read the Strike doubles Block. The intent was an Attack!");
     }
   }
   if (card.generateClarityInEntropy && isRiley()){
@@ -802,7 +818,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     G.player.clarity -= card.consumesClarityCost;
     recomputeEffectiveMaxHp();
     G.combat.nextEntropyCardDoubled = true;
-    pushLogQuiet(`Amp's Feedback charges up — the next Entropy card played this turn is doubled!`);
+    pushLogQuiet(`Amp's Feedback charges up. The next Entropy card played this turn is doubled!`);
     pushLogQuiet(`You play ${card.name}.`);
     checkCombatEnd();
     render();
@@ -957,6 +973,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (hasRelicHook("twoFacedToffee")) baseDmg *= 1.25;
         if (hasRelicHook("killStackDamage")) baseDmg += (G.killStackBonus||0);
         const effectiveDtype = (isBranch() && G.player.fireToMagical && card.dtype==="Fire") ? "Magical" : card.dtype;
+        const blockBeforeHit = hitTarget.block || 0;
         let dealt = takeDamage(hitTarget, baseDmg, effectiveDtype, card.ignoresBlock);
         if (hasRelicHook("executeThreshold") && hitTarget.alive && hitTarget.hp <= hitTarget.maxHp*relicVal("executeThreshold")){
           dealt += hitTarget.hp;
@@ -970,6 +987,10 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         }
         totalDealt += dealt;
         if (isRiley() && (G.player.stance === "FourSword" || G.player.unbrokenFocusActive) && dealt > 0){ gainClarity(1, true); }
+        // Precision Strike: always generates Clarity when it connects, in any stance, even if Block soaks the hit.
+        else if (isRiley() && card.alwaysClarity && (dealt > 0 || (hitTarget.block || 0) < blockBeforeHit)){ gainClarity(1, true); }
+        // Riff's Fifth Blade: bonus Clarity on top of the normal gain when it lands.
+        if (isRiley() && card.bonusClarityOnHit && dealt > 0){ gainClarity(card.bonusClarityOnHit, true); }
         if (isBroderick() && (card.isClaw || (card.fullMoonBecomesClaw && G.player.fullMoonActive)) && dealt > 0){
           G.combat.clawCount = (G.combat.clawCount||0)+1;
           const triggersNow = (G.combat.clawCount % 2 === 0) || (G.combat.clawCount === 1 && hasRelicHook("pocketMoon"));
@@ -1107,7 +1128,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
           const anyAbove50 = siblings.some(s=>s.hp > s.maxHp*0.5);
           if (anyAbove50 && siblings.length>0){
             for (const s of siblings){ s.enraged = 3; }
-            pushLogQuiet(`The surviving schoolmates enrage — bonus damage for 3 turns!`);
+            pushLogQuiet(`The surviving schoolmates enrage. Bonus damage for 3 turns!`);
           }
         }
       }
@@ -1211,7 +1232,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   if (entropyEndsAfterThisCard){
     const returnTo = G.player.stanceBeforeEntropy || "FourSword";
     forceRevertFromEntropy(returnTo);
-    pushLogQuiet(`The chaos subsides — Riley returns to ${returnTo === "FourSword" ? "Four Sword" : "Fist Blade"} Style.`);
+    pushLogQuiet(`The chaos subsides. Riley returns to ${returnTo === "FourSword" ? "Four Sword" : "Fist Blade"} Style.`);
   }
   checkCombatEnd();
   render();
@@ -1235,6 +1256,13 @@ function endTurn(){
   G.combat.phase = "enemy";
   render();
   setTimeout(resolveEnemyPhase, 400);
+}
+
+/** What an enemy is about to do, for presentation: "attack" if its intent deals damage, else "special". */
+function enemyActionKind(e){
+  const intent = String(getIntent(e) || "");
+  if (/\(0 dmg/.test(intent)) return "special";
+  return /⚔|💥|Attack|Dirge|Aria|dmg/.test(intent) ? "attack" : "special";
 }
 
 function resolveEnemyPhase(){
@@ -1270,8 +1298,9 @@ function resolveEnemyPhase(){
   }
   if (checkCombatEnd()) { render(); return; }
 
-  for (const e of c.enemies){
-    if (!e.alive || !G.player.alive) continue;
+  // Enemies act one at a time. Enemies with art play their attack and the rules resolve on the
+  // contact frame; enemies without art resolve instantly, exactly as before.
+  const actOne = (e) => {
     // Flame Body: first hit taken this combat
     const wasFirst = !G.player.hitBefore;
     const hpBefore = G.player.hp;
@@ -1334,7 +1363,8 @@ function resolveEnemyPhase(){
       }
       G.player.hitBefore = true;
     }
-  }
+  };
+  const finishEnemyPhase = () => {
   c.pendingRetaliate = null;
   c.pendingCleanseOnFullBlock = false;
   if (checkCombatEnd()) { render(); return; }
@@ -1369,6 +1399,7 @@ function resolveEnemyPhase(){
   if (isBroderick() && G.player.clip && G.player.clip.length === 0){
     G.player.clip.push("Plain");
     pushLogQuiet(`Always Armed: clip was empty, loads a Plain bullet.`);
+    window.broderickQuickReload?.();
   }
   c.lastCardName = null;
   c.prevTurnCardNames = c.thisTurnCardNames.slice();
@@ -1408,6 +1439,25 @@ function resolveEnemyPhase(){
     }
   }
   render();
+  };
+  const actors = c.enemies.slice();
+  let actorIdx = 0;
+  const runNext = () => {
+    while (actorIdx < actors.length){
+      if (G.combat !== c) return;
+      const e = actors[actorIdx++];
+      if (!e.alive || !G.player.alive) continue;
+      const kind = enemyActionKind(e);
+      const played = window.playEnemyAction?.(c.enemies.indexOf(e), kind, () => {
+        if (G.combat !== c || !e.alive || !G.player.alive) return;
+        actOne(e); render();
+      }, runNext, String(getIntent(e) || ""));
+      if (played) return;
+      actOne(e);
+    }
+    if (G.combat === c) finishEnemyPhase();
+  };
+  runNext();
 }
 
 function checkCombatEnd(){
@@ -1488,7 +1538,7 @@ function advanceNode(){
   }
   if (node.kind==="shop"){
     if (hasRelicHook("greedyDjinnsJar")){
-      pushLogQuiet(`The Greedy Djinn's Jar hums — King in Green blocks the way to F&J Emporium!`);
+      pushLogQuiet(`The Greedy Djinn's Jar hums. King in Green blocks the way to F&J Emporium!`);
       G.pendingShopGuardVictory = true;
       G.flameBodyDoneThisCombat = false;
       G.combat = null;
@@ -1536,6 +1586,7 @@ function enterCombatFull(def, fightKindOverride){
   const fightKind = fightKindOverride || (getCurrentNode() ? getCurrentNode().kind : "common");
   G.combat = {
     startRubees: G.rubees,
+    foeName: def.name,
     enemies: spawnEnemies(def),
     immovableCharge: {on:false},
     turn: 1,
@@ -1563,7 +1614,7 @@ function enterCombatFull(def, fightKindOverride){
     fightKind,
     entropyEnteredThisCombat: false,
   };
-  drawCards(G.deck, 5);
+  drawCards(G.deck, openingDrawCount());
   for (const e of G.combat.enemies){
     if (e.alive && e.tag==="uof"){
       e.uofNextIsJudgment = Math.random() < 0.5;
@@ -1626,7 +1677,7 @@ function enterCombatFull(def, fightKindOverride){
   G.combat.usedCinderglassVial = false;
   if (def.dazedOpen){
     G.combat.enemies.forEach(e=>{ e.openingTurnHalved = true; });
-    pushLogQuiet(`The poke leaves ${def.name} reeling — its opening attack is halved!`);
+    pushLogQuiet(`The poke leaves ${def.name} reeling. Its opening attack is halved!`);
   }
   pushLogQuiet(`--- ${def.name}${def.count>1?` x${def.count}`:""} appears! ---`);
   render();
@@ -1636,10 +1687,14 @@ function afterCombatContinue(){
   if (!G?.combat?.win || G.pendingVictory) return;
   const before = Number(G.combat.startRubees ?? G.rubees);
   const branch = G.captainKey === "Branch";
+  const fk = G.combat.fightKind;
+  const tier = fk === "elite" || fk === "boss" ? fk : "common";
+  // read before resolveCombatRewards, which clears G.combat
+  const foe = G.combat.foeName || (G.combat.enemies && G.combat.enemies[0] && G.combat.enemies[0].name) || "";
   window.seaResolvingVictory = true;
   try { resolveCombatRewards(); }
   finally { window.seaResolvingVictory = false; }
-  G.pendingVictory = {earned: G.rubees - before, total: G.rubees, branch};
+  G.pendingVictory = {earned: G.rubees - before, total: G.rubees, branch, captain: G.captainKey, tier, foe};
   render();
 }
 
@@ -1649,7 +1704,7 @@ function resolveCombatRewards(){
     G.combat = null;
     G.rubees += KING_IN_GREEN.bounty || 120;
     pushLogQuiet(`💰 Earned ${KING_IN_GREEN.bounty || 120} Rubees.`);
-    pushLogQuiet(`King in Green falls — F&J Emporium's doors swing open.`);
+    pushLogQuiet(`King in Green falls. F&J Emporium's doors swing open.`);
     G.pendingShop = rollShopInventory();
     render();
     return;
@@ -1658,7 +1713,7 @@ function resolveCombatRewards(){
     G.deck.all = G.player.fullMoonOriginalDeck;
     G.player.fullMoonOriginalDeck = null;
     G.player.fullMoonActive = false;
-    pushLogQuiet(`🌙 The full moon fades — your gear returns to normal.`);
+    pushLogQuiet(`🌙 The full moon fades. Your gear returns to normal.`);
   }
   if (G.pendingCrewCardAward){
     const award = G.pendingCrewCardAward;
@@ -1761,7 +1816,7 @@ function pickRelicChoice(idx){
   if (choice){
     G.player.relics.push(choice);
     if (choice.apply) choice.apply(G.player);
-    pushLogQuiet(`🏺 Gear gained: ${choice.name} — ${choice.desc}`);
+    pushLogQuiet(`🏺 Gear gained: ${choice.name}: ${choice.desc}`);
   }
   G.pendingRelicChoice = null;
   dispatchRelicComplete(onComplete);
@@ -1775,7 +1830,7 @@ function dispatchRelicComplete(onComplete){
       G.mapFloors = buildBranchingMap(ACT2_COMMONS, ACT2_ELITES, ACT2_BOSSES, 4, [true, false, true, false]);
       startMapAtEntry();
       G.player.hp = G.player.maxHp; // full heal entering a new act
-      pushLogQuiet("=== Entering Act 2 — fully healed ===");
+      pushLogQuiet("=== Entering Act 2, fully healed ===");
       advanceNode();
       return;
     } else if (G.act===2){
@@ -1783,7 +1838,7 @@ function dispatchRelicComplete(onComplete){
       G.mapFloors = buildBranchingMap(ACT3_COMMONS, ACT3_ELITES, ACT3_BOSSES, 5, [true, false, true, false, true]);
       startMapAtEntry();
       G.player.hp = G.player.maxHp; // full heal entering a new act
-      pushLogQuiet("=== Entering Act 3: The Eternal Dark — fully healed ===");
+      pushLogQuiet("=== Entering Act 3: The Eternal Dark, fully healed ===");
       advanceNode();
       return;
     } else {
@@ -1833,24 +1888,24 @@ const CREW_EVENTS = {
       text:"A hulking shape made of hardened rock candy blocks the path, its cracked shell slowly reforming.",
       choiceA:"Fight it", choiceB:"Leave it be",
       enemyBase:"Rock Candy Brute", enemyHpMult:0.6,
-      resultText:"The shell cracks open — someone was standing guard inside the whole time. Pine had fused into the golem's husk rather than abandon her post, and you just cracked her free."},
+      resultText:"The shell cracks open. Someone was standing guard inside the whole time. Pine had fused into the golem's husk rather than abandon her post, and you just cracked her free."},
     {id:"christmas", cardName:"Christmas Dinner", isFight:false,
       text:"An entire stretch of beach smells like gingerbread, warm without a fire source, sugar crunching underfoot.",
       choiceA:"Investigate the warmth", choiceB:"Make camp elsewhere",
       resultText:"The memory surfaces: the first meal Christmas ever cooked this crew, made from nothing but scraps and stubbornness, the night everyone stopped being strangers."},
     {id:"sage", cardName:"Sage's Remedy", isFight:false,
-      text:"A low fog rolls in, and it starts murmuring symptoms you don't have — aches that haven't started yet, a cough that isn't real.",
+      text:"A low fog rolls in, and it starts murmuring symptoms you don't have. Aches that haven't started yet, a cough that isn't real.",
       choiceA:"Push through it", choiceB:"Wait for it to pass",
       resultText:"The fog clears on Sage's medical tent, and the night she pulled something out of Branch that was never supposed to be inside a person."},
     {id:"thistle_setup", part:1, unlocks:"thistle_payoff",
-      text:"Cherry-bomb-textured candy husks litter a stretch of beach — old, spent, but one of the craters still smokes faintly.",
+      text:"Cherry-bomb-textured candy husks litter a stretch of beach. Old, spent, but one of the craters still smokes faintly.",
       choiceA:"Search the crater", choiceB:"Walk past",
       resultText:"Something about this place feels unfinished, like it's waiting for someone to come back."},
     {id:"thistle_payoff", part:2, requires:"thistle_setup", cardName:"Thistle's Boom", isFight:true,
-      text:"You're drawn back to the crater — and this time, one of the husks is ticking.",
+      text:"You're drawn back to the crater. And this time, one of the husks is ticking.",
       choiceA:"Disarm it", choiceB:"Detonate it from a distance",
       enemyBase:"Reef Crab", enemyHpMult:0.7,
-      resultText:"The blast clears to reveal someone alive at the center — Thistle's first demolition, gone right in the worst way possible, and she's laughing about it already."},
+      resultText:"The blast clears to reveal someone alive at the center. Thistle's first demolition, gone right in the worst way possible, and she's laughing about it already."},
     {id:"willow", cardName:"Willow's Prone Shot", isFight:false,
       text:"Something on a distant ridge catches the light, again and again, too rhythmic to be an accident.",
       choiceA:"Investigate", choiceB:"Keep moving",
@@ -1860,23 +1915,23 @@ const CREW_EVENTS = {
     {id:"belt", cardName:"Belt's Backup", isFight:false,
       text:"A steady thump comes from beneath the deck, in time with nothing, too even to be alive.",
       choiceA:"Follow it down", choiceB:"Leave it be",
-      resultText:"It's Belt's ritual before every fight — drumming out a rhythm on anything within reach until her nerves settled."},
+      resultText:"It's Belt's ritual before every fight. Drumming out a rhythm on anything within reach until her nerves settled."},
     {id:"riff", cardName:"Riff's Fifth Blade", isFight:false,
       text:"Steel rings against steel somewhere close, but there's no one there.",
       choiceA:"Step into the sound", choiceB:"Walk past",
       resultText:"The memory resolves: the first time Riff and Riley crossed blades, not as enemies, testing each other until neither could stand."},
     {id:"encore_setup", part:1, unlocks:"encore_payoff",
-      text:"An entire island coated in stretching, echoing taffy — every footstep repeats twice, wrong.",
+      text:"An entire island coated in stretching, echoing taffy. Every footstep repeats twice, wrong.",
       choiceA:"Cross it", choiceB:"Go the long way around",
       resultText:"Something about this place remembers you before you've even left it."},
     {id:"encore_payoff", part:2, requires:"encore_setup", cardName:"Encore for the Captain", isFight:false,
       text:"You find yourself back on the taffy coast, and this time the echoes are singing.",
       choiceA:"Listen", choiceB:"Cover your ears and leave",
-      resultText:"Encore's candy in action for the first time — the show she never gave the mic back from."},
+      resultText:"Encore's candy in action for the first time. The show she never gave the mic back from."},
     {id:"harmony", cardName:"Harmony's Lecture", isFight:false,
       text:"A melody drifts in slightly off-key, and something about your own stance feels unsteady while it plays.",
       choiceA:"Follow it", choiceB:"Ignore it",
-      resultText:"Harmony's healing song — the one she hums over wounds that shouldn't be closing this fast."},
+      resultText:"Harmony's healing song. The one she hums over wounds that shouldn't be closing this fast."},
     {id:"amp_setup", part:1, unlocks:"amp_payoff",
       text:"The air itself feels charged here, wrong, sugar-sweet ozone thick enough to taste.",
       choiceA:"Investigate the charge", choiceB:"Steer clear",
@@ -1885,22 +1940,22 @@ const CREW_EVENTS = {
       text:"The charge in the air breaks into a full storm, crackling and candy-sweet, something caught at its center.",
       choiceA:"Brave the storm", choiceB:"Wait it out",
       enemyBase:"Mermaid Enchantress", enemyHpMult:0.7,
-      resultText:"You pull her out mid-experiment, mid-backlash — Amp's first taste of forbidden power, and the grin she had even as it nearly killed her."},
+      resultText:"You pull her out mid-experiment, mid-backlash. Amp's first taste of forbidden power, and the grin she had even as it nearly killed her."},
   ],
   Broderick: [
     {id:"pluto", cardName:"Pluto's Shuffle", isFight:false,
       text:"Gunfire cracks somewhere close, again and again, and there's never anyone standing there.",
       choiceA:"Investigate", choiceB:"Keep moving",
-      resultText:"It's Pluto, showing off — the memory of his first trick shot, and the crew's collective decision to never bet against him again."},
+      resultText:"It's Pluto, showing off. The memory of his first trick shot, and the crew's collective decision to never bet against him again."},
     {id:"yeller_setup", part:1, unlocks:"yeller_payoff",
       text:"Something screams in the distance, candy-coated and awful, and it doesn't stop when you'd expect it to.",
       choiceA:"Move toward the scream", choiceB:"Move away from it",
       resultText:"Whatever that was, it's still out there. You haven't heard the end of it."},
     {id:"yeller_payoff", part:2, requires:"yeller_setup", cardName:"Screaming Candy - Yeller's Wall", isFight:true,
-      text:"The scream returns, closer now — something candy-coated and shrieking has cornered its prey in the dark.",
+      text:"The scream returns, closer now. Something candy-coated and shrieking has cornered its prey in the dark.",
       choiceA:"Fight it off", choiceB:"Leave it be",
       enemyBase:"Drowned Sailor", enemyHpMult:0.7,
-      resultText:"It had cornered him — Yeller, his own Screaming Candy the only thing keeping him alive until you got there."},
+      resultText:"It had cornered him. Yeller, his own Screaming Candy the only thing keeping him alive until you got there."},
     {id:"lassie", cardName:"Lassie's Toolkit", isFight:false,
       text:"Tracks lead somewhere they shouldn't be able to reach.",
       choiceA:"Follow them", choiceB:"Leave them",
@@ -1909,11 +1964,11 @@ const CREW_EVENTS = {
       text:"Something with too many heads stalks just past the treeline.",
       choiceA:"Fight it", choiceB:"Avoid it",
       enemyBase:"Sand Viper Fish", enemyHpMult:0.7,
-      resultText:"It wasn't hunting you — it was already half-tamed, and Cerberus was mid-taming it when you interrupted."},
+      resultText:"It wasn't hunting you. It was already half-tamed, and Cerberus was mid-taming it when you interrupted."},
     {id:"scrappy", cardName:"Scrappy's Second Chance", isFight:false,
       text:"A tiny whimper, easy to miss, easy to ignore, comes from somewhere low to the ground.",
       choiceA:"Investigate", choiceB:"Walk past",
-      resultText:"Scrappy — the smallest of the crew, and the reason someone else is still alive to tell the story."},
+      resultText:"Scrappy. The smallest of the crew, and the reason someone else is still alive to tell the story."},
   ],
 };
 function getEligibleCrewEvents(){
@@ -1939,12 +1994,12 @@ function rollEvent(){
   if (roll < 0.20) return {text:"Candied Siren's Toll: she'll take a card from your deck, for a price.", choiceA:"Accept (-5% max HP, remove weakest card)", choiceB:"Refuse", choiceC:null, effect:"siren"};
   if (roll < 0.30) return {text:"Sugarplum Cyclops blocks the path, hoard glittering beside it.", choiceA:"Poke its eye (fight at 75% strength, it starts Dazed)", choiceB:"Steal from its hoard (50% chance: gold+gear feel, no fight / 50% chance: wakes at FULL strength)", choiceC:"Leave it be", effect:"cyclops"};
   if (roll < 0.40) return {text:"Gambling Gull eyes your coin purse.", choiceA:"Feed it (+3 max HP, -10 Rubees)", choiceB:"Ignore it", choiceC:null, effect:"gull"};
-  if (roll < 0.50) return {text:"A Confection in Yellow — a tattered wrapper printed in a color wrong to look at directly, promising a recipe that cannot be unmade once read.", choiceA:"Read it (-5% max HP, draw a card as if from a common victory)", choiceB:"Burn it unread (heal 5 HP)", choiceC:null, effect:"confection_yellow"};
+  if (roll < 0.50) return {text:"A Confection in Yellow. A tattered wrapper printed in a color wrong to look at directly, promising a recipe that cannot be unmade once read.", choiceA:"Read it (-5% max HP, draw a card as if from a common victory)", choiceB:"Burn it unread (heal 5 HP)", choiceC:null, effect:"confection_yellow"};
   if (roll < 0.60) return {text:"A Rock Candy shard, colored something that isn't a real color, shifts slightly whenever you look away.", choiceA:"Taste it (-5% max HP, draw a card as if from a common victory)", choiceB:"Leave it buried (+12 Rubees)", choiceC:null, effect:"wrong_candy"};
-  if (roll < 0.70) return {text:"A gingerbread house folds back on itself — more house inside than its walls should allow outside.", choiceA:"Go deeper (fight The Gingerbread Man for a real reward)", choiceB:"Leave now (+12 Rubees)", choiceC:null, effect:"gingerbread"};
+  if (roll < 0.70) return {text:"A gingerbread house folds back on itself. More house inside than its walls should allow outside.", choiceA:"Go deeper (fight the Gingerbread Man for a real reward)", choiceB:"Leave now (+12 Rubees)", choiceC:null, effect:"gingerbread"};
   if (roll < 0.80) return {text:"Something ancient sings from beneath the waves. Candy-coated, fish-eyed things surface to listen alongside you.", choiceA:"Offer something (-30 Rubees, guaranteed Gear)", choiceB:"Refuse (fight the Choir's Herald for better Gear)", choiceC:null, effect:"deep_choir"};
-  if (roll < 0.90) return {text:"A gumdrop, eaten, might show you something vast and asleep beneath the sea — utterly indifferent to whether you exist at all.", choiceA:"Eat it (-5% max HP, random benefit)", choiceB:"Discard it (+12 Rubees)", choiceC:null, effect:"dreaming_gumdrop"};
-  return {text:"A sigil built from hardened candy shards. Touching it doesn't hurt — but something now knows you touched it.", choiceA:"Accept the mark (Gear, but you start every combat with 10 Enflame from now on)", choiceB:"Destroy it (fight a random Elite for Gear, no lasting cost)", choiceC:null, effect:"sugarcoated_sign"};
+  if (roll < 0.90) return {text:"A gumdrop, eaten, might show you something vast and asleep beneath the sea. Utterly indifferent to whether you exist at all.", choiceA:"Eat it (-5% max HP, random benefit)", choiceB:"Discard it (+12 Rubees)", choiceC:null, effect:"dreaming_gumdrop"};
+  return {text:"A sigil built from hardened candy shards. Touching it doesn't hurt. But something now knows you touched it.", choiceA:"Accept the mark (Gear, but you start every combat with 10 Enflame from now on)", choiceB:"Destroy it (fight a random Elite for Gear, no lasting cost)", choiceC:null, effect:"sugarcoated_sign"};
 }
 function renderCrewMoment(){
   const cm = G.pendingCrewMoment;
@@ -1973,7 +2028,7 @@ function grantSpecificCard(cardName){
   } else {
     const consolation = 30 + Math.floor(Math.random()*20);
     G.rubees += consolation;
-    pushLogQuiet(`You already carry ${cardName} — instead, you find ${consolation} Rubees left behind.`);
+    pushLogQuiet(`You already carry ${cardName}. Instead, you find ${consolation} Rubees left behind.`);
   }
 }
 function resolveEvent(choice){
@@ -2053,7 +2108,7 @@ function resolveEvent(choice){
     G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:0};
     const pool = G.act===1 ? ACT1_ELITES : ACT2_ELITES;
     const base = pool[Math.floor(Math.random()*pool.length)];
-    const flavored = {...base, name:"The Gingerbread Man"};
+    const flavored = {...base, name:"Gingerbread Man"};
     enterCombatFull(flavored, "elite");
     return;
   }
@@ -2076,7 +2131,7 @@ function resolveEvent(choice){
     G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:15};
     const pool = G.act===1 ? ACT1_ELITES : ACT2_ELITES;
     const base = pool[Math.floor(Math.random()*pool.length)];
-    const flavored = {...base, name:"The Choir's Herald"};
+    const flavored = {...base, name:"Choir's Herald"};
     enterCombatFull(flavored, "elite");
     return;
   }
@@ -2148,7 +2203,7 @@ function resolveEvent(choice){
       offerRelicChoice("cyclops");
       return;
     } else {
-      pushLogQuiet("Sugarplum Cyclops wakes at FULL strength — no discount this time!");
+      pushLogQuiet("Sugarplum Cyclops wakes at FULL strength. No discount this time!");
       G.pendingEvent = null;
       enterCombatFull(ACT1_ELITES[0], "elite");
       return;
@@ -2375,7 +2430,7 @@ function resolveBulletCard(card, target){
     } else {
       G.player.clip.shift(); // FIFO: drop the oldest bullet
       G.player.clip.push(card.loadBullet);
-      pushLogQuiet(`Clip full — replaces the oldest bullet with ${card.loadBullet}. Clip: [${G.player.clip.join(", ")}]`);
+      pushLogQuiet(`Clip full. Replaces the oldest bullet with ${card.loadBullet}. Clip: [${G.player.clip.join(", ")}]`);
     }
     if (card.setLinedUp){ G.combat.linedUp = true; pushLogQuiet(`Lined up for the next Kill Shot.`); }
     return;
@@ -2384,7 +2439,7 @@ function resolveBulletCard(card, target){
 
   if (card.autoLoadIfEmpty && G.player.clip.length === 0){
     G.player.clip.push(card.autoLoadIfEmpty);
-    pushLogQuiet(`No bullets loaded — loads a ${card.autoLoadIfEmpty} bullet instead of firing.`);
+    pushLogQuiet(`No bullets loaded. Loads a ${card.autoLoadIfEmpty} bullet instead of firing.`);
     return; // does not fire this play
   }
 
@@ -2537,7 +2592,7 @@ function recomputeEffectiveMaxHp(){
 }
 function healPlayer(amount){
   if (amount <= 0) return 0;
-  if (G.player.status.noHeal){ pushLogQuiet("The silence holds — no healing takes effect."); return 0; }
+  if (G.player.status.noHeal){ pushLogQuiet("The silence holds. No healing takes effect."); return 0; }
   const mult = hasRelicHook("bittersweetHeart") ? 0.5 : 1;
   const actual = Math.round(amount * mult);
   if (actual > 0) window.noteBranchCardEffect?.("heal");
@@ -2711,9 +2766,14 @@ function getIntent(e){
     return nextTurn%2===1 ? "⚔️ Attack 20" : "📈 Rising Tide (0 dmg, +2 Harden)";
   }
   if (t==="trio_lowest_first"){
+    // Mirrors engine.js: only the lowest-HP sister acts; show each sister's real move.
     const siblings = G.combat ? G.combat.enemies.filter(x=>x.tag==="trio_lowest_first" && x.alive) : [];
+    const lowest = siblings.reduce((a,b)=> b.hp<a.hp?b:a, siblings[0]);
+    if (e !== lowest) return "🎶 Waiting (her sister sings)";
     if (siblings.length===1 && !e.ultimateFired) return "🎵 Solo Aria: 20 dmg";
-    return `⚔️ Attack ${base} (lowest-HP member only)`;
+    if (nextTurn % 3 === 0) return "🛡️ Harmony (0 dmg, +12 Block)";
+    const gain = siblings.length>=2 ? 2 : 0;
+    return `⚔️ Attack ${e.atk + (e.status.harden||0) + gain}${gain ? " (+2 Harden)" : ""}`;
   }
   if (t==="aflam"){
     if (nextTurn % 5 === 0) return "📈 Fortify Orders (0 dmg, +2 Harden, Rattles you)";
@@ -2735,7 +2795,7 @@ function getIntent(e){
   if (t==="muted_source") return `⚔️ Attack ${base} + 🔇 Applies Muted`;
   if (t==="uncounted_veil") return `⚔️ Attack ${base}`;
   if (t==="wax_sealed_choir") return `⚔️ Attack ${base} (reflects any status on the choir, amplified)`;
-  if (t==="unbounded_truth") return `⚔️ Attack ${base} (grows every turn — exponentially if you Block or Heal)`;
+  if (t==="unbounded_truth") return `⚔️ Attack ${base} (grows every turn, exponentially if you Block or Heal)`;
   if (t==="returnal_scion") return `⚔️ Attack ${base} (only damageable by ${e.allowedType || "Magical"} this window)`;
   if (t==="djinnball_jar") return `⚔️ Attack ${base} + 🔒 Locks 1 energy (Fire damage frees it)`;
   if (t==="double_scoop") return `⚔️ Attack ${base} + 🌀 Tire + 😵 Daze`;
@@ -2843,7 +2903,7 @@ function renderRestartConfirm(){
   return `
     <div class="center" style="margin-top:60px">
       <h2>⚠️ Abandon this run?</h2>
-      <p style="color:var(--dim)">All progress — deck, Gear, Rubees, and map position — will be lost.</p>
+      <p style="color:var(--dim)">All progress (deck, Gear, Rubees, and map position) will be lost.</p>
       <div style="margin-top:20px">
         <button class="btn" onclick="cancelRestart()">Cancel</button>
         <button class="btn primary" style="margin-left:10px" onclick="restart()">Yes, Abandon Run</button>
@@ -2908,7 +2968,7 @@ function renderRelicChoice(){
 
 function renderCaptainSelect(){
   return `
-    <h1 class="center">The Tremendous Sea — Playtest</h1>
+    <h1 class="center">Tremendous Sea</h1>
     <p class="center" style="color:var(--dim)">Choose your captain to begin a voyage across the Tremendous Sea.</p>
     ${hasSavedGame() ? `<div class="center" style="margin-bottom:16px"><button class="btn primary" onclick="resumeGame()">▶ Continue Voyage in Progress</button></div>` : ''}
     <div class="card-select">
@@ -2928,7 +2988,7 @@ function renderMap(){
   const current = getCurrentNode();
   const icons = {common:"⚔️", elite:"☠️", boss:"💀", oasis:"🏝️", event:"❓", shop:"🏪"};
   const labelFor = n => n.kind==="boss" ? "Boss Fight" : n.kind==="elite" ? "Elite Fight" : n.kind==="oasis" ? "Rest at Oasis" : n.kind==="event" ? "Mystery Event" : n.kind==="shop" ? "F&J Emporium" : "Fight";
-  const hintFor = n => n.kind==="boss" ? "The act's final battle." : n.kind==="elite" ? "A dangerous fight — real Gear on victory." : n.kind==="oasis" ? "Fully heal and rest." : n.kind==="event" ? "Something strange awaits." : n.kind==="shop" ? "Spend your Rubees." : "A common enemy.";
+  const hintFor = n => n.kind==="boss" ? "The act's final battle." : n.kind==="elite" ? "A dangerous fight. Real Gear on victory." : n.kind==="oasis" ? "Fully heal and rest." : n.kind==="event" ? "Something strange awaits." : n.kind==="shop" ? "Spend your Rubees." : "A common enemy.";
   const reachableNodes = current ? current.connectsTo.map(findNodeById).filter(Boolean) : [];
 
   const currentFloorIdx = current ? current.floor : 0;
@@ -2946,7 +3006,7 @@ function renderMap(){
     <div style="display:flex;justify-content:flex-end">
       <button class="btn" style="font-size:11px;padding:4px 8px" onclick="confirmRestart()">🔄 Restart Run</button>
     </div>
-    <h2 class="center">${G.cap.name} — Act ${G.act}: ${G.act===1 ? "Ocean of Tears" : G.act===2 ? "Candied Ocean" : "The Eternal Dark"}</h2>
+    <h2 class="center">${G.cap.name} · Act ${G.act}: ${G.act===1 ? "Ocean of Tears" : G.act===2 ? "Candied Ocean" : "The Eternal Dark"}</h2>
     <div id="playerPanel">
       <div class="hpblock">
         <div>❤️ ${G.player.hp} / ${G.player.maxHp}</div>
@@ -3088,7 +3148,7 @@ function renderRemoval(){
   }
   const uniqueNames = Object.keys(counts);
   return `
-    <h2 class="center">The Siren claims a card — choose which to remove</h2>
+    <h2 class="center">The Siren claims a card. Choose which to remove</h2>
     <div class="reward-cards">
       ${uniqueNames.map(name=>{
         const c = example[name];
@@ -3135,7 +3195,7 @@ function renderEndScreen(){
   return `
     <div class="end-screen">
       <h1>${G.won ? "🏆 You conquered The Tremendous Sea!" : "☠️ Your voyage ends here."}</h1>
-      <p style="color:var(--dim)">Playing as ${G.cap.name} — reached Act ${G.act}</p>
+      <p style="color:var(--dim)">Playing as ${G.cap.name}, reached Act ${G.act}</p>
       <button class="btn primary" onclick="restart()">Play Again</button>
     </div>`;
 }
