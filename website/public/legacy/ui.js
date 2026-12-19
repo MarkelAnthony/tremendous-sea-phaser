@@ -49,6 +49,11 @@ function newCombatReset(deck){
   deck.hand = [];
 }
 function drawCards(deck, n){
+  const out = drawCardsRaw(deck, n);
+  if (typeof G !== "undefined" && G && G.combat && G.combat.wolfTurns > 0) wolfSweepHand();
+  return out;
+}
+function drawCardsRaw(deck, n){
   const cap = (typeof G !== "undefined" && G && G.player && typeof hasRelicHook === "function" && hasRelicHook("sugarRushSatchel")) ? 3 : 8;
   for(let i=0;i<n;i++){
     if (deck.hand.length>=cap) break;
@@ -537,6 +542,8 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     G.deck.hand = sweep(G.deck.hand);
     G.deck.discard = sweep(G.deck.discard);
     pushLogQuiet(`🐺 Full Moon rises! Every bullet-related card becomes Savage Claw.`);
+    G.combat.wolfTurns = 0; G.combat.moonlight = 0;
+    wolfHowl();
     pushLogQuiet(`You play ${card.name}.`);
     checkCombatEnd();
     render();
@@ -982,6 +989,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         yield { hit: hitNum, target: G.combat.enemies.indexOf(hitTarget) };
         const mult = outgoingMultiplier(G.player);
         let baseDmg = (clarityBasedDmg + sicBonus)*mult*stanceMult;
+        if (isBroderick() && G.player.fullMoonActive && isClawCard(card)) baseDmg += WOLF_CLAW_BONUS;
         if (card.comboDmg) baseDmg += card.comboDmg * Math.max(0, (G.combat.attacksPlayedThisTurn||1) - 1);
         if (G.combat.turnAttackBonus && card.dmg > 0) baseDmg += G.combat.turnAttackBonus;
         if (knockout) baseDmg *= 3;
@@ -1030,7 +1038,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (isRiley() && card.bonusClarityOnHit && dealt > 0){ gainClarity(card.bonusClarityOnHit, true); }
         if (isBroderick() && (card.isClaw || (card.fullMoonBecomesClaw && G.player.fullMoonActive)) && dealt > 0){
           G.combat.clawCount = (G.combat.clawCount||0)+1;
-          const triggersNow = (G.combat.clawCount % 2 === 0) || (G.combat.clawCount === 1 && hasRelicHook("pocketMoon"));
+          const triggersNow = (G.player.fullMoonActive && WOLF_HEAL_EVERY_HIT) || (G.combat.clawCount % 2 === 0) || (G.combat.clawCount === 1 && hasRelicHook("pocketMoon"));
           if (triggersNow){
             let healAmt = 3;
             if (G.player.healBonusPct) healAmt = Math.round(healAmt * (1+G.player.healBonusPct));
@@ -1437,7 +1445,7 @@ function resolveEnemyPhase(){
     drawSpecificStanceCard("Entropy");
   }
   if (isBroderick() && G.player.clip && G.player.clip.length === 0){
-    G.player.clip.push("Plain");
+    G.player.clip.push("Plain"); noteReload();
     pushLogQuiet(`Always Armed: clip was empty, loads a Plain bullet.`);
     window.broderickQuickReload?.();
   }
@@ -1448,6 +1456,7 @@ function resolveEnemyPhase(){
   c.switchedThisTurn = false;
   c.turnAttackBonus = 0; c.echoPlayedThisTurn = false; c.echoNext = 0; c.echoNextAttack = 0; c.nextAttackDiscount = 0;
   c.repeaterReady = !!c.repeaterQueued; c.repeaterQueued = false;
+  if (isBroderick() && c.wolfTurns > 0){ c.wolfTurns--; if (c.wolfTurns === 0) leaveWolfForm(); }
   c.usedFirstBlockThisTurn = false;
   const endedLastTurnEmptyHand = G.deck.hand.length === 0;
   G.player.block = 0; // block resets at start of player's own turn
@@ -1503,6 +1512,7 @@ function resolveEnemyPhase(){
 }
 
 function checkCombatEnd(){
+  if (G && G.combat && G.combat.pendingWolf && isBroderick() && G.player.alive){ G.combat.pendingWolf = false; enterWolfForm(2); }
   if (!G.combat) return true;
   if (!G.player.alive){
     if (hasRelicHook("soulBoundSave") && !G.combat.usedSoulBoundSave){
@@ -2474,25 +2484,24 @@ function resolveBulletCard(card, target){
       if (G.player.clip.length >= clipMax) G.player.clip.shift();
       G.player.clip.push(t);
     }
+    noteReload();
     pushLogQuiet(`${card.name} loads random bullets. Clip: [${G.player.clip.join(", ")}]`);
     return;
   }
   if (card.loadBullet){
-    if (G.player.clip.length < clipMax){
+    for (let i=0;i<(card.loadCount||1);i++){
+      if (G.player.clip.length >= clipMax) G.player.clip.shift(); // FIFO: drop the oldest bullet
       G.player.clip.push(card.loadBullet);
-      pushLogQuiet(`Loads a ${card.loadBullet} bullet. Clip: [${G.player.clip.join(", ")}]`);
-    } else {
-      G.player.clip.shift(); // FIFO: drop the oldest bullet
-      G.player.clip.push(card.loadBullet);
-      pushLogQuiet(`Clip full. Replaces the oldest bullet with ${card.loadBullet}. Clip: [${G.player.clip.join(", ")}]`);
     }
+    noteReload();
+    pushLogQuiet(`Loads ${(card.loadCount||1)>1 ? (card.loadCount+" "+card.loadBullet+" bullets") : ("a "+card.loadBullet+" bullet")}. Clip: [${G.player.clip.join(", ")}]`);
     if (card.setLinedUp){ G.combat.linedUp = true; pushLogQuiet(`Lined up for the next Kill Shot.`); }
     return;
   }
   if (!card.consumesBullets) return;
 
   if (card.autoLoadIfEmpty && G.player.clip.length === 0){
-    G.player.clip.push(card.autoLoadIfEmpty);
+    G.player.clip.push(card.autoLoadIfEmpty); noteReload();
     pushLogQuiet(`No bullets loaded. Loads a ${card.autoLoadIfEmpty} bullet instead of firing.`);
     return; // does not fire this play
   }
@@ -2554,7 +2563,7 @@ function resolveBulletCard(card, target){
       const liveTargets = G.combat.enemies.filter(en=>en.alive);
       if (liveTargets.length===0) break;
       const t = liveTargets[Math.floor(Math.random()*liveTargets.length)];
-      const dealt = takeDamage(t, card.hitDmg, eff.dtype, false);
+      const dealt = takeDamage(t, card.hitDmg * (h===0 ? lastRoundMult() : 1), eff.dtype, false);
       const bonus = tryCashInBleed(t, dealt);
       if (bonus>0){ t.hp = Math.max(0, t.hp-bonus); if(t.hp===0) t.alive=false; }
       if (eff.enflame){ applyEnflame(t, eff.enflame); }
@@ -2610,7 +2619,7 @@ function resolveBulletCard(card, target){
   if (card.loadRandomAfterFire){
     const types = ["Plain","Fire","Magic"];
     const randomType = types[Math.floor(Math.random()*types.length)];
-    G.player.clip.push(randomType);
+    G.player.clip.push(randomType); noteReload();
     pushLogQuiet(`Pluto's Shuffle loads a random ${randomType} bullet.`);
   }
 }
@@ -2618,7 +2627,7 @@ function resolveBulletCard(card, target){
 // Resolves one bullet's effect. dmgMult/secMult separate damage scaling from secondary-effect scaling.
 function fireOneBullet(type, eff, target, dmgMult, secMult, canDetonate, overrideDtype, magicDrawCap, ignoresBlock){
   const finalDtype = overrideDtype || eff.dtype;
-  const dmgAmt = Math.round(eff.dmg * dmgMult);
+  const dmgAmt = Math.round(eff.dmg * dmgMult * lastRoundMult());
   if (dmgAmt > 0 && target && target.alive){
     const dealt = takeDamage(target, dmgAmt, finalDtype, !!ignoresBlock);
     const bonus = tryCashInBleed(target, dealt);
@@ -3319,6 +3328,10 @@ function onNewCardPlayed(card, target){
     c.energy += c.emberFlurry;
     pushLogQuiet(`Ember Flurry: 3rd Attack! Enflame and +${c.emberFlurry} energy.`);
   }
+  if (isBroderick() && isClawCard(card) && !G.player.fullMoonActive && !(WOLF_ONCE_PER_FIGHT && c.wolfUsed)){
+    c.moonlight = (c.moonlight||0) + 1;
+    if (c.moonlight >= MOONLIGHT_MAX){ c.moonlight = 0; c.pendingWolf = true; }
+  }
   if (c.packLeader && card.crew && isBroderick()){
     for (let i=0;i<c.packLeader;i++){
       const alive = c.enemies.filter(e=>e.alive);
@@ -3361,7 +3374,7 @@ function applyNewCardRiders(card, target){
   if (card.reloadBullet && isBroderick()){
     const clipMax = G.player.clipMax || 4;
     if (G.player.clip.length >= clipMax) G.player.clip.shift();
-    G.player.clip.push(card.reloadBullet);
+    G.player.clip.push(card.reloadBullet); noteReload();
     pushLogQuiet(`Loads a ${card.reloadBullet} bullet. Clip: [${G.player.clip.join(", ")}]`);
   }
   if (card.setLinedUpOnly){ c.linedUp = true; pushLogQuiet(`Lined up for the next shot.`); }
@@ -3392,3 +3405,49 @@ function resolveNewTargetEffects(card, t, ctx){
     const got = healPlayer(h); pushLogQuiet(`${card.name} heals ${got} from the Bleed.`);
   }
 }
+
+// ============ BRODERICK: LAST ROUND + MOONLIGHT WOLF FORM ============
+const MOONLIGHT_MAX = 7;
+var WOLF_CLAW_BONUS = 3, WOLF_HEAL_EVERY_HIT = true, WOLF_HOWL_DMG = 8, WOLF_ONCE_PER_FIGHT = true;
+function noteReload(){ if (G && G.combat) G.combat.shotStreak = 0; }
+// Every 4th bullet fired in a row, with no reload in between, deals double.
+function lastRoundMult(){
+  if (!G || !G.combat || !isBroderick()) return 1;
+  G.combat.shotStreak = (G.combat.shotStreak||0) + 1;
+  if (G.combat.shotStreak % 4 === 0){ pushLogQuiet(`💥 Last Round! The 4th shot in a row deals double.`); G.combat.lastRoundFired = (G.combat.lastRoundFired||0)+1; return 2; }
+  return 1;
+}
+function isClawCard(card){ return !!(card && (card.isClaw || (card.fullMoonBecomesClaw && G.player.fullMoonActive))); }
+const isWolfBulletCard = c => !!(c.loadBullet || c.consumesBullets || c.reloadBullet || c.setLinedUpOnly);
+function savageClawCopy(){
+  const t = (G.deck.all.find(c=>c.name==="Savage Claw") || {id:"fmclaw",name:"Savage Claw",cost:1,dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."});
+  return {...t, bleed:(t.bleed||0) + (hasRelicHook("lycanBloodWine") ? 1 : 0)};
+}
+function wolfHowl(){
+  const alive = G.combat.enemies.filter(e=>e.alive);
+  alive.forEach(e=>{ takeDamage(e, WOLF_HOWL_DMG, null, false); });
+  pushLogQuiet(`🐺 Broderick howls! ${WOLF_HOWL_DMG} damage to every enemy.`);
+}
+function wolfSweepHand(){
+  G.deck.hand = G.deck.hand.map(c => (isWolfBulletCard(c) && !c._wolfFrom) ? {...savageClawCopy(), _wolfFrom:c} : c);
+}
+function enterWolfForm(turns){
+  if (G.player.fullMoonActive) return;
+  G.player.fullMoonActive = true;
+  G.combat.wolfTurns = turns; G.combat.wolfUsed = true;   // counts down at each turn start: this turn and the next, then it fades
+  wolfSweepHand();
+  pushLogQuiet(`🌕 Moonlight overflows! Broderick turns wolf for 2 turns.`);
+  refreshWolfSprite();
+  wolfHowl();
+}
+function leaveWolfForm(){
+  if (G.player.fullMoonOriginalDeck) return;   // the Full Moon card made it permanent
+  const restore = arr => arr.map(c => c._wolfFrom ? c._wolfFrom : c);
+  G.deck.hand = restore(G.deck.hand); G.deck.draw = restore(G.deck.draw); G.deck.discard = restore(G.deck.discard);
+  G.player.fullMoonActive = false;
+  G.combat.moonlight = 0;
+  pushLogQuiet(`🌙 The moonlight fades. Broderick's gear returns to his hands.`);
+  refreshWolfSprite();
+}
+// The sprite swap waits while an attack animation is playing, so nudge it again once that finishes.
+function refreshWolfSprite(){ [700, 1300, 2200].forEach(ms => setTimeout(() => { try { render(); } catch (e) {} }, ms)); }

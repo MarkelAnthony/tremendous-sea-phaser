@@ -233,8 +233,8 @@ const BRODERICK_STARTER = [
   C("bsc1","Savage Claw",1,{dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."}),
   C("bsc2","Savage Claw",1,{dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."}),
   C("bsc3","Savage Claw",1,{dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."}),
-  C("blb1","Load Bullet",0,{loadBullet:"Plain",desc:"Load a Plain bullet (4 dmg + 4 Block when fired). Replaces oldest if clip is full."}),
-  C("blbf1","Load Flame Bullet",0,{loadBullet:"Fire",desc:"Load a Fire bullet (5 dmg + 1 Enflame when fired). Replaces oldest if clip is full."}),
+  C("blb1","Load Bullet",1,{loadBullet:"Plain",loadCount:2,desc:"Load 2 Plain bullets (4 dmg + 4 Block each when fired). Replaces the oldest if the clip is full."}),
+  C("blbf1","Load Flame Bullet",1,{loadBullet:"Fire",loadCount:2,desc:"Load 2 Fire bullets (5 dmg + 1 Enflame each when fired). Replaces the oldest if the clip is full."}),
   C("brf1","Rifle Fire",1,{consumesBullets:1,autoLoadIfEmpty:"Plain",linedUpDmgBonus:0.5,desc:"Fire your last loaded bullet (+50% if Lined Up). Empty clip: loads a Plain bullet instead."}),
   C("brf2","Rifle Fire",1,{consumesBullets:1,autoLoadIfEmpty:"Plain",linedUpDmgBonus:0.5,desc:"Fire your last loaded bullet (+50% if Lined Up). Empty clip: loads a Plain bullet instead."}),
   C("bid1","Iron Discipline",1,{block:6,desc:"Gain 6 Block."}),
@@ -252,9 +252,9 @@ const BRODERICK_POOL = [
   C("bss","Snap Shot",1,{dmg:4,dtype:"Fire",enflame:2,detonate:true,desc:"Deal 4 dmg + 2 Enflame. Detonate if target already has Enflame."}),
   C("bef","Ember Fang",1,{dmg:7,dtype:"Fire",enflame:2,desc:"Deal 7 dmg. Apply 2 Enflame."}),
   C("bts","Trick Shot",1,{consumesBullets:1,secondTargetEnflame:2,secondTargetFallbackSame:true,desc:"Fire your last bullet at one enemy. A second enemy (or the same, if solo) gets 2 Enflame."}),
-  C("blbm","Load Magic Bullet",0,{loadBullet:"Magic",desc:"Load a Magic bullet (2 dmg + draw 1 when fired). Replaces oldest if clip is full."}),
-  C("blbf2","Load Flame Bullet",0,{loadBullet:"Fire",desc:"Load a Fire bullet (5 dmg + 1 Enflame when fired). Replaces oldest if clip is full."}),
-  C("blbf3","Load Flame Bullet",0,{loadBullet:"Fire",desc:"Load a Fire bullet (5 dmg + 1 Enflame when fired). Replaces oldest if clip is full."}),
+  C("blbm","Load Magic Bullet",1,{loadBullet:"Magic",loadCount:2,desc:"Load 2 Magic bullets (2 dmg + draw 1 each when fired). Replaces the oldest if the clip is full."}),
+  C("blbf2","Load Flame Bullet",1,{loadBullet:"Fire",loadCount:2,desc:"Load 2 Fire bullets (5 dmg + 1 Enflame each when fired). Replaces the oldest if the clip is full."}),
+  C("blbf3","Load Flame Bullet",1,{loadBullet:"Fire",loadCount:2,desc:"Load 2 Fire bullets (5 dmg + 1 Enflame each when fired). Replaces the oldest if the clip is full."}),
   C("bsa","Steady Aim",1,{loadBullet:"Fire",setLinedUp:true,desc:"Load a Fire bullet. Lines up your next shot. Rifle Fire +50% dmg, or Kill Shot costs 1 less and Stuns."}),
   C("bks","Kill Shot",2,{consumesBullets:1,checksLinedUp:true,bonusMult:1.5,alwaysIgnoresBlock:true,linedUpStun:true,bonusBountyOnKill:8,desc:"Fire your last bullet at 1.5x, ignoring Block. If Lined Up: costs 1 less and Stuns. Kills grant +8 Rubees."}),
   C("bbh","Bullet Hell",2,{consumesBullets:1,randomHits:4,hitDmg:3,desc:"Fire the most recent bullet as 4 random 3-dmg hits (its secondary effect applies once, capped)."}),
@@ -281,7 +281,7 @@ const BRODERICK_POOL = [
   C("bme9","Ether Storm",3,{dmg:12,dtype:"Magical",stun:true,aoe:true,desc:"★ Deal 12 dmg to ALL. Stun on each target it penetrates Block against."}),
   C("bme10","Ether Reckoning",3,{dmg:22,dtype:"Magical",energyGainOnKill:2,desc:"★ Deal 22 dmg. Gain 2 energy if this kills the target."}),
   // ===== Wolf Candy: Full Moon win-condition shift =====
-  C("bwcfm","Wolf Candy - Full Moon",2,{requiresEmptyClip:true,fullMoonSweep:true,exhaust:true,desc:"★ Exhaust. Requires empty clip. Permanently turns every bullet card in your deck into Savage Claw."}),
+  C("bwcfm","Wolf Candy - Full Moon",2,{requiresEmptyClip:true,fullMoonSweep:true,exhaust:true,desc:"★ Exhaust. Requires empty clip. Wolf form for the rest of the fight: howl for 8 to all, every bullet card becomes Savage Claw, Claws +3 and heal every hit."}),
   C("bwcbb","Wolf Candy - Bloodlust Blessing",2,{permanentHealBonus:0.5,exhaust:true,desc:"★ Exhaust. Permanent: all healing you receive is increased by 50%."}),
   C("bem","Extended Mag",2,{permanentClipSizeBonus:2,exhaust:true,desc:"Exhaust. Permanent: max clip size increases from 4 to 6."}),
   // ===== Clip-scaling =====
@@ -316,7 +316,7 @@ const BRODERICK_POOL = [
   C("dnse","Sic 'Em",2,{dmg:6,dtype:"Slashing",sicEm:6,crew:true,desc:"★ Spend all Scent on the target. Deal 6 dmg, +6 per Scent spent."}),
   C("dnpl","Wolf Candy - Pack Leader",2,{packLeaderPower:true,exhaust:true,desc:"★ Exhaust. Permanent: whenever you play a crew card, apply 1 Scent to a random enemy and gain 2 Block."}),
   // ---- support for existing builds ----
-  C("dngr","Gumball Rounds",1,{loadBullet:"Random",loadCount:2,desc:"Load 2 random bullets."}),
+  C("dngr","Gumball Rounds",1,{loadBullet:"Random",loadCount:3,desc:"Load 3 random bullets."}),
   C("dnls","Lucky Scope",1,{setLinedUpOnly:true,draw:1,desc:"Line up your next shot. Draw 1."}),
   C("dnsr","Spectral Reload",1,{dmg:5,dtype:"Magical",reloadBullet:"Magic",desc:"Deal 5 dmg. Load a Magic bullet."}),
   C("dnmr","Moonrise",1,{consumesBullets:99,distributeAcrossEnemies:true,drawIfClipEmptyAfter:1,desc:"Fire every loaded bullet, spread across enemies. Draw 1 if your clip is now empty."}),
@@ -419,7 +419,7 @@ const CAPTAINS = {
             trait:"Honed Clarity: gain 1 Block whenever you switch stances (Four Sword, Fist Blade, or Entropy).",
             color:"var(--slash)" },
   Broderick: { name:"Broderick", maxHp:80, starter:BRODERICK_STARTER, pool:BRODERICK_POOL, candy:"Wolf Candy",
-            trait:"Lunar Longevity: heal 3 HP on your 2nd Claw attack each turn. Always Armed: Load a Plain bullet at the start of any turn your clip is empty.",
+            trait:"Last Round: every 4th shot in a row deals double; any reload breaks the streak. Moonlight: 7 Claw attacks turn him wolf for 2 turns, once per fight (howl for 8 to all, Claws +3 and heal every hit). Lunar Longevity: heal 3 on your 2nd Claw attack each turn. Always Armed: load a Plain bullet when a turn starts with an empty clip.",
             color:"var(--blunt)" },
 };
 

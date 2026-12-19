@@ -647,7 +647,9 @@ class MainScene extends Phaser.Scene {
         const b = G.player.clip[i];
         return b==="Fire" ? "🔥" : b==="Plain" ? "⚪" : b==="Magic" ? "✨" : "▫️";
       }).join("");
-      captainInfo = `🔫 ${slots} (${G.player.clip.length}/${clipMax})${c.linedUp ? "  ⚡Lined Up" : ""}${G.player.fullMoonActive ? "  🐺Full Moon" : ""}`;
+      const streak = (c.shotStreak||0) % 4;
+      const moon = G.player.fullMoonActive ? (c.wolfTurns>0 ? `  🐺 Wolf form: ${c.wolfTurns} turn${c.wolfTurns>1?"s":""}` : "  🐺 Full Moon") : `  🌙 ${c.moonlight||0}/7`;
+      captainInfo = `🔫 ${slots}  💥 ${streak}/4${c.linedUp ? "  ⚡Lined Up" : ""}${moon}`;
     }
     this.captainInfoText.setText(captainInfo);
 
