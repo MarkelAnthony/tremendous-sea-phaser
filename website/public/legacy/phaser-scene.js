@@ -30,6 +30,20 @@ function cardDtype(card){
   return card.dtype;
 }
 window.cardDtype = cardDtype;
+// In wolf form Claw cards hit harder and heal every hit, so their text shows the real numbers.
+function cardDisplayDesc(card){
+  const desc = card.desc || "";
+  if (!G.combat || typeof isBroderick !== "function" || !isBroderick() || !G.player.fullMoonActive || typeof isClawCard !== "function" || !isClawCard(card)) return desc;
+  const bonus = (typeof WOLF_CLAW_BONUS === "number") ? WOLF_CLAW_BONUS : 3;
+  const mult = card.fullMoonBonusDmgMult || 1;
+  let out = desc.replace(/\s*If Full Moon[^.]*\.?/i, "").trim();
+  let done = false;
+  out = out.replace(/Deal (\d+) dmg/, (m, n) => { done = true; return `Deal ${Math.round(+n * mult) + bonus} dmg`; });
+  if (!done && card.dmg) out = `Deal ${Math.round(card.dmg * mult) + bonus} dmg. ` + out;
+  const heals = (typeof WOLF_HEAL_EVERY_HIT === "undefined" || WOLF_HEAL_EVERY_HIT);
+  return out + (heals ? " Wolf: heal 3 on every hit." : "");
+}
+window.cardDisplayDesc = cardDisplayDesc;
 function stripTags(html){
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -793,7 +807,7 @@ class MainScene extends Phaser.Scene {
       const costBadge = this.add.circle(-cardW/2+16, -cardH/2+16, 12, 0x65422b).setStrokeStyle(1, canPlay ? 0x79512f : 0x87745c);
       const cardRule = this.add.rectangle(0, -cardH/2+cardH*0.68, cardW-20, 1, 0x79512f, 0.45);
       const cardContainer = this.add.container(x, y, [parchment, cardBg, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText]);
-      cardContainer.setData("readableInfo", {kind:"card", name:card.name, text:card.desc, dtype:cardDtype(card), cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
+      cardContainer.setData("readableInfo", {kind:"card", name:card.name, text:cardDisplayDesc(card), dtype:cardDtype(card), cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
       [parchment, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText].forEach(part => part.setVisible(false));
       if (canPlay){
         cardBg.setInteractive();
