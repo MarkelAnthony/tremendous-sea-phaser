@@ -233,7 +233,7 @@ const BRODERICK_STARTER = [
   C("bsc1","Savage Claw",1,{dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."}),
   C("bsc2","Savage Claw",1,{dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."}),
   C("bsc3","Savage Claw",1,{dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."}),
-  C("blb1","Load Bullet",0,{loadBullet:"Plain",desc:"Load a Plain bullet (3 dmg + 4 Block when fired). Replaces oldest if clip is full."}),
+  C("blb1","Load Bullet",0,{loadBullet:"Plain",desc:"Load a Plain bullet (4 dmg + 4 Block when fired). Replaces oldest if clip is full."}),
   C("blbf1","Load Flame Bullet",0,{loadBullet:"Fire",desc:"Load a Fire bullet (5 dmg + 1 Enflame when fired). Replaces oldest if clip is full."}),
   C("brf1","Rifle Fire",1,{consumesBullets:1,autoLoadIfEmpty:"Plain",linedUpDmgBonus:0.5,desc:"Fire your last loaded bullet (+50% if Lined Up). Empty clip: loads a Plain bullet instead."}),
   C("brf2","Rifle Fire",1,{consumesBullets:1,autoLoadIfEmpty:"Plain",linedUpDmgBonus:0.5,desc:"Fire your last loaded bullet (+50% if Lined Up). Empty clip: loads a Plain bullet instead."}),

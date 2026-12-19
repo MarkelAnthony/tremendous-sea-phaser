@@ -426,6 +426,8 @@ function isBasicSlash(card){ return isRiley() && !!card && card.name === "Basic 
 function settleRileyBasicAttack(card){
   const destination = isBasicSlash(card) ? "FourSword" : "FistBlade";
   if (!G?.combat || !isRiley() || !G.player.alive || G.player.stance === destination) return;
+  // If this very attack pushed Clarity over the top, the overflow wins: Riley stays in Entropy.
+  if (G.player.stance === "Entropy" && G.combat.overflowCard === card) { G.combat.overflowCard = null; render(); return; }
   if (G.player.stance === "Entropy"){
     forceRevertFromEntropy(destination);
     G.combat.entropyCardsPlayedThisVisit = 0;
@@ -472,6 +474,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       G.combat.lastCardTarget = target;
     }
     G.combat.thisTurnCardNames.push(card.name);
+    G.combat.resolvingCard = card;
     if (card.dmg>0) G.combat.attacksPlayedThisTurn++;
     onNewCardPlayed(card, target);
   } else {
@@ -2457,7 +2460,7 @@ function grantEnchant(n){
 }
 function bulletEffect(type){
   if (type === "Fire") return {dmg:5, dtype:"Fire", enflame:2, block:0, draw:0};
-  if (type === "Plain") return {dmg:3, dtype:"Blunt", block:4, enflame:0, draw:0};
+  if (type === "Plain") return {dmg:4, dtype:"Blunt", block:4, enflame:0, draw:0};
   if (type === "Magic") return {dmg:2, dtype:"Magical", block:0, enflame:0, draw:1};
   return {dmg:0, dtype:null, enflame:0, block:0, draw:0};
 }
@@ -2679,6 +2682,7 @@ function gainClarity(n){
     onStanceSwitchTracking();
     drawSpecificStanceCard("Entropy");
     pushLogQuiet(`⚡ Clarity overflow! Riley is pulled into One With Entropy, gaining 2 energy!`);
+    G.combat.overflowCard = G.combat.resolvingCard || null;
   }
 }
 function drawSpecificStanceCard(stance){

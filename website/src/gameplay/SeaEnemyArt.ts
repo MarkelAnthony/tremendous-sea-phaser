@@ -63,8 +63,8 @@ const ENEMY_ART: Record<string, EnemyArt | EnemyArt[]> = {
   "Iron-Hulled Coast Bandit": { dir: "coast-bandit", w: 238, h: 129, ox: 133.5, oy: 125, scale: 1.2, lunge: 0, idle: { frames: 8, durations: [120, 120, 120, 120, 120, 120, 120, 120] }, attack: { frames: 13, durations: [60, 60, 60, 60, 60, 90, 100, 80, 60, 60, 60, 60, 60], contact: 390 }, attackFx: "cannon", muzzle: [33, 37] },
   "Drowned Choir": { dir: "choir", w: 116, h: 120, ox: 83.0, oy: 116, scale: 1.2, lunge: 15, idle: { frames: 8, durations: [120, 120, 120, 120, 120, 120, 120, 120] }, attack: { frames: 12, durations: [60, 60, 60, 60, 90, 100, 80, 60, 60, 60, 60, 60], contact: 330 }, attackFx: "wail" },
   "Anchor Brothers": [
-    { dir: "bro-a", w: 165, h: 137, ox: 102.5, oy: 119, scale: 1.2, lunge: 40, idle: { frames: 8, durations: [120, 120, 120, 120, 120, 120, 120, 120] }, attack: { frames: 11, durations: [60, 60, 90, 100, 80, 60, 60, 60, 60, 60, 60], contact: 210 } },
-    { dir: "bro-b", w: 176, h: 135, ox: 97.5, oy: 120, scale: 1.2, lunge: 40, idle: { frames: 8, durations: [120, 120, 120, 120, 120, 120, 120, 120] }, attack: { frames: 13, durations: [60, 60, 60, 90, 100, 80, 60, 60, 60, 60, 60, 60, 60], contact: 270 } },
+    { dir: "bro-a", w: 221, h: 149, ox: 130.5, oy: 119, scale: 1.2, lunge: 40, idle: { frames: 8, durations: [120, 120, 120, 120, 120, 120, 120, 120] }, attack: { frames: 11, durations: [60, 60, 90, 100, 80, 60, 60, 60, 60, 60, 60], contact: 210 } },
+    { dir: "bro-b", w: 232, h: 147, ox: 125.5, oy: 120, scale: 1.2, lunge: 40, idle: { frames: 8, durations: [120, 120, 120, 120, 120, 120, 120, 120] }, attack: { frames: 13, durations: [60, 60, 60, 90, 100, 80, 60, 60, 60, 60, 60, 60, 60], contact: 270 } },
   ],
   "Rejected Sirens": [
     { dir: "siren-shriek", w: 158, h: 131, ox: 89.0, oy: 125, scale: 1.3, lunge: 30, attackFx: "siren",
