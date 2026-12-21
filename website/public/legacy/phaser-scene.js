@@ -31,8 +31,12 @@ function cardDtype(card){
 }
 window.cardDtype = cardDtype;
 // In wolf form Claw cards hit harder and heal every hit, so their text shows the real numbers.
+function novaShown(card){ return G.combat && typeof isBranch==="function" && isBranch() && G.combat.novaReady && typeof isNovaPunch==="function" && isNovaPunch(card); }
+function cardDisplayName(card){ return novaShown(card) ? "Nova Mix Up" : card.name; }
+window.cardDisplayName = cardDisplayName;
 function cardDisplayDesc(card){
   const desc = card.desc || "";
+  if (novaShown(card)) return `☀ ${card.name}, supercharged: +${NOVA_BONUS} dmg plus ${NOVA_ENFLAME_MULT}x the target's Enflame (used up). ${desc}`;
   if (!G.combat || typeof isBroderick !== "function" || !isBroderick() || !G.player.fullMoonActive || typeof isClawCard !== "function" || !isClawCard(card)) return desc;
   const bonus = (typeof WOLF_CLAW_BONUS === "number") ? WOLF_CLAW_BONUS : 3;
   const mult = card.fullMoonBonusDmgMult || 1;
@@ -85,6 +89,7 @@ class MainScene extends Phaser.Scene {
 
   preload(){
     window.preloadSeaCaptain(this); window.preloadSeaEnemies?.(this);
+    this.load.image("nova-dragon", "art/fx/nova-dragon.png");
     // Gear icons (one 48px pixel icon per item).
     const gear = [...(typeof RELIC_POOL !== "undefined" ? RELIC_POOL : []), ...(typeof BOSS_RELIC_POOL !== "undefined" ? BOSS_RELIC_POOL : [])];
     for (const r of gear) this.load.image("gear-" + r.id, new URL("art/gear/" + r.id + ".png", document.baseURI).href);
@@ -664,6 +669,8 @@ class MainScene extends Phaser.Scene {
       const streak = (c.shotStreak||0) % 4;
       const moon = G.player.fullMoonActive ? (c.wolfTurns>0 ? `  🐺 Wolf form: ${c.wolfTurns} turn${c.wolfTurns>1?"s":""}` : "  🐺 Full Moon") : `  🌙 ${c.moonlight||0}/7`;
       captainInfo = `🔫 ${slots}  💥 ${streak}/4${c.linedUp ? "  ⚡Lined Up" : ""}${moon}`;
+    } else if (isBranch()){
+      captainInfo = c.novaReady ? `Branch   ☀ NOVA READY: next punch is Nova Mix Up` : `Branch   ☀ Heat ${c.heat||0}/${typeof HEAT_MAX==="number"?HEAT_MAX:30}`;
     }
     this.captainInfoText.setText(captainInfo);
 
@@ -807,7 +814,7 @@ class MainScene extends Phaser.Scene {
       const costBadge = this.add.circle(-cardW/2+16, -cardH/2+16, 12, 0x65422b).setStrokeStyle(1, canPlay ? 0x79512f : 0x87745c);
       const cardRule = this.add.rectangle(0, -cardH/2+cardH*0.68, cardW-20, 1, 0x79512f, 0.45);
       const cardContainer = this.add.container(x, y, [parchment, cardBg, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText]);
-      cardContainer.setData("readableInfo", {kind:"card", name:card.name, text:cardDisplayDesc(card), dtype:cardDtype(card), cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
+      cardContainer.setData("readableInfo", {kind:"card", name:cardDisplayName(card), text:cardDisplayDesc(card), dtype:cardDtype(card), cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
       [parchment, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText].forEach(part => part.setVisible(false));
       if (canPlay){
         cardBg.setInteractive();

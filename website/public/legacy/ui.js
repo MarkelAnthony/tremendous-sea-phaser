@@ -356,6 +356,12 @@ function playCard(idx, target, isRepeatedPlay){
   const card = isRepeatedPlay ? idx : G.deck.hand[idx];
   const sprite = window.game?.scene.getScenes(true)[0]?.playerBody;
   if (!card || (!isRepeatedPlay && (sprite?.getData("clarityAttackPlaying") || !affordable(card)))) return;
+  if (window.novaIntroPlaying) return;
+  if (isBranch() && !isRepeatedPlay && G.combat?.novaReady && isNovaPunch(card)) window.novaTargetIdx = target ? G.combat.enemies.indexOf(target) : -1;
+  if (isBranch() && !isRepeatedPlay && G.combat?.novaReady && isNovaPunch(card) && !window.novaIntroDone && window.playNovaIntro?.(() => {
+    window.novaIntroDone = true;
+    try { if (G.combat?.phase === 'player' && !G.combat.over) playCard(idx, target, isRepeatedPlay); } finally { window.novaIntroDone = false; }
+  })) return;
   if (isBroderick() && window.queueBroderickCard?.(card, G.player.clip.length === 0, () => {
     if (G.combat?.phase === 'player' && !G.combat.over) playCard(idx, target, isRepeatedPlay);
   }, target ? G.combat.enemies.indexOf(target) : -1, G.player.clip[G.player.clip.length - 1])) return;
@@ -1019,6 +1025,8 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (hasRelicHook("killStackDamage")) baseDmg += (G.killStackBonus||0);
         const effectiveDtype = (isBranch() && G.player.fireToMagical && card.dtype==="Fire") ? "Magical" : card.dtype;
         const blockBeforeHit = hitTarget.block || 0;
+        // Nova Mix Up adds a flat sun-burst on top of the punch, after the punch's own multipliers.
+        if (G.combat.novaCard === card && hitNum === 1){ const burn = t.status.enflame||0; baseDmg += NOVA_BONUS + NOVA_ENFLAME_MULT * burn; t.status.enflame = 0; G.combat.novaCard = null; pushLogQuiet(`☀ Nova Mix Up burns away ${burn} Enflame for +${NOVA_BONUS + NOVA_ENFLAME_MULT*burn}!`); window.playNovaImpact?.(G.combat.enemies.indexOf(t)); }
         let dealt = takeDamage(hitTarget, baseDmg, effectiveDtype, card.ignoresBlock);
         if (hasRelicHook("executeThreshold") && hitTarget.alive && hitTarget.hp <= hitTarget.maxHp*relicVal("executeThreshold")){
           dealt += hitTarget.hp;
@@ -1090,6 +1098,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         t.hp = Math.max(0, t.hp - bonusTB); t.status.enflame = 0;
         if (t.hp===0) t.alive=false;
         pushLogQuiet(`${card.name} doubles then detonates Enflame on ${t.name} for ${bonusTB}!`);
+        if (isBranch()) addHeat(bonusTB);
         if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonusTB >= 15){
           G.combat.energy += 2;
           pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
@@ -1102,6 +1111,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         t.hp = Math.max(0, t.hp - bonus2); t.status.enflame = 0;
         if (t.hp===0) t.alive=false;
         pushLogQuiet(`${card.name} detonates Enflame on ${t.name} for ${bonus2}!`);
+        if (isBranch()) addHeat(bonus2);
         if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonus2 >= 15){
           G.combat.energy += 2;
           pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
@@ -1135,6 +1145,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         t.hp = Math.max(0, t.hp - bonus3); t.status.enflame = 0;
         if (t.hp===0) t.alive=false;
         pushLogQuiet(`${card.name} detonates Enflame on ${t.name} for ${bonus3} (${card.detonateRate}x)!`);
+        if (isBranch()) addHeat(bonus3);
         if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonus3 >= 15){
           G.combat.energy += 2;
           pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
@@ -1253,6 +1264,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (G.captainKey==="Branch") healPlayer(1);
       }
       pushLogQuiet(`${card.name} detonates ${total} Enflame on ${t.name}!`);
+      if (isBranch()) addHeat(total);
       if (isBranch() && hasRelicHook("bigDetonateEnergy") && total >= 15){
         G.combat.energy += 2;
         pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
@@ -1324,6 +1336,7 @@ function resolveEnemyPhase(){
       e.status.enflame = 0;
       e.c4Marked = false;
       pushLogQuiet(`${e.name}'s marked Enflame detonates for ${bonus}!`);
+      if (isBranch()) addHeat(bonus);
       if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonus >= 15){
         G.combat.energy += 2;
         pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
@@ -1334,6 +1347,7 @@ function resolveEnemyPhase(){
     e.c4Marked = false;
     const hadEnflameBefore = e.status.enflame > 0;
     startOfTurnTicks(e, pushLogQuiet);
+    if (isBranch() && e.lastEnflameTick) addHeat(e.lastEnflameTick);
     if (e.alive && isBranch() && G.player.flameOnActive && hadEnflameBefore && (G.player.status.enflame||0) > 0){
       const bonus = G.player.status.enflame;
       e.hp = Math.max(0, e.hp - bonus);
@@ -3328,6 +3342,10 @@ function onNewCardPlayed(card, target){
     c.energy += c.emberFlurry;
     pushLogQuiet(`Ember Flurry: 3rd Attack! Enflame and +${c.emberFlurry} energy.`);
   }
+  if (isBranch() && c.novaReady && isNovaPunch(card)){
+    c.novaReady = false; c.heat = 0; c.novaCard = card;
+    pushLogQuiet(`🔥 NOVA MIX UP! Branch unleashes the fire dragon.`);
+  }
   if (isBroderick() && isClawCard(card) && !G.player.fullMoonActive && !(WOLF_ONCE_PER_FIGHT && c.wolfUsed)){
     c.moonlight = (c.moonlight||0) + 1;
     if (c.moonlight >= MOONLIGHT_MAX){ c.moonlight = 0; c.pendingWolf = true; }
@@ -3388,6 +3406,7 @@ function resolveNewTargetEffects(card, t, ctx){
     const amt = t.status.enflame; t.status.enflame = 0;
     t.hp = Math.max(0, t.hp - amt); if (t.hp === 0) t.alive = false;
     pushLogQuiet(`Heat Check detonates ${amt} Enflame on ${t.name}!`);
+    if (isBranch()) addHeat(amt);
   }
   if (card.tireIfEnflameAtLeast && t.alive && t.status.enflame >= card.tireIfEnflameAtLeast){ applyTire(t); onPlayerAppliedDebuff(t, "tire"); }
   if (card.smogCloud && t.alive){
@@ -3451,3 +3470,14 @@ function leaveWolfForm(){
 }
 // The sprite swap waits while an attack animation is playing, so nudge it again once that finishes.
 function refreshWolfSprite(){ [700, 1300, 2200].forEach(ms => setTimeout(() => { try { render(); } catch (e) {} }, ms)); }
+
+// ============ BRANCH: HEAT + NOVA MIX UP ============
+// 30 burn damage from Enflame ticks on enemies charges Heat; the next punch becomes Nova Mix Up.
+var HEAT_MAX = 30, NOVA_BONUS = 15, NOVA_ENFLAME_MULT = 3;
+const NOVA_PUNCHES = new Set(["Flame Jab","Cinder Fist","Charred Cross","Reckless Blaze","Phoenix Straight","Branch's Fury","Hot Hand","Sweet Jab","Jawbreaker","Clinch","Uppercut","Rock Candy - Tag Me In"]);
+function isNovaPunch(card){ return !!card && NOVA_PUNCHES.has(card.name); }
+function addHeat(n){
+  const c = G.combat; if (!c || c.novaReady) return;
+  c.heat = Math.min(HEAT_MAX, (c.heat||0) + n);
+  if (c.heat >= HEAT_MAX){ c.novaReady = true; pushLogQuiet(`☀ Heat is full! Branch's next punch becomes Nova Mix Up.`); }
+}

@@ -7,6 +7,7 @@ import { preloadBranchFury } from "./SeaBranchFury";
 import "./SeaGearPick";
 import "./SeaShop";
 import "./SeaTitle";
+import "./SeaBranchNova";
 import { preloadBranchHaymaker } from "./SeaBranchHaymaker";
 import { preloadBranchMegaton } from "./SeaBranchMegaton";
 import { assetUrl } from "../pixellab/templateAssetPaths";

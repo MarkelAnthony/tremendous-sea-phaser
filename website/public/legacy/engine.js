@@ -124,7 +124,8 @@ function startOfTurnTicks(c, log){
   let dmg = 0;
   const isEnemyTarget = !(typeof G !== "undefined" && G && G.player && c === G.player);
   const tickBonusMult = (isEnemyTarget && typeof hasRelicHook === "function" && hasRelicHook("tickDamageBonus")) ? (1 + relicVal("tickDamageBonus")) : 1;
-  if (c.status.enflame > 0){ dmg += Math.floor((c.status.enflame / 2) * tickBonusMult); c.status.enflame = Math.max(0, c.status.enflame - 1); }
+  c.lastEnflameTick = 0;
+  if (c.status.enflame > 0){ const burn = Math.floor((c.status.enflame / 2) * tickBonusMult); dmg += burn; c.lastEnflameTick = Math.min(burn, Math.max(0, c.hp)); c.status.enflame = Math.max(0, c.status.enflame - 1); }
   if (c.status.bleed > 0){ dmg += Math.round(1 * tickBonusMult); c.status.bleed = Math.max(0, c.status.bleed - 1); }
   if (c.status.corrosion > 0){ dmg += c.status.corrosion; c.status.corrosion = Math.max(0, c.status.corrosion - 1); }
   if (c.status.undertow > 0){ dmg += 1; }
