@@ -913,7 +913,12 @@ const config = {
 window.game = new Phaser.Game(config);
 window.mountSeaControls(window.game);
 window.startVoyage = (captain) => startGame(captain);
-window.chooseSeaCard = (index) => selectCard(index);
+// `shown` is the name on the tapped card face: if that slot now holds something else, the tap was late, so ignore it.
+window.chooseSeaCard = (index, shown) => {
+  const card = G?.deck?.hand[index];
+  if (!card || (shown && shown !== card.name && shown !== cardDisplayName(card))) return;
+  selectCard(index);
+};
 window.chooseSeaTarget = (index) => playCardOnTarget(index);
 window.endSeaTurn = () => endTurn();
 // Deterministic check of the real Full Moon card path, not an art-only toggle.

@@ -329,9 +329,9 @@ function affordable(card){
 }
 
 function selectCard(idx){
-  if (G.combat.phase!=="player") return;
+  if (!G?.combat || G.combat.over || G.combat.phase!=="player") return;
   const card = G.deck.hand[idx];
-  if (!affordable(card)) return;
+  if (!card || !affordable(card)) return; // a quick tap can land on a card that has just left the hand
   const isSingleTargetEffect = (card.dmg>0 && !card.randomHits) || card.enflame>0 || card.bleed>0 || card.tire>0 || card.daze>0 || card.selfDetonate || card.fuelTheFire || card.bankedCoals || card.consumeClarityForDamage>0 || card.scaleWithClarity || (card.consumesBullets>0 && !card.randomHits && !card.distributeAcrossEnemies) || card.dmgPerBulletLoaded>0 || card.consumeClarityMinForDamage>0 || card.doubleThenDetonate || card.detonate || card.needsTarget || card.scent>0 || card.sicEm>0;
   const needsTarget = !card.aoe && isSingleTargetEffect;
   const aliveEnemies = G.combat.enemies.filter(e=>e.alive);
@@ -344,7 +344,7 @@ function selectCard(idx){
 }
 
 function playCardOnTarget(enemyIdx){
-  if (G.combat.pendingCardIdx==null) return;
+  if (!G?.combat || G.combat.pendingCardIdx==null || !G.combat.enemies[enemyIdx]?.alive) return;
   const idx = G.combat.pendingCardIdx;
   G.combat.pendingCardIdx = null;
   playCard(idx, G.combat.enemies[enemyIdx]);
@@ -1305,6 +1305,7 @@ function endTurn(){
   window.game?.scene.getScenes(true)[0]?.playerBody?.getData("phase1BranchCancel")?.();
   if (window.game?.scene.getScenes(true)[0]?.playerBody?.getData?.("clarityAttackPlaying")) return;
   if (!G.combat || G.combat.phase!=="player") return;
+  G.combat.pendingCardIdx = null; // a card waiting for a target does not carry into the next hand
   G.deck.hand = G.deck.hand.filter(c => !c.echo);
   discardHand(G.deck);
   G.player.status.noAttack = false;

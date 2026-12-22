@@ -25,7 +25,18 @@ function showFatalError(message: string): void {
       "font:14px/1.6 monospace;padding:24px;z-index:99999;overflow:auto;white-space:pre-wrap;";
     document.body.appendChild(overlay);
   }
-  overlay.textContent += message + "\n\n";
+  const text = document.createElement("div");
+  text.textContent = message + "\n\n";
+  // One stray error should never end a run: let the player close this and carry on.
+  let close = overlay.querySelector("button");
+  if (!close) {
+    close = document.createElement("button");
+    close.textContent = "Keep Playing";
+    close.style.cssText = "display:block;margin:0 0 18px;padding:12px 26px;border:2px solid #edb85e;border-radius:8px;background:#713419;color:#fff0cc;font:bold 17px Georgia,serif;cursor:pointer;";
+    close.onclick = () => { overlay?.remove(); try { (window as unknown as { render?: () => void }).render?.(); } catch (e) { console.error(e); } };
+    overlay.append(close);
+  }
+  overlay.append(text);
 }
 
 window.onerror = (_event, source, line, col, error) => {
