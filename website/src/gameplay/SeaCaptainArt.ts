@@ -6,6 +6,7 @@ import { preloadWraithfireBolt } from "./SeaWraithfireBolt";
 import { preloadBranchFury } from "./SeaBranchFury";
 import "./SeaGearPick";
 import "./SeaShop";
+import "./SeaSafeTeardown";
 import "./SeaTitle";
 import "./SeaMenus";
 import "./SeaBranchNova";
