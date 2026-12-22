@@ -428,13 +428,13 @@ function E(name, hp, atk, opts) {
   return Object.assign({ name, hp, atk, resist:{}, weak:{}, armored:false, tag:null, count:1 }, opts||{});
 }
 const ACT1_COMMONS = [
-  E("Grunt Pirate",40,6,{weak:{Blunt:0.10}}),
-  E("Reef Crab",34,5,{resist:{Slashing:0.20},weak:{Blunt:0.15},tag:"shield8"}),
-  E("Squabbling Gull",18,4,{weak:{Fire:0.10},tag:"pair",count:2}),
-  E("Sand Viper Fish",30,5,{tag:"tire_alt"}),
-  E("Drowned Sailor",44,6,{resist:{Magical:0.10},tag:"harden_grow"}),
-  E("Mermaid Enchantress",32,5,{tag:"daze_open"}),
-  E("Bilge Crab Swarm",12,2,{resist:{Slashing:0.10},tag:"swarm3",count:3}),
+  E("Grunt Pirate",40,7,{weak:{Blunt:0.10}}),
+  E("Reef Crab",34,6,{resist:{Slashing:0.20},weak:{Blunt:0.15},tag:"shield8"}),
+  E("Squabbling Gull",18,5,{weak:{Fire:0.10},tag:"pair",count:2}),
+  E("Sand Viper Fish",30,6,{tag:"tire_alt"}),
+  E("Drowned Sailor",44,7,{resist:{Magical:0.10},tag:"harden_grow"}),
+  E("Mermaid Enchantress",32,6,{tag:"daze_open"}),
+  E("Bilge Crab Swarm",12,3,{resist:{Slashing:0.10},tag:"swarm3",count:3}),
 ];
 const ACT1_ELITES = [
   E("Middle Class Merman",130,17,{tag:"burst_buff",bounty:32}),
@@ -523,6 +523,11 @@ const RARITY_BY_CAPTAIN = {
 };
 (function applyRarity(){
   const pools = {Branch:BRANCH_POOL, Riley:RILEY_POOL, Broderick:BRODERICK_POOL};
+  // Starter cards count as Common (so Muted never locks your basics) unless they are hand-picked higher.
+  const starters = {Branch:BRANCH_STARTER, Riley:RILEY_STARTER, Broderick:BRODERICK_STARTER};
+  for (const cap of Object.keys(starters)) for (const c of starters[cap]){
+    c.forceRarity = ["Rare","Djinn"].find(t => RARITY_BY_CAPTAIN[cap][t].includes(c.name)) || "Common";
+  }
   for (const cap of Object.keys(pools)){
     const map = RARITY_BY_CAPTAIN[cap];
     for (const c of pools[cap]){

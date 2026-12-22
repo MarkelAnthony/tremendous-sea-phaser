@@ -9,6 +9,8 @@ function makeCombatant(name, hp, opts){
     ultimateFired:false, uofUltimateFired:false, enraged:0 };
 }
 
+var HUSH_PER_CARD = 4; // Silence Wearing a Smile: extra damage per card played on the turn it listens to
+function hushNoise(){ return (typeof G !== "undefined" && G && G.combat && G.combat.thisTurnCardNames) ? G.combat.thisTurnCardNames.length : 0; }
 function isFlying(c){ return c.tag === "flying" && c.turn < (c.maxHp >= 45 ? 3 : 2); }
 function typeMod(c, dtype){
   let mult = 1;
@@ -363,8 +365,11 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
   }
   if (tag==="muted_source"){
     dmg = e.atk;
-    // Every other turn, so there is always a turn to answer back.
+    // Hush: it listens to your loud turn, hits harder for every card you played, then mutes the next one.
     if (e.turn % 2 === 1){
+      const noise = hushNoise();
+      dmg += noise * HUSH_PER_CARD;
+      if (noise) log(`${e.name} heard ${noise} card${noise>1?"s":""}. Hush.`);
       applyMuted(player, 1);
       log(`${e.name} plants a smiling silence on you. Muted.`);
     }

@@ -2976,7 +2976,7 @@ function getIntent(e){
     if (nextTurn%3===0) return `📈 Building Fury (0 dmg, +3 Harden${e.hp<=e.maxHp*0.5?", Rattles you":""})`;
     return `⚔️ Attack ${e.atk + e.status.harden}`;
   }
-  if (t==="muted_source") return nextTurn%2===1 ? `⚔️ Attack ${base} + 🔇 Applies Muted` : `⚔️ Attack ${base}`;
+  if (t==="muted_source") return nextTurn%2===1 ? `🤫 Hush: Attack ${base + hushNoise()*HUSH_PER_CARD} (+${HUSH_PER_CARD} per card you play this turn), then 🔇 Muted` : `⚔️ Attack ${base}`;
   if (t==="uncounted_veil") return `⚔️ Attack ${base}`;
   if (t==="wax_sealed_choir") return `⚔️ Attack ${base} (reflects any status on the choir, amplified)`;
   if (t==="unbounded_truth") return `⚔️ Attack ${base} (grows every turn, faster if you Block or Heal)`;

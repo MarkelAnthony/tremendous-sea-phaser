@@ -10,6 +10,7 @@ const effects: [RegExp, string, string][] = [
   [/heal/i, "♥", "Healing"], [/steal.*rubee/i, "💰", "Steal Rubees"],
   [/devour.*card|seize.*card|scrambl|curs/i, "🃏", "Card disruption"],
   [/silence|noAttack|noHeal|noBlock/i, "🚫", "Silence / action restriction"],
+  [/per card you play/i, "🤫", "Hush: hits harder for every card you play this turn"],
   [/summon|schoolmate/i, "♟", "Support"], [/wrath|becomes|huge dmg/i, "👑", "Special attack"]
 ];
 export function intentSymbols(text: string): CombatSymbol[] {
@@ -29,7 +30,7 @@ export function statusSymbols(status: Record<string, number | boolean> = {}, arm
     harden: "Harden: strengthens the enemy's defenses.", enflame: "Enflame: burning damage over time.",
     bleed: "Bleed: bleeding damage over time.", tire: "Tire: attacks are weakened.",
     daze: "Daze: disrupts actions.", rattled: "Rattled: cards cost more energy.",
-    muted: "Muted: restricts abilities.", corrosion: "Corrosion: erodes defenses.",
+    muted: "Muted: you can only play Common cards.", corrosion: "Corrosion: erodes defenses.",
     undertow: "Undertow: a tidal status effect.", noAttack: "Cannot attack.", noHeal: "Cannot heal.",
     noBlock: "Cannot gain Block.", energyDrain: "Energy drain: less energy next turn.",
     scent: "Scent: every 5 Scent marks this enemy.", marked: "Marked: the next hit on this enemy deals double damage."
