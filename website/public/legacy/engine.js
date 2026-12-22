@@ -309,8 +309,8 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
       log(`${e.name} acts twice in the same breath!`);
     } else {
       dmg = e.atk;
-      player.status.energyDrain = (player.status.energyDrain||0) + 2;
-      log(`${e.name} steals your momentum. Your next turn opens with 2 less energy!`);
+      player.status.energyDrain = (player.status.energyDrain||0) + 1;
+      log(`${e.name} steals your momentum. Your next turn opens with 1 less energy!`);
     }
   }
   if (tag==="true_yonk_shadow"){
@@ -363,8 +363,11 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
   }
   if (tag==="muted_source"){
     dmg = e.atk;
-    applyMuted(player, 2);
-    log(`${e.name} plants a smiling silence on you. Muted.`);
+    // Every other turn, so there is always a turn to answer back.
+    if (e.turn % 2 === 1){
+      applyMuted(player, 1);
+      log(`${e.name} plants a smiling silence on you. Muted.`);
+    }
   }
   if (tag==="uncounted_veil"){
     dmg = e.atk;

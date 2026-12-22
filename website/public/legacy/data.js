@@ -471,7 +471,7 @@ const ACT2_ELITES = [
 const ACT2_BOSSES = [
   E("Admiral Aflam",300,18,{tag:"aflam",bounty:100}),
   E("University of Fish",80,7,{resist:{Slashing:0.25},weak:{Fire:0.10},tag:"uof",count:3,bounty:75}),
-  E("Armored Tentacle",250,16,{resist:{Slashing:0.30,Fire:0.10},weak:{Blunt:0.15},armored:true,tag:"tentacle",bounty:85}),
+  E("Armored Tentacle",212,16,{resist:{Slashing:0.30,Fire:0.10},weak:{Blunt:0.15},armored:true,tag:"tentacle",bounty:85}),
 ];
 const KING_IN_GREEN = E("King in Green",400,22,{tag:"king_in_green",bounty:120});
 const ACT3_BOSSES = [

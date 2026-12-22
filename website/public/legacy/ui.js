@@ -2976,7 +2976,7 @@ function getIntent(e){
     if (nextTurn%3===0) return `📈 Building Fury (0 dmg, +3 Harden${e.hp<=e.maxHp*0.5?", Rattles you":""})`;
     return `⚔️ Attack ${e.atk + e.status.harden}`;
   }
-  if (t==="muted_source") return `⚔️ Attack ${base} + 🔇 Applies Muted`;
+  if (t==="muted_source") return nextTurn%2===1 ? `⚔️ Attack ${base} + 🔇 Applies Muted` : `⚔️ Attack ${base}`;
   if (t==="uncounted_veil") return `⚔️ Attack ${base}`;
   if (t==="wax_sealed_choir") return `⚔️ Attack ${base} (reflects any status on the choir, amplified)`;
   if (t==="unbounded_truth") return `⚔️ Attack ${base} (grows every turn, faster if you Block or Heal)`;
@@ -2997,7 +2997,7 @@ function getIntent(e){
   }
   if (t==="hours_that_pass"){
     if (nextTurn % 4 === 0) return `⚔️⚔️ Double Strike: ${base*2} dmg`;
-    return `⚔️ Attack ${base} + 🌀 Drains 2 energy next turn`;
+    return `⚔️ Attack ${base} + 🌀 Drains 1 energy next turn`;
   }
   if (t==="true_yonk_shadow"){
     if (e.phase4Active){
