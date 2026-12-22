@@ -78,3 +78,13 @@ power, the Navy, crime bosses); Act 3 turns wrong.
 
 ## Event screen (Act 1)
 - `public/art/arenas/event-act1.png` (500x248 at 2x): candy coast at dusk. drawEventScreen puts the story on a dark gold-edged panel with centred choices. Acts without a backdrop keep the plain text screen.
+
+
+## Acts 2 and 3 (added December 2026, creator asked for them to be finished without check-ins)
+- 43 designs from the approved text in docs/handoff/ART_DIRECTION.md, drawn with Pro Flash using the Grunt Pirate as style reference, 10 to 16 colours.
+- Registry: `website/src/gameplay/SeaEnemyArtLate.ts` (generated). Every enemy has idle and attack; bosses also have special and death clips. Swoosh arcs are removed and frames are palette-locked, as in Act 1.
+- Form changes: Uncounted Veil and True Yonk's Shadow swap to "<name>: True Form" art (`seaEnemyForm`). Double Scoop splits into Vanilla and Cookie Dough.
+- Boss arenas, Act 2 and 3 event backdrops and the oasis camp are in `public/art/arenas/`. Crew portraits are in `public/art/crew/`.
+- `SeaMenus.ts`: oasis campfire, pause, act intro, end of voyage, crew memory, card removal, deck viewer.
+- Act 3 ends with one of three bosses, then True Yonk's Shadow always appears as the finale.
+- Not yet drawn: separate sprites for True Yonk's Shadow phases 2 and 3 (phases 1 to 3 share one).

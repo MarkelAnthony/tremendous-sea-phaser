@@ -450,35 +450,35 @@ const ACT1_BOSSES = [
   E("Krabby Twins",117,12,{tag:"twins",count:2,bounty:65}),
 ];
 const ACT2_COMMONS = [
-  E("Scurvy Gum Marine",50,7,{weak:{Blunt:0.10}}),
-  E("Taffy Tongue Spectre",50,6,{resist:{Magical:0.10},tag:"undertow_open"}),
-  E("Gummy Bear Golem",58,7,{resist:{Slashing:0.10},tag:"harden_grow"}),
-  E("Lobster Bisque Knight",55,6,{resist:{Slashing:0.25},weak:{Blunt:0.15},tag:"shield20"}),
-  E("Chocolate Wraith",60,7,{tag:"corrosion"}),
-  E("Deadly Kendo Mermaid",65,8,{tag:"bleed_applier"}),
-  E("Flame Dolphins",25,4,{tag:"enflame_mutual",count:3}),
-  E("Flying Fish Marine Unit",20,5,{weak:{Fire:0.10},tag:"flying",count:3}),
+  E("Scurvy Gum Marine",72,10,{weak:{Blunt:0.10}}),
+  E("Taffy Tongue Spectre",70,9,{resist:{Magical:0.10},tag:"undertow_open"}),
+  E("Gummy Bear Golem",78,9,{resist:{Slashing:0.10},tag:"harden_grow"}),
+  E("Lobster Bisque Knight",72,9,{resist:{Slashing:0.25},weak:{Blunt:0.15},tag:"shield20"}),
+  E("Chocolate Wraith",80,10,{tag:"corrosion"}),
+  E("Deadly Kendo Mermaid",84,11,{tag:"bleed_applier"}),
+  E("Flame Dolphins",30,5,{tag:"enflame_mutual",count:3}),
+  E("Flying Fish Marine Unit",25,5,{weak:{Fire:0.10},tag:"flying",count:3}),
 ];
 const ACT2_ELITES = [
-  E("Sea Floor Boss Man",120,9,{tag:"undertow_open",bounty:30}),
-  E("Gummy Worm Disciple",130,8,{resist:{Slashing:0.25,Fire:0.10},weak:{Blunt:0.15},tag:"shield25_corrosion",bounty:34}),
-  E("Caramel Crust Soldier",130,10,{tag:"corrosion",bounty:34}),
-  E("Nepo Baby Merman",70,6,{tag:"duo_harden_share",count:2,bounty:28}),
-  E("Sour Zoina",130,9,{tag:"bleed_applier_rage",bounty:36}),
-  E("Flying Fish Fathers",45,5,{tag:"flying",count:3,bounty:32}),
-  E("Giant Inferno Shark",140,12,{tag:"enflame_mutual",bounty:40}),
+  E("Sea Floor Boss Man",165,12,{tag:"undertow_open",bounty:30}),
+  E("Gummy Worm Disciple",155,9,{resist:{Slashing:0.25,Fire:0.10},weak:{Blunt:0.15},tag:"shield25_corrosion",bounty:34}),
+  E("Caramel Crust Soldier",168,12,{tag:"corrosion",bounty:34}),
+  E("Nepo Baby Merman",82,7,{tag:"duo_harden_share",count:2,bounty:28}),
+  E("Sour Zoina",165,11,{tag:"bleed_applier_rage",bounty:36}),
+  E("Flying Fish Fathers",50,5,{tag:"flying",count:3,bounty:32}),
+  E("Giant Inferno Shark",175,13,{tag:"enflame_mutual",bounty:40}),
 ];
 const ACT2_BOSSES = [
   E("Admiral Aflam",300,18,{tag:"aflam",bounty:100}),
-  E("University of Fish",85,8,{resist:{Slashing:0.25},weak:{Fire:0.10},tag:"uof",count:3,bounty:75}),
-  E("Armored Tentacle",290,20,{resist:{Slashing:0.30,Fire:0.10},weak:{Blunt:0.15},armored:true,tag:"tentacle",bounty:85}),
+  E("University of Fish",80,7,{resist:{Slashing:0.25},weak:{Fire:0.10},tag:"uof",count:3,bounty:75}),
+  E("Armored Tentacle",250,16,{resist:{Slashing:0.30,Fire:0.10},weak:{Blunt:0.15},armored:true,tag:"tentacle",bounty:85}),
 ];
 const KING_IN_GREEN = E("King in Green",400,22,{tag:"king_in_green",bounty:120});
 const ACT3_BOSSES = [
-  E("Concept of Sweet",340,20,{tag:"concept_of_sweet",bounty:140}),
-  E("Yellow Yonka",350,18,{tag:"yellow_yonka",bounty:150}),
-  E("Hours That Pass",360,16,{tag:"hours_that_pass",bounty:160}),
-  E("True Yonk's Shadow",480,22,{tag:"true_yonk_shadow",bounty:200}),
+  E("Concept of Sweet",290,15,{tag:"concept_of_sweet",bounty:140}),
+  E("Yellow Yonka",350,16,{tag:"yellow_yonka",bounty:150}),
+  E("Hours That Pass",290,12,{tag:"hours_that_pass",bounty:160}),
+  E("True Yonk's Shadow",370,16,{tag:"true_yonk_shadow",bounty:200}),
 ];
 const ACT3_COMMONS = [
   E("Melting Smile",130,10,{tag:"corrosion"}),
@@ -488,17 +488,17 @@ const ACT3_COMMONS = [
   E("Please Stop Smiling",135,9,{tag:"shield25"}),
   E("Aftertaste",130,10,{tag:"enflame_mutual"}),
   E("Torn Recipe Card",125,10,{tag:"bleed_applier_rage"}),
-  E("Too-Sweet Choir",70,8,{tag:"duo_harden_share",count:2}),
+  E("Too-Sweet Choir",66,7,{tag:"duo_harden_share",count:2}),
 ];
 const ACT3_ELITES = [
-  E("Silence Wearing a Smile",140,14,{tag:"muted_source",bounty:55}),
-  E("Uncounted Veil",160,15,{tag:"uncounted_veil",bounty:58}),
-  E("Wax-Sealed Choir",60,7,{tag:"wax_sealed_choir",count:3,bounty:60}),
-  E("Unbounded Truth",150,12,{tag:"unbounded_truth",bounty:57}),
-  E("Returnal Scion",170,14,{tag:"returnal_scion",bounty:62}),
-  E("Djinnball Jar",150,13,{tag:"djinnball_jar",bounty:60}),
-  E("Double Scoop",130,12,{tag:"double_scoop",bounty:55}),
-  E("Appetite Concept",160,13,{tag:"appetite_concept",bounty:58}),
+  E("Silence Wearing a Smile",140,11,{tag:"muted_source",bounty:55}),
+  E("Uncounted Veil",185,16,{tag:"uncounted_veil",bounty:58}),
+  E("Wax-Sealed Choir",56,6,{tag:"wax_sealed_choir",count:3,bounty:60}),
+  E("Unbounded Truth",140,8,{tag:"unbounded_truth",bounty:57}),
+  E("Returnal Scion",160,13,{tag:"returnal_scion",bounty:62}),
+  E("Djinnball Jar",150,12,{tag:"djinnball_jar",bounty:60}),
+  E("Double Scoop",104,8,{tag:"double_scoop",bounty:55}),
+  E("Appetite Concept",185,14,{tag:"appetite_concept",bounty:58}),
 ];
 
 // ============ HAND-PICKED RARITY ============

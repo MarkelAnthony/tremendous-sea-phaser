@@ -39,12 +39,20 @@ const ARENAS: Record<string, Arena> = {
     playerX: 200,
     enemyZone: [440, 860],
   },
+  "Admiral Aflam": { key: "arena-aflam-flagship", file: "art/arenas/aflam-flagship.png", theme: "Flag deck of the Navy flagship", surface: "Floor beneath fighters at y=355", playerX: 220, enemyZone: [680, 680] },
+  "University of Fish": { key: "arena-fish-lecture-hall", file: "art/arenas/fish-lecture-hall.png", theme: "A sunken coral lecture hall", surface: "Floor beneath fighters at y=355", playerX: 170, enemyZone: [430, 850] },
+  "Armored Tentacle": { key: "arena-tentacle-whirlpool", file: "art/arenas/tentacle-whirlpool.png", theme: "A candy raft over a syrup whirlpool", surface: "Floor beneath fighters at y=355", playerX: 220, enemyZone: [680, 680] },
+  "King in Green": { key: "arena-king-vault", file: "art/arenas/king-vault.png", theme: "The Emporium's back vault", surface: "Floor beneath fighters at y=355", playerX: 190, enemyZone: [680, 680] },
+  "Concept of Sweet": { key: "arena-sweet-plaza", file: "art/arenas/sweet-plaza.png", theme: "A plaza too perfect and too still", surface: "Floor beneath fighters at y=355", playerX: 200, enemyZone: [680, 680] },
+  "Yellow Yonka": { key: "arena-yonka-factory", file: "art/arenas/yonka-factory.png", theme: "The confectionery factory floor", surface: "Floor beneath fighters at y=355", playerX: 200, enemyZone: [680, 680] },
+  "Hours That Pass": { key: "arena-hours-clocktower", file: "art/arenas/hours-clocktower.png", theme: "Inside the wax clock tower", surface: "Floor beneath fighters at y=355", playerX: 200, enemyZone: [680, 680] },
+  "True Yonk's Shadow": { key: "arena-shadow-abyss", file: "art/arenas/shadow-abyss.png", theme: "The factory collapsing into the dark", surface: "Floor beneath fighters at y=355", playerX: 200, enemyZone: [680, 680] },
 };
 
 const g = window as unknown as Record<string, unknown>;
 const floodKey = (a: Arena, k: number) => `${a.key}-flood-${k}`;
 
-const EVENT_BACKDROPS: Record<number, string> = { 1: "art/arenas/event-act1.png" };
+const EVENT_BACKDROPS: Record<number, string> = { 1: "art/arenas/event-act1.png", 2: "art/arenas/event-act2.png", 3: "art/arenas/event-act3.png" };
 
 export function preloadBossArenas(scene: Phaser.Scene): void {
   for (const [act, file] of Object.entries(EVENT_BACKDROPS)) scene.load.image(`event-backdrop-act${act}`, new URL(file, document.baseURI).href);
@@ -76,7 +84,7 @@ function showStage(f: Flood, stage: number): void {
 /** Draws the boss arena if one of these enemies has one. Returns false to fall back to the captain's ship. */
 export function drawBossArena(scene: Phaser.Scene, root: Phaser.GameObjects.Container, captain: string, enemyNames?: string[]): boolean {
   current = null; flood = null;
-  const boss = enemyNames?.find((n) => ARENAS[n]);
+  const boss = enemyNames?.map((n) => n.replace(/\s*\(.*\)\s*$/, "").replace(/: True Form$/, "")).find((n) => ARENAS[n]);
   if (!boss) return false;
   const a = ARENAS[boss];
   if (!scene.textures.exists(a.key)) return false;
@@ -125,6 +133,7 @@ g.seaArenaPlayerX = () => current?.playerX;
 g.seaEventBackdrop = (scene: Phaser.Scene, act: number) => { const k = `event-backdrop-act${act}`; return scene.textures.exists(k) ? k : null; };
 /** Screen x range for the enemies on the current arena, if it says. */
 g.seaArenaEnemyZone = () => current?.enemyZone;
+g.seaInArena = () => !!current;
 g.updateBossArena = updateBossArena;
 g.bossArenaSurge = bossArenaSurge;
 g.bossArenaWater = () => (flood ? { stage: flood.stage, of: flood.layers.length } : null);

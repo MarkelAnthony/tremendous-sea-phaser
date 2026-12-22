@@ -1,0 +1,52 @@
+/* Shared look for the oasis, pause, act intro, end of voyage, crew memory, removal and deck screens. */
+.sea-menu{position:absolute;inset:0;z-index:870;overflow:hidden;font-family:Georgia,serif;color:#f6ead2;pointer-events:auto;background:#0d0a18;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:sea-menu-in .2s steps(4) both}
+@keyframes sea-menu-in{from{opacity:0}to{opacity:1}}
+.sea-menu-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.sea-menu-bg.dim{filter:brightness(.45)}
+.sea-menu.over{background:#0b0610c4}
+.sea-panel{position:relative;box-sizing:border-box;max-width:min(620px,92%);max-height:88%;padding:20px 28px 22px;text-align:center;background:#150d1cf0;border:3px solid #c99a4a;border-radius:9px;box-shadow:0 0 0 3px #150d1c,6px 6px 0 #0b0610;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sea-panel small,.sea-kicker{font:italic 700 13px Georgia,serif;letter-spacing:4px;text-transform:uppercase;color:#ffd25a}
+.sea-panel h1,.sea-act h1{margin:0;font:700 clamp(26px,4.4vw,42px)/1.1 Georgia,serif;letter-spacing:2px;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}
+.sea-panel p{margin:0;font:17px/1.5 Georgia,serif;color:#f6ead2}
+.sea-btn{cursor:pointer;min-width:230px;padding:11px 24px;border:2px solid #8f7a55;border-radius:8px;background:#21142c;color:#f6ead2;font:bold 17px Georgia,serif;box-shadow:3px 3px 0 #0b0610;transition:transform .1s steps(2)}
+.sea-btn.primary{border-color:#edb85e;background:#713419;color:#fff0cc}.sea-btn.danger{border-color:#c25a4a;color:#ffc9bd}
+.sea-btn:hover,.sea-btn:focus-visible{transform:translateY(-2px);border-color:#ffd86a;outline:none}
+.sea-btn-col{display:flex;flex-direction:column;gap:10px;margin-top:4px}.sea-btn-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:4px}
+/* pause */
+.sea-pause-open{position:absolute;z-index:835;right:10px;bottom:10px;width:44px;height:44px;cursor:pointer;border:2px solid #c99a4a;border-radius:8px;background:#150d1ce8;color:#ffc46b;font:bold 20px/1 Georgia,serif;box-shadow:2px 2px 0 #0b0610;pointer-events:auto}
+.sea-pause-open:hover{border-color:#ffd86a;background:#2a1530}
+.sea-wheel{width:64px;height:64px;image-rendering:pixelated;animation:sea-wheel 9s steps(24) infinite}
+@keyframes sea-wheel{to{transform:rotate(360deg)}}
+/* oasis */
+.sea-oasis-top{position:absolute;top:6%;left:0;right:0;text-align:center;text-shadow:2px 2px 0 #0b0610}
+.sea-oasis-top h1{margin:4px 0 0;font:700 clamp(28px,4.6vw,46px) Georgia,serif;letter-spacing:2px;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}
+.sea-oasis-bar{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:92%}
+.sea-oasis-bar p{margin:0;padding:8px 18px;background:#150d1ce0;border:2px solid #8f7a55;border-radius:8px;font:italic 16px Georgia,serif;text-align:center}
+.sea-oasis-bar b{color:#9be08a;font-style:normal}
+/* act intro */
+.sea-act{position:relative;text-align:center;width:100%;padding:26px 0 30px;background:#150d1cdc;border-top:3px solid #c99a4a;border-bottom:3px solid #c99a4a;animation:sea-act .5s steps(8) both}
+.sea-act h1{font-size:clamp(38px,7.4vw,78px)}.sea-act p{margin:8px 20px 18px;font:italic 18px Georgia,serif}
+@keyframes sea-act{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+/* end of voyage */
+.sea-end-ship{position:absolute;left:50%;bottom:50%;image-rendering:pixelated;transform-origin:50% 90%}
+.sea-end-ship.sail{animation:sea-sail 3.2s steps(8) infinite}.sea-end-ship.sink{animation:sea-sink 7s steps(20) forwards}
+@keyframes sea-sail{0%,100%{transform:translate(-50%,0) rotate(-1deg)}50%{transform:translate(-50%,-8px) rotate(1.5deg)}}
+@keyframes sea-sink{from{transform:translate(-50%,0) rotate(0);clip-path:inset(0 0 0 0)}to{transform:translate(-50%,46%) rotate(16deg);clip-path:inset(0 0 46% 0)}}
+.sea-end{position:absolute;bottom:4%}
+.sea-stats{display:grid;grid-template-columns:repeat(4,auto);gap:4px 26px;margin:2px 0 4px}.sea-stats b{display:block;font:700 23px Georgia,serif;color:#ffc46b}.sea-stats span{font:12px Georgia,serif;color:#d9c39a}
+/* crew memory */
+.sea-crew{width:min(620px,92%)}
+.sea-crew img{height:176px;image-rendering:pixelated;filter:drop-shadow(4px 4px 0 #0b0610)}
+.sea-crew-frame{padding:10px 26px 0;background:radial-gradient(circle at 50% 60%,#5a3560,#2a1530 70%);border:3px solid #c99a4a;border-radius:8px;line-height:0;overflow:hidden}
+.sea-gain{color:#ffd25a!important;font-weight:bold!important}
+/* deck + removal */
+.sea-deck{width:min(960px,95%);height:90%}
+.sea-deck-grid{flex:1;width:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;padding:8px 6px 10px;align-content:start;scrollbar-color:#c99a4a #21142c}
+.sea-dcard{--r:#8fa3b8;position:relative;box-sizing:border-box;min-height:132px;padding:12px 10px 10px;background:#21142c;border:2px solid #8f7a55;border-top:6px solid var(--r);border-radius:7px;color:#f6ead2;font-family:Georgia,serif;text-align:center;box-shadow:3px 3px 0 #0b0610}
+.sea-dcard[data-r=Uncommon]{--r:#4fc3b4}.sea-dcard[data-r=Rare]{--r:#ffc94a}.sea-dcard[data-r=Djinn]{--r:#c48af0}
+.sea-dcard i{position:absolute;top:-9px;left:-7px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#2a5d8a;border:2px solid #9fd0e6;font:700 14px Georgia,serif;color:#fff}
+.sea-dcard em{position:absolute;top:-9px;right:-6px;padding:2px 8px;background:#ffd25a;color:#3a1e0c;border:2px solid #150d1c;border-radius:4px;font:700 13px Georgia,serif}
+.sea-dcard strong{display:block;margin:4px 0 6px;font:700 15px/1.15 Georgia,serif;color:#ffc46b}.sea-dcard span{font:13px/1.35 Georgia,serif}
+button.sea-dcard{cursor:pointer}button.sea-dcard:hover{border-color:#ff8f7a;transform:translateY(-3px)}
+@media (max-width:640px){.sea-stats{grid-template-columns:repeat(2,auto)}.sea-panel{padding:16px}}
+@media (prefers-reduced-motion:reduce){.sea-wheel,.sea-end-ship.sail{animation:none}}

@@ -1594,6 +1594,7 @@ function advanceNode(){
       if (isRiley() && G.player.baseMaxHp!==undefined) G.player.baseMaxHp += bonus;
       pushLogQuiet(`Weathered Buoy grants +${bonus} max HP.`);
     }
+    if (window.showOasis){ G.pendingOasis = {healed: missing}; render(); return; }
     advanceFromCurrentNode();
     return;
   }
@@ -1697,8 +1698,8 @@ function enterCombatFull(def, fightKindOverride){
     G.combat.energy += relicVal("firstTurnEnergy");
   }
   if (G.pendingBonusEnergyNextFight){
-    G.combat.energy += G.pendingBonusEnergyNextFight;
-    pushLogQuiet(`Something vast still favors you: +${G.pendingBonusEnergyNextFight} energy this fight.`);
+    G.combat.energy = Math.max(1, G.combat.energy + G.pendingBonusEnergyNextFight);
+    pushLogQuiet(G.pendingBonusEnergyNextFight > 0 ? `Something vast still favors you: +${G.pendingBonusEnergyNextFight} energy this fight.` : `The warm meal sits heavy: ${G.pendingBonusEnergyNextFight} energy on your first turn.`);
     G.pendingBonusEnergyNextFight = 0;
   }
   if (G.player.signMarked){
@@ -1887,6 +1888,14 @@ function pickRelicChoice(idx){
   G.pendingRelicChoice = null;
   dispatchRelicComplete(onComplete);
 }
+function leaveOasis(){ if (!G.pendingOasis) return; G.pendingOasis = null; advanceFromCurrentNode(); }
+const FINAL_BOSS_NAME = "True Yonk's Shadow";
+function leaveActIntro(){
+  const finale = G.pendingActIntro === 4;
+  G.pendingActIntro = null;
+  if (finale){ G.flameBodyDoneThisCombat = false; G.combat = null; enterCombatFull(ACT3_BOSSES.find(b=>b.name===FINAL_BOSS_NAME), "boss"); }
+  render();
+}
 function dispatchRelicComplete(onComplete){
   if (onComplete === "elite"){
     G.pendingReward = rollReward(true);
@@ -1896,17 +1905,25 @@ function dispatchRelicComplete(onComplete){
       G.mapFloors = buildBranchingMap(ACT2_COMMONS, ACT2_ELITES, ACT2_BOSSES, 4, [true, false, true, false]);
       startMapAtEntry();
       G.player.hp = G.player.maxHp; // full heal entering a new act
-      pushLogQuiet("=== Entering Act 2, fully healed ===");
+      G.pendingActIntro = 2;
+      pushLogQuiet("=== Entering Act 2: Candied Ocean, fully healed ===");
       advanceNode();
       return;
     } else if (G.act===2){
       G.act = 3;
-      G.mapFloors = buildBranchingMap(ACT3_COMMONS, ACT3_ELITES, ACT3_BOSSES, 5, [true, false, true, false, true]);
+      G.mapFloors = buildBranchingMap(ACT3_COMMONS, ACT3_ELITES, ACT3_BOSSES.filter(b=>b.name!==FINAL_BOSS_NAME), 5, [true, false, true, false, true]);
       startMapAtEntry();
       G.player.hp = G.player.maxHp; // full heal entering a new act
+      G.pendingActIntro = 3;
       pushLogQuiet("=== Entering Act 3: The Eternal Dark, fully healed ===");
       advanceNode();
       return;
+    } else if (!G.finaleStarted){
+      // Every voyage ends the same way: whoever ruled Act 3 falls, and True Yonk's Shadow rises.
+      G.finaleStarted = true;
+      G.player.hp = G.player.maxHp;
+      G.pendingActIntro = 4;
+      pushLogQuiet("=== The candy coating peels off the world. Fully healed ===");
     } else {
       G.over = true; G.won = true;
     }
@@ -2052,7 +2069,77 @@ function rollCrewEvent(){
   if (eligible.length === 0) return null;
   return eligible[Math.floor(Math.random()*eligible.length)];
 }
+// ============ ACT EVENTS ============
+// Three per act on top of the ten shared ones. Each is seen at most once per run.
+function actElites(){ return G.act===1 ? ACT1_ELITES : G.act===2 ? ACT2_ELITES : ACT3_ELITES; }
+function cyclopsBase(){ return actElites()[0]; }
+function eventMaxHp(delta){
+  G.player.maxHp = Math.max(1, G.player.maxHp + delta);
+  if (isRiley() && G.player.baseMaxHp!==undefined) G.player.baseMaxHp = Math.max(1, G.player.baseMaxHp + delta);
+  G.player.hp = Math.max(1, Math.min(G.player.maxHp, G.player.hp + Math.max(0, delta)));
+}
+function eventHurt(n){ G.player.hp = Math.max(1, G.player.hp - n); }
+function eventDone(msg){ if (msg) pushLogQuiet(msg); G.pendingEvent = null; advanceFromCurrentNode(); }
+function eventCard(msg, strong){ pushLogQuiet(msg); G.pendingEvent = null; G.pendingReward = rollReward(!!strong); render(); }
+function eventGear(msg, tier){ pushLogQuiet(msg); G.pendingEvent = null; offerRelicChoice("act_event", tier||"commonReward"); }
+function eventFight(base, over, bonusRubees){
+  G.pendingEvent = null; G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:bonusRubees||0};
+  enterCombatFull({...base, ...over}, "elite");
+}
+function eventRemove(msg){ pushLogQuiet(msg); G.pendingEvent = null; G.pendingRemoval = true; render(); }
+const findFoe = (list, name) => list.find(e=>e.name===name) || list[0];
+const ACT_EVENTS = {
+  1: [
+    {id:"wrecked_raft", text:"A raft of broken barrels knocks against your hull. A soaked castaway hugs a sack of saltwater taffy and will not say which ship threw him off.",
+      A:"Haul him aboard (-8 HP, gain a card)", B:"Trade for the taffy (-15 Rubees, heal 15 HP)", C:"Sail on",
+      run:{A:()=>{eventHurt(8); eventCard("He fights the rope the whole way up, then teaches you something for your trouble.");},
+           B:()=>{ if (G.rubees<15) return eventDone("Your purse is too light. He keeps the taffy."); G.rubees-=15; eventDone(`The taffy is stale and wonderful. Heals ${healPlayer(15)} HP.`);},
+           C:()=>eventDone("You leave him to the tide.")}},
+    {id:"message_buoy", text:"A dented buoy rings on its own. Dozens of names are scratched into it, each one crossed out. The newest scratch is still bright.",
+      A:"Add your name (-3 max HP, gain Gear)", B:"Pry off the bell (+25 Rubees)", C:null,
+      run:{A:()=>{eventMaxHp(-3); eventGear("The bell rings once for you.");}, B:()=>{G.rubees+=25; eventDone("It keeps ringing in your pocket until sundown. +25 Rubees.");}}},
+    {id:"deck_brawl", text:"A crew of small-time pirates blocks the channel, arguing over who gets to rob you first.",
+      A:"Settle it for them (fight, earn Gear)", B:"Pay the toll (-20 Rubees)", C:null,
+      run:{A:()=>eventFight(ACT1_ELITES[Math.floor(Math.random()*ACT1_ELITES.length)], {}, 10),
+           B:()=>{G.rubees=Math.max(0,G.rubees-20); eventDone("They split it badly and start arguing again.");}}},
+  ],
+  2: [
+    {id:"navy_inspection", text:"A Navy cutter pulls alongside. The gumball eye on its flag turns to follow you. \"Routine inspection,\" calls the officer. Nothing about it looks routine.",
+      A:"Bribe the officer (-35 Rubees, gain a strong card)", B:"Refuse to stop (fight a soldier, earn Gear)", C:"Submit (lose a card of your choice)",
+      run:{A:()=>{ if (G.rubees<35){ eventHurt(10); return eventDone("He counts it twice and finds it short. -10 HP."); } G.rubees-=35; eventCard("He looks the other way. Something falls out of the evidence crate.", true);},
+           B:()=>eventFight(findFoe(ACT2_ELITES,"Caramel Crust Soldier"), {}, 15), C:()=>eventRemove("They confiscate one thing. You choose which.")}},
+    {id:"syrup_spring", text:"Warm golden syrup bubbles out of a sugar rock. Every gull that drinks from it sits very still, smiling.",
+      A:"Drink deep (heal to full, -5 max HP)", B:"Bottle a little (heal 12 HP)", C:null,
+      run:{A:()=>{eventMaxHp(-5); healPlayer(G.player.maxHp); eventDone("You feel perfect. You feel a little less like you. -5 max HP, fully healed.");}, B:()=>eventDone(`Just a taste. Heals ${healPlayer(12)} HP.`)}},
+    {id:"candy_auction", text:"A masked auction on a barge made of nougat. Nobody bids with money first. They bid with what they can live without.",
+      A:"Bid Rubees (-45 Rubees, gain Gear)", B:"Bid blood (-12 HP, gain Gear)", C:"Just watch (+10 Rubees)",
+      run:{A:()=>{ if (G.rubees<45) return eventDone("You are laughed off the barge."); G.rubees-=45; eventGear("Sold, to the captain with the loud boots.","eliteReward");},
+           B:()=>{eventHurt(12); eventGear("The auctioneer dabs the ledger dry.");}, C:()=>{G.rubees+=10; eventDone("Someone drops a coin purse in the crush. +10 Rubees.");}}},
+  ],
+  3: [
+    {id:"still_town", text:"A candy town with every light on and every door open. Tables are set. The food is warm. There is no one here, and the chairs are all turned to face you.",
+      A:"Sit and eat (heal 25 HP, start your next fight with 2 less energy)", B:"Search the houses (-10 HP, gain Gear)", C:"Do not go in",
+      run:{A:()=>{const h=healPlayer(25); G.pendingBonusEnergyNextFight=-2; eventDone(`It tastes like a memory that is not yours. Heals ${h} HP.`);},
+           B:()=>{eventHurt(10); eventGear("Every drawer holds the same photograph of you.","eliteReward");}, C:()=>eventDone("The lights go out behind you, one house at a time.")}},
+    {id:"recipe_page", text:"A mustard-yellow page crawls across the deck like an insect. It is a recipe. The first ingredient is your name.",
+      A:"Cross your name out (lose a card of your choice)", B:"Cook it (-8 max HP, gain a strong card)", C:"Burn it (-6 HP)",
+      run:{A:()=>eventRemove("Something else has to go in its place."), B:()=>{eventMaxHp(-8); eventCard("It comes out exactly right.", true);}, C:()=>{eventHurt(6); eventDone("It screams in a voice you know.");}}},
+    {id:"hollow_mirror", text:"A mirror stands upright in the black water. Your reflection is a moment late. It is also smiling, and you are not.",
+      A:"Break it (fight what comes out, earn Gear)", B:"Bow to it (-10% current HP, +40 Rubees)", C:null,
+      run:{A:()=>eventFight(ACT3_ELITES[Math.floor(Math.random()*ACT3_ELITES.length)], {}, 20),
+           B:()=>{eventHurt(Math.ceil(G.player.hp*0.1)); G.rubees+=40; eventDone("It bows back, a moment late. +40 Rubees.");}}},
+  ],
+};
+function rollActEvent(){
+  if (!G.actEventsSeen) G.actEventsSeen = [];
+  const left = (ACT_EVENTS[G.act]||[]).filter(e=>!G.actEventsSeen.includes(e.id));
+  if (!left.length) return null;
+  const ev = left[Math.floor(Math.random()*left.length)];
+  G.actEventsSeen.push(ev.id);
+  return {actEvent:ev.id, text:ev.text, choiceA:ev.A, choiceB:ev.B, choiceC:ev.C};
+}
 function rollEvent(){
+  if (Math.random() < 0.40){ const ae = rollActEvent(); if (ae) return ae; }
   const crewEv = (Math.random() < 0.30) ? rollCrewEvent() : null;
   if (crewEv) return {crew:true, crewData:crewEv, text:crewEv.text, choiceA:crewEv.choiceA, choiceB:crewEv.choiceB, choiceC:null};
   const roll = Math.random();
@@ -2100,6 +2187,11 @@ function grantSpecificCard(cardName){
 function resolveEvent(choice){
   const ev = G.pendingEvent;
   if (!ev) return;
+  if (ev.actEvent){
+    const def = Object.values(ACT_EVENTS).flat().find(e=>e.id===ev.actEvent);
+    if (def && def.run[choice]) def.run[choice]();
+    return;
+  }
   if (ev.crew){
     const cd = ev.crewData;
     if (!G.crewEventsSeen) G.crewEventsSeen = new Set();
@@ -2135,7 +2227,8 @@ function resolveEvent(choice){
       G.pendingEvent = null;
       G.pendingCrewCardAward = {cardName: cd.cardName, resultText: cd.resultText};
       const baseEnemy = ACT1_COMMONS.find(e=>e.name===cd.enemyBase) || ACT1_ELITES.find(e=>e.name===cd.enemyBase);
-      const flavoredEnemy = {...baseEnemy, hp: Math.round(baseEnemy.hp * (cd.enemyHpMult||1)), name: cd.text.split('.')[0].length < 40 ? baseEnemy.name : baseEnemy.name};
+      const actScale = G.act===3 ? 2.4 : G.act===2 ? 1.6 : 1;
+      const flavoredEnemy = {...baseEnemy, hp: Math.round(baseEnemy.hp * (cd.enemyHpMult||1) * actScale), atk: Math.round(baseEnemy.atk * (1+(actScale-1)*0.5)), name: cd.text.split('.')[0].length < 40 ? baseEnemy.name : baseEnemy.name};
       enterCombatFull(flavoredEnemy, "common");
       return;
     } else {
@@ -2172,7 +2265,7 @@ function resolveEvent(choice){
   if (ev.effect==="gingerbread" && choice==="A"){
     G.pendingEvent = null;
     G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:0};
-    const pool = G.act===1 ? ACT1_ELITES : ACT2_ELITES;
+    const pool = actElites();
     const base = pool[Math.floor(Math.random()*pool.length)];
     const flavored = {...base, name:"Gingerbread Man"};
     enterCombatFull(flavored, "elite");
@@ -2195,7 +2288,7 @@ function resolveEvent(choice){
   if (ev.effect==="deep_choir" && choice==="B"){
     G.pendingEvent = null;
     G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:15};
-    const pool = G.act===1 ? ACT1_ELITES : ACT2_ELITES;
+    const pool = actElites();
     const base = pool[Math.floor(Math.random()*pool.length)];
     const flavored = {...base, name:"Choir's Herald"};
     enterCombatFull(flavored, "elite");
@@ -2237,7 +2330,7 @@ function resolveEvent(choice){
   if (ev.effect==="sugarcoated_sign" && choice==="B"){
     G.pendingEvent = null;
     G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:0};
-    const pool = G.act===1 ? ACT1_ELITES : ACT2_ELITES;
+    const pool = actElites();
     const base = pool[Math.floor(Math.random()*pool.length)];
     enterCombatFull({...base}, "elite");
     return;
@@ -2258,7 +2351,7 @@ function resolveEvent(choice){
     return;
   } else if (ev.effect==="cyclops" && choice==="A"){
     G.pendingEvent = null;
-    const discounted = {...ACT1_ELITES[0], hp: Math.round(ACT1_ELITES[0].hp*0.75), name:"Sugarplum Cyclops", dazedOpen:true};
+    const cyc = cyclopsBase(); const discounted = {...cyc, hp: Math.round(cyc.hp*0.75), name:"Sugarplum Cyclops", dazedOpen:true};
     enterCombatFull(discounted, "elite");
     return;
   } else if (ev.effect==="cyclops" && choice==="B"){
@@ -2271,7 +2364,7 @@ function resolveEvent(choice){
     } else {
       pushLogQuiet("Sugarplum Cyclops wakes at FULL strength. No discount this time!");
       G.pendingEvent = null;
-      enterCombatFull(ACT1_ELITES[0], "elite");
+      enterCombatFull({...cyclopsBase(), name:"Sugarplum Cyclops"}, "elite");
       return;
     }
   } else if (ev.effect==="gull" && choice==="A"){
@@ -2867,16 +2960,16 @@ function getIntent(e){
     return `⚔️ Attack ${e.atk + (e.status.harden||0) + gain}${gain ? " (+2 Harden)" : ""}`;
   }
   if (t==="aflam"){
+    if (e.hp <= e.maxHp*0.3 && nextTurn%4===0) return `💥 Full Broadside: ${e.status.harden*2} dmg`;
     if (nextTurn % 5 === 0) return "📈 Fortify Orders (0 dmg, +2 Harden, Rattles you)";
     return (nextTurn % 2 === 1) ? "⚔️ Magma Lash: 18 dmg + Enflame" : "🔥/☠️ Corrode the Flame (0 dmg, status only)";
   }
   if (t==="tentacle"){
-    if (e.hp <= e.maxHp*0.4 && !e.ultimateFired) return "💥 Crushing Grip: 40 dmg";
-    return nextTurn%2===0 ? "🌊 Grasping Tendrils (0 dmg, 2 Corrosion)" : `⚔️ Attack ${e.hp>e.maxHp*0.4?e.atk:26}`;
+    if (e.hp <= e.maxHp*0.4 && !e.ultimateFired) return "💥 Crushing Grip: 34 dmg";
+    return nextTurn%2===0 ? "🌊 Grasping Tendrils (0 dmg, 2 Corrosion)" : `⚔️ Attack ${e.hp>e.maxHp*0.4?e.atk:22}`;
   }
   if (t==="flying"){
-    const capTurns = e.maxHp>=45?3:2;
-    if (e.turn+1 <= capTurns) return `🕊️ Flying Attack ${base} (melee immune)`;
+    if (isFlying(e)) return `🕊️ Flying Attack ${base} (takes half from Slashing and Blunt)`;
     return e.hp<=e.maxHp*0.5 ? `💥 Dive Bomb: ${e.atk+4} dmg` : `⚔️ Attack ${base}`;
   }
   if (t==="burst_buff"){
@@ -2886,8 +2979,8 @@ function getIntent(e){
   if (t==="muted_source") return `⚔️ Attack ${base} + 🔇 Applies Muted`;
   if (t==="uncounted_veil") return `⚔️ Attack ${base}`;
   if (t==="wax_sealed_choir") return `⚔️ Attack ${base} (reflects any status on the choir, amplified)`;
-  if (t==="unbounded_truth") return `⚔️ Attack ${base} (grows every turn, exponentially if you Block or Heal)`;
-  if (t==="returnal_scion") return `⚔️ Attack ${base} (only damageable by ${e.allowedType || "Magical"} this window)`;
+  if (t==="unbounded_truth") return `⚔️ Attack ${base} (grows every turn, faster if you Block or Heal)`;
+  if (t==="returnal_scion") return `⚔️ Attack ${base} (${e.allowedType || "Magical"} hits in full, other types deal a quarter)`;
   if (t==="djinnball_jar") return `⚔️ Attack ${base} + 🔒 Locks 1 energy (Fire damage frees it)`;
   if (t==="double_scoop") return `⚔️ Attack ${base} + 🌀 Tire + 😵 Daze`;
   if (t==="double_scoop_tire") return `⚔️ Attack ${base} + 🌀 Tire`;
@@ -2939,6 +3032,7 @@ function getIntent(e){
     return e.uofNextIsJudgment ? "📈 Judgment (0 dmg, Hardens schoolmates)" : `⚔️ Attack ${base}${e.enraged>0?" x2":""}`;
   }
   if (t==="bleed_applier" || t==="bleed_applier_rage") return `🩸 Attack ${e.atk}${e.hp<=e.maxHp*0.5?"+3":""} + Bleed`;
+  if (t==="enflame_mutual") return `🔥 Attack ${base} + ${G.combat && G.combat.enemies.filter(x=>x.tag===t).length>1 ? 1 : 3} Enflame (burns itself too)`;
   if (t==="harden_grow") return `⚔️ Attack ${base + (e.hp<=e.maxHp*0.5?3:0)} (+1 Harden after)`;
   return `⚔️ Attack ${base}`;
 }
@@ -3255,7 +3349,7 @@ function removeCardByName(name){
   const idx = G.deck.all.findIndex(c=>c.name===name);
   if (idx>=0){
     G.deck.all.splice(idx,1);
-    pushLogQuiet(`The Siren claims a copy of ${name}.`);
+    pushLogQuiet(`${name} leaves your deck.`);
   }
   G.pendingRemoval = null;
   if (G.pendingRemovalReturnsToShop){
@@ -3285,7 +3379,7 @@ function renderEvent(){
 function renderEndScreen(){
   return `
     <div class="end-screen">
-      <h1>${G.won ? "🏆 You conquered The Tremendous Sea!" : "☠️ Your voyage ends here."}</h1>
+      <h1>${G.won ? "🏆 You conquered Tremendous Sea!" : "☠️ Your voyage ends here."}</h1>
       <p style="color:var(--dim)">Playing as ${G.cap.name}, reached Act ${G.act}</p>
       <button class="btn primary" onclick="restart()">Play Again</button>
     </div>`;

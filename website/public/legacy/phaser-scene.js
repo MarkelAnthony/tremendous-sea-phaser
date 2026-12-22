@@ -206,6 +206,7 @@ class MainScene extends Phaser.Scene {
     if (window.hideGearPick) window.hideGearPick();
     if (window.hideShop) window.hideShop();
     if (window.hideTitle) window.hideTitle();
+    window.hideSeaMenu?.();
     window.hideGearTip?.();
     this.uiRoot.removeAll(true);
     this.enemySprites = {};
@@ -215,6 +216,7 @@ class MainScene extends Phaser.Scene {
   // ---- top-level dispatch, mirrors the old renderX() functions in ui.js ----
   syncFromState(){
     window.hideSeaChart();
+    window.setSeaPause?.(G && !G.over ? () => G && !G.over ? {cards:G.deck.all, rarity:cardRarity, captain:G.captainKey, act:G.act||1, toTitle:()=>{ saveGame(); G = null; render(); }, abandon:()=>restart()} : null : null);
     if (!G){ window.hideSeaVictory(); this.drawCaptainSelect(); return; }
     if (G.pendingVictory){
       this.clearRoot();
@@ -224,6 +226,12 @@ class MainScene extends Phaser.Scene {
     window.hideSeaVictory();
     if (G.over){ this.drawEndScreen(); return; }
     if (G.pendingRestartConfirm){ this.drawRestartConfirmScreen(); return; }
+    if (G.pendingActIntro && window.showActIntro){ this.clearRoot(); window.showActIntro(G.pendingActIntro, ()=>leaveActIntro()); return; }
+    if (G.pendingOasis && window.showOasis){ this.clearRoot(); window.showOasis({captain:G.captainKey, healed:G.pendingOasis.healed||0, hp:G.player.hp, maxHp:G.player.maxHp, leave:()=>leaveOasis()}); return; }
+    if (G.pendingCrewMoment && window.showCrewMoment){
+      const cm = G.pendingCrewMoment, ev = (CREW_EVENTS[G.captainKey]||[]).find(e=>e.cardName===cm.cardName);
+      this.clearRoot(); window.showCrewMoment({text:cm.text, cardName:cm.cardName, crew:ev ? ev.id.split("_")[0] : "", act:G.act||1, go:()=>continueCrewMoment()}); return;
+    }
     if (G.pendingCrewMoment){ this.drawTextScreen("A Memory Surfaces", G.pendingCrewMoment.text, [{label:"Continue", onClick:()=>continueCrewMoment()}]); return; }
     if (G.pendingEvent){ this.drawEventScreen(); return; }
     if (G.pendingShop){ this.drawShopScreen(); return; }
@@ -244,7 +252,8 @@ class MainScene extends Phaser.Scene {
 
   drawRemovalScreen(){
     this.clearRoot();
-    this.addTitle("The Siren claims a card. Choose which to remove");
+    if (window.showRemoval){ window.showRemoval({cards:G.deck.all, rarity:cardRarity, act:G.act||1, pick:(name)=>removeCardByName(name)}); return; }
+    this.addTitle("Choose a card to remove");
     const counts = {};
     const example = {};
     for (const c of G.deck.all){ counts[c.name] = (counts[c.name]||0)+1; example[c.name] = c; }
@@ -276,7 +285,7 @@ class MainScene extends Phaser.Scene {
       window.showTitle({captains:CAPTAINS, hasSave:hasSavedGame(), resume:()=>resumeGame(), start:(key)=>startGame(key)});
       return;
     }
-    this.addTitle("The Tremendous Sea");
+    this.addTitle("Tremendous Sea");
     this.uiRoot.add(this.add.text(400, 76, "CHOOSE YOUR CAPTAIN  ·  CHART YOUR LEGEND", {fontFamily:"sans-serif", fontSize:11, color:"#8bd5ce", letterSpacing:3}).setOrigin(0.5));
     Object.keys(CAPTAINS).forEach((key, i)=>{
       const cap = CAPTAINS[key];
@@ -462,7 +471,10 @@ class MainScene extends Phaser.Scene {
       return;
     }
     // Gear bar: each item's pixel icon at 1:1 scale on a small dark plate; hover shows name + effect.
-    const size = 48, gap = 6, perRow = Math.max(1, Math.floor((Math.max(maxWidth, 520) + gap) / (size + gap)));
+    // Big collections shrink so they never cover the enemies' intents.
+    const many = relics.length > 9, size = many ? 28 : 48, gap = many ? 5 : 6;
+    if (many) y = 24;
+    const perRow = Math.max(1, Math.floor((Math.max(maxWidth, 520) + gap) / (size + gap)));
     const showTip = (r, yy) => window.showGearTip?.(r.name, r.desc, centerX, yy);
     const hideTip = () => window.hideGearTip?.();
     relics.forEach((r, i) => {
@@ -473,6 +485,7 @@ class MainScene extends Phaser.Scene {
       this.uiRoot.add(plate);
       const key = "gear-" + r.id;
       const icon = this.textures.exists(key) ? this.add.image(x, yy, key) : this.add.text(x, yy, "🏺", {fontSize:24}).setOrigin(0.5);
+      if (many) icon.setScale(size / 48);
       icon.setInteractive({useHandCursor:false});
       icon.on("pointerover", () => { plate.setStrokeStyle(2, 0xffd86a); showTip(r, yy + size / 2 + 8); });
       icon.on("pointerout", () => { plate.setStrokeStyle(2, 0xc99a4a); hideTip(); });
@@ -573,13 +586,18 @@ class MainScene extends Phaser.Scene {
 
   drawEndScreen(){
     this.clearRoot();
+    if (window.showVoyageEnd){
+      const node = getCurrentNode();
+      window.showVoyageEnd({won:!!G.won, captain:G.captainKey, act:G.act||1, floor:(node?.floor??0)+1, foe:G.combat?.foeName||"", deck:G.deck.all.length, gear:(G.player.relics||[]).length, rubees:G.rubees||0, again:()=>restart()});
+      return;
+    }
     this.addTitle(G.won ? "🏆 Victory!" : "💀 Defeat");
     this.uiRoot.add(this.makeButton(400, 300, 240, 50, "Return to Menu", PALETTE.accent, ()=>{ G=null; render(); }));
   }
 
   // ---- COMBAT: the real animation-focused piece ----
   drawCombat(){
-    const foes = (G.combat?.enemies||[]).map(e=>e.name).join("|");
+    const foes = (G.combat?.enemies||[]).map(e=>window.seaEnemyForm?.(e) || e.name).join("|");
     const isFirstDraw = !this.combatBuilt || this.uiRoot.getData("shipCaptain") !== G.captainKey || this.combatFoes !== foes;
     if (isFirstDraw){
       this.combatFoes = foes;
@@ -596,6 +614,8 @@ class MainScene extends Phaser.Scene {
     this.combatBuilt = false;
     const combatY = 280;
     const kindleroot = G.captainKey === "Branch";
+    // The captain's ship sails through every act: the light changes with the water around it.
+    if ((G.act||1) > 1 && !window.seaInArena?.()) this.uiRoot.add(this.add.rectangle(500, 247, 1000, 494, G.act===2 ? 0xff7ac0 : 0x140a2a, G.act===2 ? 0.11 : 0.38));
     this.playerContainer = this.add.container(window.seaArenaPlayerX?.() ?? (kindleroot ? 300 : 150), combatY);
     if (kindleroot) this.playerContainer.add(this.add.ellipse(0, 75, 84, 14, 0x21170f, 0.32));
     const capColor = PALETTE.captain[G.captainKey] || PALETTE.accent;
@@ -691,9 +711,9 @@ class MainScene extends Phaser.Scene {
         const container = this.add.container(x, combatY);
         if (kindleroot) container.add(this.add.ellipse(0, 75, 96, 14, 0x21170f, 0.32));
         const memberIndex = c.enemies.slice(0, i).filter(x => x.name === e.name).length;
-        const art = window.createSeaEnemyArt?.(this, e.name, 75, memberIndex) || null;
+        const art = window.createSeaEnemyArt?.(this, window.seaEnemyForm?.(e) || e.name, 75, memberIndex) || null;
         const body = art || this.add.rectangle(0, 0, 110, 150, PALETTE.enemyHp).setStrokeStyle(3, 0xffffff);
-        const label = this.add.text(0, art ? Math.min(-100, 75 - art.displayOriginY*art.scaleY + 25) : -100, e.name, {fontFamily:"sans-serif", fontSize:13, fontStyle:"bold", color:"#eef3f7", wordWrap:{width:170}, align:"center"}).setOrigin(0.5);
+        const label = this.add.text(0, art ? Math.min(-100, art.getData("bodyTop") ? 62 - art.getData("bodyTop") : 75 - art.displayOriginY*art.scaleY + 25) : -100, (e.tag==="uof" && /\((.+)\)/.exec(e.name)?.[1]) || e.name, {fontFamily:"sans-serif", fontSize:13, fontStyle:"bold", color:"#eef3f7", wordWrap:{width:170}, align:"center"}).setOrigin(0.5);
         if (label.y < -100) label.setStroke("#0b1420", 4);
         const hpBarBg = this.makeBar(0, 90, 130, 16, 1, 0xd9534f);
         const hpText = this.add.text(0, 90, "", {fontFamily:"sans-serif", fontSize:11, fontStyle:"bold", color:"#ffffff"}).setOrigin(0.5);
@@ -730,7 +750,7 @@ class MainScene extends Phaser.Scene {
       spr.intentText.setData("readableInfo", null);
       spr.container.setData("readableInfo", e.alive && !this.playerBody?.getData("contactReviewCancel") ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:Math.min(-145, spr.label.y - 42)} : null);
       spr.container.setVisible(true);
-      spr.container.setAlpha(e.alive ? 1 : (spr.art?.getData?.("customDeath") ? spr.container.alpha : 0.3));
+      spr.container.setAlpha(e.alive ? 1 : e.hasSplit ? 0 : (spr.art?.getData?.("customDeath") ? spr.container.alpha : 0.3));
       // Stunned enemies turn around, dazed, and turn back when the stun wears off (feet stay put).
       if (spr.art?.active && spr.art.getData?.("baseOriginX") != null && !spr.art.getData("customDeath")){
         const dazed = !!(e.alive && e.status?.stun), bx = spr.art.getData("baseOriginX");

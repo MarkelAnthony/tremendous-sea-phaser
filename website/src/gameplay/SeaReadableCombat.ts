@@ -39,7 +39,8 @@ export function mountSeaReadability(game: Phaser.Game): void {
       // Keep a five-card footprint even as cards are played; never grow into the action.
       const handSlots = Math.max(5, handItems.length);
       const cardHeight = Math.min(220, (usableWidth - 8 * (handSlots - 1)) / handSlots) * (328 / 224);
-      const trayTop = Math.max(440, 700 - (cardHeight + 6 * sy) / sy - 12);
+      // The stage is painted down to y=494, so the tray never starts below that (no gap over a full hand).
+      const trayTop = Math.min(490, Math.max(440, 700 - (cardHeight + 6 * sy) / sy - 12));
       const scene = game.scene.getScenes(true)[0];
       const adjustTray = (object: Phaser.GameObjects.GameObject) => {
         if (object.getData("compactHandTray")) {

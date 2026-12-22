@@ -9,6 +9,7 @@ function makeCombatant(name, hp, opts){
     ultimateFired:false, uofUltimateFired:false, enraged:0 };
 }
 
+function isFlying(c){ return c.tag === "flying" && c.turn < (c.maxHp >= 45 ? 3 : 2); }
 function typeMod(c, dtype){
   let mult = 1;
   if (dtype && c.resist[dtype]) mult *= (1 - c.resist[dtype]);
@@ -21,9 +22,12 @@ function takeDamage(c, amount, dtype, ignoresBlock){
   if (typeof G !== "undefined" && G && G.player && c !== G.player && G.player.status && G.player.status.noAttack){
     amount = 0;
   }
-  if (c.tag === "returnal_scion" && c.allowedType && dtype !== c.allowedType){
-    amount = 0;
+  // Returnal Scion's halo: only one damage type lands in full, the rest are cut to a quarter.
+  if (c.tag === "returnal_scion" && dtype !== (c.allowedType || "Magical")){
+    amount = amount * 0.25;
   }
+  // Flying enemies are hard to reach: Slashing and Blunt hits land for half until they tire.
+  if (c.tag === "flying" && isFlying(c) && (dtype === "Slashing" || dtype === "Blunt")) amount = amount * 0.5;
   if (c.status.daze > 0){ amount = amount * 2; c.status.daze--; }
   if (c.status.marked && amount > 0 && typeof G !== "undefined" && G && c !== G.player){ amount = amount * 2; c.status.marked = false; }
   amount = Math.max(0, Math.round(amount * typeMod(c, dtype)));
@@ -49,7 +53,7 @@ function takeDamage(c, amount, dtype, ignoresBlock){
       if (typeof pushLogQuiet === "function") pushLogQuiet(`The veil cracks. Its true HP is revealed!`);
     }
   }
-  if (c.tag === "true_yonk_shadow" && c.phase4Active && Gref2 && Gref2.player && c !== Gref2.player && dealt > 0){
+  if (c.tag === "true_yonk_shadow" && c.phase4Active && c.hp > 0 && Gref2 && Gref2.player && c !== Gref2.player && dealt > 0){ // the finishing blow is never mirrored
     const mirrored = Math.round(dealt * 0.25);
     if (mirrored > 0 && Gref2.player.alive !== false){
       Gref2.player.hp = Math.max(0, Gref2.player.hp - mirrored);
@@ -391,7 +395,7 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     const Gref = (typeof G !== "undefined") ? G : null;
     const blockedOrHealedLastTurn = Gref && Gref.combat && Gref.combat.playerBlockedOrHealedLastTurn;
     if (blockedOrHealedLastTurn){
-      e.atk = Math.round(e.atk * 1.5);
+      e.atk = Math.round(e.atk * 1.25);
       log(`${e.name} grows explosively. Your caution feeds it!`);
     } else {
       e.atk += 2;
@@ -434,7 +438,6 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     if (Gref && Gref.deck && Gref.deck.discard.length > 0){
       const idx = Math.floor(Math.random()*Gref.deck.discard.length);
       const eaten = Gref.deck.discard.splice(idx,1)[0];
-      Gref.deck.all = Gref.deck.all.filter(c => c !== eaten);
       log(`${e.name} devours ${eaten.name} from your discard. Gone for the rest of this combat.`);
     }
   }
@@ -480,14 +483,14 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
   }
   if (tag==="tentacle"){
     if (e.hp <= e.maxHp*0.4 && !e.ultimateFired){
-      dmg = 40; e.ultimateFired = true;
+      dmg = 34; e.ultimateFired = true;
       log(`${e.name} exerts a Crushing Grip!`);
     } else if (e.turn%2===0){
       player.status.corrosion += 2; noDamage = true;
       e.block += 20;
       log(`${e.name} vanishes beneath the waves, its armored hide closing tight (Grasping Tendrils, +20 Block).`);
       if (e.hp <= e.maxHp*0.4) player.status.undertow = 1;
-    } else { dmg = e.hp > e.maxHp*0.4 ? e.atk : 26; }
+    } else { dmg = e.hp > e.maxHp*0.4 ? e.atk : 22; }
   }
   if (tag==="flying"){
     const capTurns = e.maxHp >= 45 ? 3 : 2;
@@ -543,6 +546,11 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
     const blockGained = Math.round(dealt * 0.3);
     e.block += blockGained;
     log(`${e.name} converts part of the unblocked blow into ${blockGained} Block.`);
+  }
+  if (tag==="enflame_mutual"){
+    const burn = allEnemies.filter(x=>x.tag==="enflame_mutual").length > 1 ? 1 : 3;
+    applyEnflame(player, burn); applyEnflame(e, 1);
+    log(`${e.name}'s flames catch you both. You gain ${burn} Enflame.`);
   }
   if ((tag==="bleed_applier" || tag==="bleed_applier_rage") && dealt > 0){
     applyBleed(player, 2);

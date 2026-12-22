@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { LATE_ENEMY_ART } from "./SeaEnemyArtLate";
 
 /**
  * Enemy art: replaces the placeholder rectangles for enemies that have approved art.
@@ -10,11 +11,13 @@ type Clip = { frames: number; durations: readonly number[]; contact?: number };
 type Fx = "sand" | "song" | "flex" | "shard" | "spell" | "cannon" | "wail" | "tide" | "coin" | "slam" | "siren" | "aria" | "harmony" | "shell" | "claws";
 /** A boss move: plays its own clip when the intent text matches. */
 type Move = { when: RegExp; clip: string; fx?: Fx; lunge?: number; shake?: [number, number] };
-type EnemyArt = {
+export type EnemyArt = {
   dir: string; w: number; h: number;
   /** feet anchor inside the frame, px */
   ox: number; oy: number;
   scale: number;
+  /** standing height in frame px, for the name label (defaults to a guess from the frame) */
+  body?: number;
   /** how far (screen px) the enemy steps toward the captain while attacking */
   lunge: number;
   idle: Clip; attack: Clip; special?: Clip;
@@ -129,6 +132,8 @@ const ENEMY_ART: Record<string, EnemyArt | EnemyArt[]> = {
   },
 };
 
+Object.assign(ENEMY_ART, LATE_ENEMY_ART);
+
 const g = window as unknown as Record<string, unknown>;
 const artFor = (name: string, member = 0): EnemyArt | undefined => {
   const a = ENEMY_ART[name]; if (!a) return undefined;
@@ -169,6 +174,7 @@ export function createSeaEnemyArt(scene: Phaser.Scene, enemyName: string, feetY:
   const sprite = scene.add.sprite(0, feetY, key(art, "idle"), 0)
     .setOrigin(art.ox / art.w, art.oy / art.h).setScale(art.scale)
     .setData("baseOriginX", art.ox / art.w);
+  if (art.body) sprite.setData("bodyTop", (art.body + (art.oy - art.h > 0 ? art.oy - art.h : 0)) * art.scale);
   sprite.setData("enemyArt", name).setData("enemyMember", memberIndex);
   sprite.play({ key: anim(scene, art, "idle"), startFrame: (memberIndex * 3) % art.idle.frames });
   // Members that share one design get a slight colour shift so they read as individuals.
@@ -385,6 +391,9 @@ function playEnemyDeath(scene: Battle, entry: { container: Phaser.GameObjects.Co
   return true;
 }
 
+/** Art name for an enemy's current form (some change shape mid-fight). */
+g.seaEnemyForm = (e: { name: string; tag?: string; veilBroken?: boolean; phase4Active?: boolean }) =>
+  e.tag === "uncounted_veil" && e.veilBroken ? `${baseName(e.name)}: True Form` : e.tag === "true_yonk_shadow" && e.phase4Active ? `${baseName(e.name)}: True Form` : e.name;
 g.preloadSeaEnemies = preloadSeaEnemies;
 g.playEnemyDeath = playEnemyDeath;
 /** True while a boss death is still on screen (the victory screen waits for it). */
