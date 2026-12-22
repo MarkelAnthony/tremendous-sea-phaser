@@ -1583,8 +1583,7 @@ function checkCombatEnd(){
 function advanceNode(){
   const node = getCurrentNode();
   if (node.kind==="oasis"){
-    const fullRest = hasRelicHook("oasisFull") || hasRelicHook("oasisFullEnergy");
-    const healed = healPlayer(Math.round(G.player.maxHp * (fullRest ? 1 : OASIS_HEAL)));
+    const healed = healPlayer(Math.round(G.player.maxHp * oasisHealShare()));
     G.player.block = 0;
     pushLogQuiet(hasRelicHook("bittersweetHeart") ? "You rest at the Oasis, but Bittersweet Heart dulls the healing." : `You rest at the Oasis. Healed ${healed} HP.`);
     if (hasRelicHook("oasisFullEnergy")) G.pendingBonusEnergyNextFight = Math.max(G.pendingBonusEnergyNextFight||0, 2);
@@ -1890,7 +1889,8 @@ function pickRelicChoice(idx){
   G.pendingRelicChoice = null;
   dispatchRelicComplete(onComplete);
 }
-var OASIS_HEAL = 0.5; // share of max HP an Oasis restores; Honeydew Hammock and Djinn's Canteen raise it to full
+var OASIS_HEAL = 0.5; // share of max HP an Oasis restores; Honeydew Hammock raises it to 75%, Djinn's Canteen to full
+function oasisHealShare(){ return hasRelicHook("oasisFullEnergy") ? 1 : hasRelicHook("oasisHammock") ? 0.75 : OASIS_HEAL; }
 function leaveOasis(){ if (!G.pendingOasis) return; G.pendingOasis = null; advanceFromCurrentNode(); }
 const FINAL_BOSS_NAME = "True Yonk's Shadow";
 function leaveActIntro(){
@@ -3177,7 +3177,7 @@ function renderMap(){
   const current = getCurrentNode();
   const icons = {common:"⚔️", elite:"☠️", boss:"💀", oasis:"🏝️", event:"❓", shop:"🏪"};
   const labelFor = n => n.kind==="boss" ? "Boss Fight" : n.kind==="elite" ? "Elite Fight" : n.kind==="oasis" ? "Rest at Oasis" : n.kind==="event" ? "Mystery Event" : n.kind==="shop" ? "F&J Emporium" : "Fight";
-  const hintFor = n => n.kind==="boss" ? "The act's final battle." : n.kind==="elite" ? "A dangerous fight. Real Gear on victory." : n.kind==="oasis" ? (hasRelicHook("oasisFull")||hasRelicHook("oasisFullEnergy") ? "Rest and heal to full." : `Rest and heal ${Math.round(OASIS_HEAL*100)}% of your max HP.`) : n.kind==="event" ? "Something strange awaits." : n.kind==="shop" ? "Spend your Rubees." : "A common enemy.";
+  const hintFor = n => n.kind==="boss" ? "The act's final battle." : n.kind==="elite" ? "A dangerous fight. Real Gear on victory." : n.kind==="oasis" ? (oasisHealShare()>=1 ? "Rest and heal to full." : `Rest and heal ${Math.round(oasisHealShare()*100)}% of your max HP.`) : n.kind==="event" ? "Something strange awaits." : n.kind==="shop" ? "Spend your Rubees." : "A common enemy.";
   const reachableNodes = current ? current.connectsTo.map(findNodeById).filter(Boolean) : [];
 
   const currentFloorIdx = current ? current.floor : 0;

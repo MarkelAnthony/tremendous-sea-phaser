@@ -365,6 +365,8 @@ const RELIC_POOL = [
   {id:"g33", name:"Leviathan's Eye", desc:"Enemies below 5% HP are instantly defeated the moment you deal damage to them.", rarity:"Rare", hook:"executeThreshold", val:0.05},
   {id:"g34", name:"Bloodmoon Shard", desc:"All Bleed and Enflame tick damage is increased by 50%.", rarity:"Rare", hook:"tickDamageBonus", val:0.5},
   {id:"g35", name:"Castaway's Life Saver", desc:"Once per combat, fatal damage instead discards your hand and grants Block equal to 5x cards discarded.", rarity:"Djinn", hook:"soulBoundSave"},
+  {id:"g36", name:"Honeydew Hammock", desc:"Resting at an Oasis heals 75% of your max HP instead of 50%.", rarity:"Rare", hook:"oasisHammock", val:0.75},
+  {id:"g37", name:"Djinn's Canteen", desc:"Resting at an Oasis heals you to full, and you start your next fight with 2 extra energy.", rarity:"Djinn", hook:"oasisFullEnergy"},
   // ===== Branch exclusive (5) =====
   {id:"gb1", name:"Djinn's Kindling", desc:"Whenever you apply Enflame to yourself, also apply 1 Enflame to a random enemy.", rarity:"Uncommon", hook:"djinnsKindling", captainOnly:"Branch"},
   {id:"gb2", name:"Marked Man's Ledger", desc:"The first detonate-effect card each combat deals double bonus damage.", rarity:"Djinn", hook:"cinderglassVial", captainOnly:"Branch"},
