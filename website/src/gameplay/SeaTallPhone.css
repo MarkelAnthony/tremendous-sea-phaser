@@ -1,0 +1,15 @@
+/* Phones, upright or sideways: same approved card face, with the rules text using more of the panel. */
+.sea-tall-floor { position:absolute; left:0; right:0; bottom:0; pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent 0 13px,rgba(177,128,67,.16) 13px 14px),linear-gradient(90deg,#100e0c,#211a15); }
+@media (max-width:700px) and (max-aspect-ratio:10/13), (max-height:500px) {
+  .sea-readable-card > span, .sea-readable-choice .sea-choice-description {
+    left:11.5% !important; width:77% !important; top:27% !important; height:65% !important;
+    line-height:1.2 !important; font-size:clamp(7px,calc(var(--card-width) * .098),14px) !important;
+  }
+  .sea-readable-card:has(.sea-card-type) > span { height:57% !important; }
+  .sea-readable-choice .sea-choice-description { height:52% !important; }
+  .sea-readable-card .sea-card-type { font-size:clamp(6.5px,calc(var(--card-width) * .072),11px); }
+}
+.sea-tall-battle .sea-readable-intent { padding:1px 0; min-height:0; }
+.sea-tall-battle .sea-readable-intent .sea-intent-symbols { font-size:16px; line-height:1.05; white-space:nowrap; }
+.sea-tall-battle .sea-readable-intent .sea-status-symbols { font-size:10px; line-height:1.1; margin-top:1px; padding-top:1px; white-space:nowrap; word-spacing:-1px; }

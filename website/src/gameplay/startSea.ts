@@ -12,6 +12,7 @@ import "./SeaParchmentCards";
 import "./SeaVoyageChart";
 import { mountSeaReadability } from "./SeaReadableCombat";
 import "./SeaReadableCombat.css";
+import { syncTallBattle, tallLayout } from "./SeaTallPhone";
 import { seaButtonStyle } from "./SeaVisualTheme";
 
 /** Keep the handoff's renderer-agnostic rules untouched and load in their original order. */
@@ -32,12 +33,15 @@ export async function startSea(): Promise<void> {
   }
 }
 
+function handCount(): number { return document.querySelectorAll(".sea-readable-card").length; }
+
 /** Accessible DOM hit targets follow the original canvas layout at every viewport size. */
 export function mountSeaControls(game: Phaser.Game): void {
   const root = document.getElementById("hud-root")!;
   let signature = "";
   const refresh = () => {
     const scene = game.scene.getScenes(true)[0];
+    const tall = syncTallBattle(game);
     const canvas = game.canvas.getBoundingClientRect();
     if (!scene || !canvas.width) return;
     const controls: { object: Phaser.GameObjects.GameObject; x: number; y: number; w: number; h: number; label: string }[] = [];
@@ -53,7 +57,7 @@ export function mountSeaControls(game: Phaser.Game): void {
       if (Array.isArray(item.list)) item.list.forEach((child) => visit(child, x, y));
     };
     scene.children.list.forEach((child) => visit(child));
-    const next = JSON.stringify(controls.map((c) => [c.x,c.y,c.w,c.h,c.label])) + canvas.width + canvas.height;
+    const next = JSON.stringify(controls.map((c) => [c.x,c.y,c.w,c.h,c.label])) + [canvas.width, canvas.height, canvas.left, canvas.top, tall, window.innerWidth, window.innerHeight, tall && handCount()];
     if (signature === next && root.querySelectorAll(":scope > .sea-control").length === controls.length) return;
     signature = next;
     root.querySelectorAll(":scope > .sea-control").forEach(control => control.remove());
@@ -66,6 +70,10 @@ export function mountSeaControls(game: Phaser.Game): void {
       button.style.cssText = `position:absolute;left:${canvas.left+(control.x-control.w/2)*canvas.width/1000}px;top:${canvas.top+(control.y-control.h/2)*canvas.height/700}px;width:${control.w*canvas.width/1000}px;height:${control.h*canvas.height/700}px;pointer-events:auto;background:transparent;border:0;color:transparent;cursor:pointer;`;
       button.textContent = control.label;
       if (control.object.getData("seaButton")) seaButtonStyle(button, canvas.width / 1000);
+      if (tall && control.label.startsWith("End Turn")) {
+        const end = tallLayout(canvas, handCount()).end;
+        Object.assign(button.style, { left: `${end.left}px`, top: `${end.top}px`, width: `${end.width}px`, height: `${end.height}px`, fontSize: `${Math.min(16, end.width * .135)}px`, whiteSpace: "nowrap" });
+      }
       button.onclick = () => { control.object.emit("pointerdown"); signature = ""; };
       button.onmouseenter = () => control.object.emit("pointerover");
       button.onmouseleave = () => control.object.active && control.object.emit("pointerout");

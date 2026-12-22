@@ -106,6 +106,19 @@ class MainScene extends Phaser.Scene {
     return container;
   }
 
+  // Each name stays inside its own enemy's space: it wraps to two lines, then shrinks. Larger on an upright phone.
+  fitEnemyName(label){
+    const phone = document.body.classList.contains("sea-tall-battle"), room = Math.min(170, label.getData("spacing") - 10);
+    const key = `${phone}|${label.text}`;
+    if (label.getData("fitKey") === key) return;
+    label.setData("fitKey", key).setOrigin(0.5, 1).setY(label.getData("bottom") + (phone ? 10 : 0)).setWordWrapWidth(room);
+    if (phone) label.setStroke("#0b1420", 5);
+    for (let size = phone ? 22 : 13; size >= 9; size--){
+      label.setFontSize(size);
+      if (label.width <= room + 6 && label.getWrappedText(label.text).length <= 2) break;
+    }
+  }
+
   updateBar(barContainer, pct, fillColor){
     const w = barContainer.barW;
     const fillW = Math.max(0, Math.min(1, pct)) * w;
@@ -715,7 +728,9 @@ class MainScene extends Phaser.Scene {
         const body = art || this.add.rectangle(0, 0, 110, 150, PALETTE.enemyHp).setStrokeStyle(3, 0xffffff);
         const label = this.add.text(0, art ? Math.min(-100, art.getData("bodyTop") ? 62 - art.getData("bodyTop") : 75 - art.displayOriginY*art.scaleY + 25) : -100, (e.tag==="uof" && /\((.+)\)/.exec(e.name)?.[1]) || e.name, {fontFamily:"sans-serif", fontSize:13, fontStyle:"bold", color:"#eef3f7", wordWrap:{width:170}, align:"center"}).setOrigin(0.5);
         if (label.y < -100) label.setStroke("#0b1420", 4);
-        const hpBarBg = this.makeBar(0, 90, 130, 16, 1, 0xd9534f);
+        const spacing = n > 1 ? (zoneEnd-zoneStart)/(n-1) : 999;
+        const hpBarBg = this.makeBar(0, 90, Math.min(130, spacing-8), 16, 1, 0xd9534f);
+        label.setData("spacing", spacing).setData("bottom", label.y + 8);
         const hpText = this.add.text(0, 90, "", {fontFamily:"sans-serif", fontSize:11, fontStyle:"bold", color:"#ffffff"}).setOrigin(0.5);
         const blockText = this.add.text(0, 110, "", {fontFamily:"sans-serif", fontSize:12, fontStyle:"bold", color:"#7ea6c9"}).setOrigin(0.5);
         const typeText = this.add.text(0, 128, "", {fontFamily:"sans-serif", fontSize:10, color:"#93a6b8", wordWrap:{width:170}, align:"center"}).setOrigin(0.5, 0);
@@ -736,6 +751,7 @@ class MainScene extends Phaser.Scene {
         spr = { container, body, art, label, hpBarBg, hpText, blockText, typeText, statusContainer, intentText };
         this.enemySprites[i] = spr;
       }
+      this.fitEnemyName(spr.label);
       const isVeiled = e.tag==="uncounted_veil" && !e.veilBroken;
       const displayHp = isVeiled ? Math.max(0, e.maxHp*2 - (e.cumulativeDamageTaken||0)) : Math.max(0,e.hp);
       const displayMax = isVeiled ? e.maxHp*2 : e.maxHp;
@@ -748,7 +764,7 @@ class MainScene extends Phaser.Scene {
       spr.statusContainer.removeAll(true);
       spr.intentText.setText(e.alive ? getIntent(e) : "💀 Defeated").setVisible(false);
       spr.intentText.setData("readableInfo", null);
-      spr.container.setData("readableInfo", e.alive && !this.playerBody?.getData("contactReviewCancel") ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:Math.min(-145, spr.label.y - 42)} : null);
+      spr.container.setData("readableInfo", e.alive && !this.playerBody?.getData("contactReviewCancel") ? {kind:"intent", name:e.name, text:getIntent(e), status:e.status, armored:e.armored, width:Math.min(170, n > 1 ? (zoneEnd-zoneStart)/(n-1)-12 : 170), height:44, offsetY:Math.min(-145, spr.label.y - spr.label.height - 26), lift:spr.label.height > 24} : null);
       spr.container.setVisible(true);
       spr.container.setAlpha(e.alive ? 1 : e.hasSplit ? 0 : (spr.art?.getData?.("customDeath") ? spr.container.alpha : 0.3));
       // Stunned enemies turn around, dazed, and turn back when the stun wears off (feet stay put).

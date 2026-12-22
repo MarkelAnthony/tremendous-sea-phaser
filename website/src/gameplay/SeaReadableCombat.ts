@@ -5,16 +5,23 @@ import "./SeaReadableChoices.css";
 import "./SeaCandyCards.css";
 import "./SeaJewelCards.css";
 import "./SeaAmethystCards.css";
+import { isTallScreen, syncTallBattle, tallLayout } from "./SeaTallPhone";
 import { createRibbonTitle, fitRibbonTitles } from "./SeaRibbonTitle";
 
-interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; cost?: number; width: number; height: number; offsetY?: number; playable?: boolean; index?: number; rarity?: string; dtype?: string; status?: Record<string, number | boolean>; armored?: boolean }
+interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; cost?: number; width: number; height: number; offsetY?: number; lift?: boolean; playable?: boolean; index?: number; rarity?: string; dtype?: string; status?: Record<string, number | boolean>; armored?: boolean }
 export function mountSeaReadability(game: Phaser.Game): void {
   const layer = document.createElement("div");
   layer.className = "sea-readability";
   layer.style.setProperty("--jewel-card-art", `url("${new URL("art/approved-ribbon-card.svg", document.baseURI).href}")`);
   document.getElementById("hud-root")!.appendChild(layer);
+  // Deck planks under an upright phone's hand. First child, so every button stays above it.
+  const floor = document.createElement("div");
+  floor.className = "sea-tall-floor";
+  floor.hidden = true;
+  document.getElementById("hud-root")!.prepend(floor);
   let signature = "";
   game.events.on("poststep", () => {
+    const tall = syncTallBattle(game);
     const items: {info: ReadableInfo; x: number; y: number; choose?: () => void}[] = [];
     const visit = (object: Phaser.GameObjects.GameObject, px = 0, py = 0) => {
       const node = object as Phaser.GameObjects.Container;
@@ -28,19 +35,22 @@ export function mountSeaReadability(game: Phaser.Game): void {
     };
     game.scene.getScenes(true)[0]?.children.list.forEach(child => visit(child));
     const rect = game.canvas.getBoundingClientRect();
-    const next = JSON.stringify([items, rect.width, rect.height, rect.left, rect.top]);
+    const next = JSON.stringify([items, rect.width, rect.height, rect.left, rect.top, tall, window.innerWidth, window.innerHeight]);
     if (next === signature) return;
     signature = next;
     layer.replaceChildren();
     const sx = rect.width / 1000, sy = rect.height / 700;
     const handItems = items.filter(item => item.info.kind === "card");
+    const phone = tall ? tallLayout(rect, handItems.length) : null;
+    floor.hidden = !phone;
+    if (phone) floor.style.top = `${phone.floor}px`;
     if (handItems.length) {
       const usableWidth = Math.min(Math.max(1, Math.min(window.innerWidth - 12, rect.left + 800 * sx) - Math.max(12, rect.left + 20 * sx)), 1120);
       // Keep a five-card footprint even as cards are played; never grow into the action.
       const handSlots = Math.max(5, handItems.length);
       const cardHeight = Math.min(220, (usableWidth - 8 * (handSlots - 1)) / handSlots) * (328 / 224);
       // The stage is painted down to y=494, so the tray never starts below that (no gap over a full hand).
-      const trayTop = Math.min(490, Math.max(440, 700 - (cardHeight + 6 * sy) / sy - 12));
+      const trayTop = phone ? 490 : Math.min(490, Math.max(440, 700 - (cardHeight + 6 * sy) / sy - 12));
       const scene = game.scene.getScenes(true)[0];
       const adjustTray = (object: Phaser.GameObjects.GameObject) => {
         if (object.getData("compactHandTray")) {
@@ -66,14 +76,17 @@ export function mountSeaReadability(game: Phaser.Game): void {
       const handRight = Math.min(window.innerWidth - 12, rect.left + 800 * sx);
       const handWidth = Math.min(Math.max(1, handRight - handLeft), 1120);
       const handSlots = Math.max(5, hand.length);
-      const width = isHand ? Math.min(220, (handWidth - gap * (handSlots - 1)) / handSlots) : info.width * sx;
+      const width = isHand && phone ? phone.width : isHand ? Math.min(220, (handWidth - gap * (handSlots - 1)) / handSlots) : info.width * sx;
       const height = isHand || info.kind === "choice" ? width * (328 / 224) : info.height * sy;
       // Anchor the compact hand to the game, not to empty space below a fitted canvas.
       const top = isHand ? rect.bottom - height - 6 * sy : info.kind === "choice" ? rect.top + y * sy - height / 2 : rect.top+(y-info.height/2)*sy;
       const handIndex = hand.findIndex(item => item.info === info);
       const totalWidth = hand.length * width + (hand.length - 1) * gap;
       const left = isHand ? handLeft + (handWidth - totalWidth) / 2 + handIndex * (width + gap) : rect.left+(x-info.width/2)*sx;
-      el.style.cssText = `left:${left}px;top:${top}px;width:${width}px;height:${height}px;--read-scale:${Math.min(sx, 1.2)};--card-width:${width}px;`;
+      const cell = isHand && phone ? phone.card(handIndex) : { left, top };
+      el.style.cssText = `left:${cell.left}px;top:${cell.top}px;width:${width}px;height:${height}px;--read-scale:${Math.min(sx, 1.2)};--card-width:${width}px;`;
+      // On an upright phone, or over a two-line name, the icons grow upward from just above the name, so they never cover it.
+      if ((phone || info.lift) && info.kind === "intent") { el.style.top = `${rect.top + (y + 24) * sy}px`; el.style.transform = "translateY(-100%)"; }
       if (info.kind === "choice") {
         const cost = document.createElement("b");
         cost.className = "sea-choice-cost";
@@ -166,11 +179,12 @@ export function mountSeaReadability(game: Phaser.Game): void {
     fitRibbonTitles(layer);
     layer.querySelectorAll<HTMLElement>(".sea-readable-card > span, .sea-choice-description").forEach(text => {
       let size = parseFloat(getComputedStyle(text).fontSize);
-      while ((text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1) && size > 9) {
+      while ((text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1) && size > (isTallScreen() || window.innerHeight <= 500 ? 6 : 9)) {
         size -= 0.5;
         text.style.setProperty("font-size", `${size}px`, "important");
       }
     });
+    if (phone) return;
     // A shared baseline and height keep the hand looking like a coherent card row.
     const faces = [...layer.querySelectorAll<HTMLElement>(".sea-readable-card")];
     const rowHeight = Math.max(0, ...faces.map(face => face.offsetHeight));
