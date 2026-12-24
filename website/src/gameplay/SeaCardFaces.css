@@ -1,0 +1,43 @@
+/* Approved card face, 2026-12-23: picture on the top half, dark panel, full-sentence text, type tag. */
+.sea-face-art { position:absolute; left:12.4%; top:18.4%; width:75.2%; height:36.5%; object-fit:cover; image-rendering:pixelated; border-bottom:2px solid #150d1c; box-shadow:0 1px 0 #c99a4a; box-sizing:border-box; pointer-events:none; -webkit-user-drag:none; }
+.sea-has-face { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+.sea-readability .sea-readable-card.sea-has-face > span, .sea-readability .sea-readable-choice.sea-has-face .sea-choice-description {
+  left:12% !important; width:76% !important; top:56.4% !important; height:32% !important;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-family:Georgia,serif; font-weight:400; color:#f6e7c8 !important; text-wrap:balance;
+  font-size:clamp(7px,calc(var(--card-width) * .0914),19px) !important; line-height:1.17 !important;
+}
+.sea-has-face .sea-face-words { display:block; }
+.sea-has-face .sea-face-words b { color:#ffc46b; font-weight:700; }
+.sea-has-face .sea-card-type, .sea-readable-choice.sea-has-face .sea-card-type { bottom:3.3%; font-size:clamp(6.5px,calc(var(--card-width) * .069),13px) !important; }
+.sea-has-face .sea-card-type[data-type=Block] { color:#8fc7ee; }
+.sea-has-face .sea-card-type[data-type=Heal], .sea-has-face .sea-card-type[data-type=Crew] { color:#9fd49a; }
+.sea-has-face .sea-card-type[data-type=Load], .sea-has-face .sea-card-type[data-type=Shot] { color:#e0b36a; }
+.sea-has-face .sea-card-type[data-type=Skill] { color:#d9cbe0; }
+.sea-readable-choice.sea-has-face small { display:none; }
+.sea-readable-card.sea-has-face[data-playable=false] .sea-face-art { filter:saturate(.45) brightness(.62); }
+.sea-readable-card.sea-has-face[data-playable=false] > span { opacity:.72; }
+.sea-card-full { position:fixed; z-index:950; left:50%; top:24%; transform:translateX(-50%); width:min(340px,84vw); box-sizing:border-box; padding:14px 16px; background:#150d1c; border:2px solid #c99a4a; border-radius:8px; box-shadow:0 0 0 2px #150d1c,5px 6px 0 #0b0610; color:#f6e7c8; font:16px/1.4 Georgia,serif; text-align:center; pointer-events:none; }
+.sea-card-full strong { display:block; margin-bottom:6px; font-size:19px; color:#ffc46b; text-shadow:2px 2px 0 #2a1530; }
+.sea-card-full span { white-space:pre-line; }
+/* Shop case and deck list */
+.sea-shop-card .sea-shop-art { width:100%; aspect-ratio:128/76; object-fit:cover; image-rendering:pixelated; border:1px solid #c99a4a; box-sizing:border-box; flex:none; pointer-events:none; }
+.sea-shop-card.sea-shop-faced { width:124px; height:196px; padding:12px 7px 14px; gap:3px; }
+.sea-shop-faced .sea-shop-card-rarity { display:none; }
+.sea-shop-faced .sea-shop-card-desc { -webkit-line-clamp:6; font-size:10.5px; line-height:1.18; }
+.sea-shop-card-desc b, .sea-dcard span b { color:#ffc46b; }
+.sea-dcard .sea-deck-art { display:block; width:100%; aspect-ratio:128/70; object-fit:cover; image-rendering:pixelated; border:1px solid #c99a4a; box-sizing:border-box; margin-bottom:6px; pointer-events:none; }
+@media (max-width:700px) { .sea-shop-card.sea-shop-faced { width:100px; height:182px; } .sea-shop-faced .sea-shop-card-name { font-size:12px; } .sea-shop-faced .sea-shop-card-desc { font-size:9.5px; line-height:1.14; -webkit-line-clamp:9; } }
+.sea-readability .sea-has-face .sea-readable-cost, .sea-readability .sea-has-face .sea-choice-cost { z-index:2; left:2.6%; top:14.9%; width:16%; height:12.4%; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background:linear-gradient(135deg,#9a72b8,#6b4388 45%,#4a2a63) !important; }
+.sea-shop-card.sea-shop-faced { flex:0 1 124px; min-width:0; }
+.sea-dcard .sea-deck-art { height:76px; aspect-ratio:auto; object-fit:cover; }
+@media (max-width:700px) {
+  .sea-shop-cards { gap:6px; padding-left:0; padding-right:0; }
+  .sea-shop-card.sea-shop-faced { flex:1 1 0; width:auto; max-width:100px; height:186px; padding-left:5px; padding-right:5px; }
+  .sea-panel .sea-deck-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 10px; }
+  /* On a phone the keepers stand behind the counter, so they never cover the Gear, prices or services. */
+  .sea-shop .sea-shop-keeper { z-index:1; }
+  .sea-deck-grid .sea-dcard { padding:9px 7px 8px; }
+  .sea-dcard strong { font-size:14px; } .sea-deck-grid .sea-dcard span { font-size:12px; line-height:1.25; }
+}
+.sea-panel .sea-deck-grid { grid-auto-rows:max-content; }

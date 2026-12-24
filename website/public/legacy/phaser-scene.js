@@ -850,7 +850,7 @@ class MainScene extends Phaser.Scene {
       const costBadge = this.add.circle(-cardW/2+16, -cardH/2+16, 12, 0x65422b).setStrokeStyle(1, canPlay ? 0x79512f : 0x87745c);
       const cardRule = this.add.rectangle(0, -cardH/2+cardH*0.68, cardW-20, 1, 0x79512f, 0.45);
       const cardContainer = this.add.container(x, y, [parchment, cardBg, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText]);
-      cardContainer.setData("readableInfo", {kind:"card", name:cardDisplayName(card), text:cardDisplayDesc(card), dtype:cardDtype(card), cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
+      cardContainer.setData("readableInfo", {kind:"card", name:cardDisplayName(card), text:cardDisplayDesc(card), card:card.name, desc:card.desc||"", dtype:cardDtype(card), cost:cc, width:cardW, height:cardH, playable:canPlay, index:i});
       [parchment, cardTrim, costBadge, cardRule, costText, rarityText, nameText, descText].forEach(part => part.setVisible(false));
       if (canPlay){
         cardBg.setInteractive();

@@ -1,5 +1,6 @@
 // House-style full screens: oasis campfire, pause, act intro, end of voyage, crew memory,
 // card removal and deck viewer. Presentation only: every button calls back into the game rules.
+import { cardArt, cardFace, faceText, rich, shortName } from "./SeaCardFaces";
 import "./SeaMenus.css";
 type Card = { name: string; cost: number; desc: string };
 type G = Record<string, unknown>;
@@ -108,7 +109,7 @@ function showVoyageEnd(c: { won: boolean; captain: string; act: number; floor: n
 function showCrewMoment(c: { text: string; cardName: string; crew: string; act: number; go: () => void }): void {
   const el = open("", `<img class="sea-menu-bg dim" src="${url(`art/arenas/event-act${c.act}.png`)}" alt="">
     <div class="sea-panel sea-crew"><small>A memory surfaces</small>${c.crew ? `<div class="sea-crew-frame"><img src="${url(`art/crew/${c.crew}.png`)}" alt=""></div><h1>${esc(c.crew[0].toUpperCase() + c.crew.slice(1))}</h1>` : ""}
-    <p>${esc(c.text)}</p><p class="sea-gain">${esc(c.cardName)} joins your deck.</p><button class="sea-btn primary" data-act="go">Continue</button></div>`);
+    <p>${esc(c.text)}</p><p class="sea-gain">${esc(shortName(c.cardName))} joins your deck.</p><button class="sea-btn primary" data-act="go">Continue</button></div>`);
   on(el, "go", c.go);
 }
 
@@ -119,7 +120,7 @@ function grid(c: DeckCtx, pick: boolean): string {
   for (const k of c.cards) { const s = seen.get(k.name); if (s) s.n++; else seen.set(k.name, { card: k, n: 1 }); }
   const tag = pick ? "button" : "div";
   return `<div class="sea-deck-grid">${[...seen.values()].sort((a, b) => a.card.cost - b.card.cost || a.card.name.localeCompare(b.card.name)).map(({ card, n }) =>
-    `<${tag} class="sea-dcard" data-r="${esc(c.rarity(card))}" data-name="${esc(card.name)}"><i>${card.cost}</i>${n > 1 ? `<em>x${n}</em>` : ""}<strong>${esc(card.name)}</strong><span>${esc(card.desc)}</span></${tag}>`).join("")}</div>`;
+    `<${tag} class="sea-dcard" data-r="${esc(c.rarity(card))}" data-name="${esc(card.name)}"><i>${card.cost}</i>${n > 1 ? `<em>x${n}</em>` : ""}${cardFace(card.name) ? `<img class="sea-deck-art" src="${cardArt(cardFace(card.name)!)}" alt="">` : ""}<strong>${esc(shortName(card.name))}</strong><span>${rich(faceText(card.name, card.desc))}</span></${tag}>`).join("")}</div>`;
 }
 function showRemoval(c: DeckCtx & { act: number; pick: (name: string) => void }): void {
   const el = open("", `<img class="sea-menu-bg dim" src="${url(`art/arenas/event-act${c.act}.png`)}" alt=""><div class="sea-panel sea-deck"><small>Let something go</small><h1>Choose a Card to Remove</h1>${grid(c, true)}</div>`);

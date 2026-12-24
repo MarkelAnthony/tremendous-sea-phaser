@@ -1,0 +1,1352 @@
+{
+"Flame Jab": {
+"name": "Flame Jab",
+"art": "branch-flame-jab.png",
+"text": "Deal *5* damage and apply *2 Enflame*.",
+"kind": "Fire"
+},
+"Cinder Fist": {
+"name": "Cinder Fist",
+"art": "branch-cinder-fist.png",
+"text": "Deal *8* damage. Deals half again as much if the enemy has *Enflame*.",
+"kind": "Blunt"
+},
+"Branch's Resolve": {
+"name": "Branch's Resolve",
+"art": "branch-branch-s-resolve.png",
+"text": "Gain *6 Block*.",
+"kind": "Block"
+},
+"Slow Burn": {
+"name": "Slow Burn",
+"art": "branch-slow-burn.png",
+"text": "Apply *3 Enflame*. Costs *1* more each time you play one this turn.",
+"kind": "Fire"
+},
+"Charred Cross": {
+"name": "Charred Cross",
+"art": "branch-charred-cross.png",
+"text": "Deal *11* damage and apply *2 Enflame*.",
+"kind": "Fire"
+},
+"Reckless Blaze": {
+"name": "Reckless Blaze",
+"art": "branch-reckless-blaze.png",
+"text": "Deal *10* damage. The next attack against you deals double.",
+"kind": "Fire"
+},
+"Scorch Kick": {
+"name": "Scorch Kick",
+"art": "branch-scorch-kick.png",
+"text": "Deal *15* damage. Costs *0* if this is your second Attack this turn.",
+"kind": "Blunt"
+},
+"Blazing Edge": {
+"name": "Blazing Edge",
+"art": "branch-blazing-edge.png",
+"text": "Deal *13* damage and apply *3 Enflame*.",
+"kind": "Slashing"
+},
+"Dark Flame": {
+"name": "Dark Flame",
+"art": "branch-dark-flame.png",
+"text": "Deal *16* damage and detonate the target's *Enflame*.",
+"kind": "Magical"
+},
+"Solar Flare": {
+"name": "Solar Flare",
+"art": "branch-solar-flare.png",
+"text": "Deal *13* damage. If it gets through Block, Stun the enemy.",
+"kind": "Fire"
+},
+"Phoenix Straight": {
+"name": "Phoenix Straight",
+"art": "branch-phoenix-straight.png",
+"text": "Deal *5* damage and apply *2 Enflame*. If this kills, heal for the damage dealt.",
+"kind": "Magical"
+},
+"Wraithfire Bolt": {
+"name": "Wraithfire Bolt",
+"art": "branch-wraithfire-bolt.png",
+"text": "Deal *28* damage. If this kills, gain *3* energy.",
+"kind": "Magical"
+},
+"Wildfire Haymaker": {
+"name": "Wildfire Haymaker",
+"art": "branch-wildfire-haymaker.png",
+"text": "Deal *16* damage and apply *3 Enflame* to all. Costs less after Flame Jab and Charred Cross.",
+"kind": "Fire"
+},
+"Branch's Fury": {
+"name": "Branch's Fury",
+"art": "branch-branch-s-fury.png",
+"text": "Deal *14* damage. If the enemy has *Enflame*, deal *10* more and gain *1* Fire damage this fight.",
+"kind": "Fire"
+},
+"Fireball Candy - Fafnir": {
+"name": "Fafnir",
+"art": "branch-fafnir.png",
+"text": "Deal *20* damage and detonate the target's *Enflame* for double.",
+"kind": "Fire"
+},
+"Emberfy": {
+"name": "Emberfy",
+"art": "branch-emberfy.png",
+"text": "Deal *5* damage and apply *3 Enflame*.",
+"kind": "Fire"
+},
+"Wildfire Lash": {
+"name": "Wildfire Lash",
+"art": "branch-wildfire-lash.png",
+"text": "Deal *3* damage and apply *3 Enflame* to all enemies.",
+"kind": "Fire"
+},
+"Phoenix Fire Storm": {
+"name": "Phoenix Fire Storm",
+"art": "branch-phoenix-fire-storm.png",
+"text": "Deal 11 damage and apply 3 Enflame to all enemies. If it kills, heal for the damage dealt.",
+"kind": "Magical"
+},
+"Fireball Candy - Wildfire": {
+"name": "Wildfire",
+"art": "branch-wildfire.png",
+"text": "Deal *16* damage and apply *5 Enflame* to all enemies. It won't fade for *2* turns.",
+"kind": "Fire"
+},
+"Draft Up": {
+"name": "Draft Up",
+"art": "branch-draft-up.png",
+"text": "Draw *2* cards.",
+"kind": "Skill"
+},
+"Sage's Remedy": {
+"name": "Sage's Remedy",
+"art": "branch-sage-s-remedy.png",
+"text": "Heal *7* HP and remove all your debuffs.",
+"kind": "Crew"
+},
+"Banked Coals": {
+"name": "Banked Coals",
+"art": "branch-banked-coals.png",
+"text": "Remove the target's *Enflame* to gain that much *Block* and draw a card.",
+"kind": "Block"
+},
+"Fuel the Fire": {
+"name": "Fuel the Fire",
+"art": "branch-fuel-the-fire.png",
+"text": "Remove the target's *Enflame* to gain *2* energy.",
+"kind": "Fire"
+},
+"Cinderwall": {
+"name": "Cinderwall",
+"art": "branch-cinderwall.png",
+"text": "Gain *Block* equal to all the *Enflame* on enemies.",
+"kind": "Block"
+},
+"Implode": {
+"name": "Implode",
+"art": "branch-implode.png",
+"text": "Apply *10 Enflame*, then detonate all *Enflame* on the target.",
+"kind": "Fire"
+},
+"Fireball Candy - Eviscerate": {
+"name": "Eviscerate",
+"art": "branch-eviscerate.png",
+"text": "Deal *24* damage to all enemies and detonate their *Enflame*.",
+"kind": "Fire"
+},
+"Rock Candy - Stoneskin": {
+"name": "Stoneskin",
+"art": "branch-stoneskin.png",
+"text": "Negate the next attack this turn.",
+"kind": "Block"
+},
+"Christmas Dinner": {
+"name": "Christmas Dinner",
+"art": "branch-christmas-dinner.png",
+"text": "Gain *2* energy.",
+"kind": "Crew"
+},
+"Fireball Candy - Blood Ignite": {
+"name": "Blood Ignite",
+"art": "branch-blood-ignite.png",
+"text": "Apply *4 Enflame* to yourself. Fire cards deal *2* more damage this fight.",
+"kind": "Power"
+},
+"Fireball Candy - Supernova": {
+"name": "Supernova",
+"art": "branch-supernova.png",
+"text": "Deal *20* damage to all enemies. Apply *5 Enflame* to yourself.",
+"kind": "Fire"
+},
+"Fire Inside": {
+"name": "Fire Inside",
+"art": "branch-fire-inside.png",
+"text": "Draw *3* cards. Apply *3 Enflame* to yourself.",
+"kind": "Skill"
+},
+"Branch Bomb": {
+"name": "Branch Bomb",
+"art": "branch-branch-bomb.png",
+"text": "Deal *3* damage to all enemies for each *Enflame* on you.",
+"kind": "Fire"
+},
+"Nova Guard": {
+"name": "Nova Guard",
+"art": "branch-nova-guard.png",
+"text": "Gain *2 Block* for each *Enflame* on you.",
+"kind": "Block"
+},
+"Fireball Candy - Megaton": {
+"name": "Megaton",
+"art": "branch-megaton.png",
+"text": "Deal *30* damage. Apply *8 Enflame* to yourself.",
+"kind": "Fire"
+},
+"Living Ember": {
+"name": "Living Ember",
+"art": "branch-living-ember.png",
+"text": "Deal *13* damage. Apply *3 Enflame* to yourself.",
+"kind": "Fire"
+},
+"Burn Bomb": {
+"name": "Burn Bomb",
+"art": "branch-burn-bomb.png",
+"text": "Detonate the target's *Enflame*. Gain *1* energy if it hits for *5* or more.",
+"kind": "Fire"
+},
+"Fireball Candy - C4 Trigger": {
+"name": "C4 Trigger",
+"art": "branch-c4-trigger.png",
+"text": "When the target's next turn starts, its *Enflame* detonates for triple.",
+"kind": "Skill"
+},
+"Hot Flash": {
+"name": "Hot Flash",
+"art": "branch-hot-flash.png",
+"text": "Detonate the target's *Enflame*. Half of it lands on another enemy.",
+"kind": "Fire"
+},
+"Fire Spin": {
+"name": "Fire Spin",
+"art": "branch-fire-spin.png",
+"text": "Detonate the target's *Enflame*, then apply the same amount again.",
+"kind": "Fire"
+},
+"Lung Smoke": {
+"name": "Lung Smoke",
+"art": "branch-lung-smoke.png",
+"text": "Deal *5* damage. If the enemy has *Enflame*, apply *Tire*.",
+"kind": "Fire"
+},
+"Wildfire Gambit": {
+"name": "Wildfire Gambit",
+"art": "branch-wildfire-gambit.png",
+"text": "Deal *11* damage. Half the target's *Enflame* spreads to another enemy.",
+"kind": "Fire"
+},
+"Hot Hand": {
+"name": "Hot Hand",
+"art": "branch-hot-hand.png",
+"text": "Deal *13* damage. If the enemy has *Enflame*, Stun it.",
+"kind": "Fire"
+},
+"Suffocate": {
+"name": "Suffocate",
+"art": "branch-suffocate.png",
+"text": "Deal *9* damage. If the enemy has *Enflame*, apply *2 Daze*.",
+"kind": "Fire"
+},
+"Fireball Candy - Phoenix Awakening": {
+"name": "Phoenix Awakening",
+"art": "branch-phoenix-awakening.png",
+"text": "Heal *6* HP. Your Fire cards deal Magical damage for the rest of the fight. *Exhaust*.",
+"kind": "Power"
+},
+"Fireball Candy - Flame On!": {
+"name": "Flame On!",
+"art": "branch-flame-on.png",
+"text": "Enemy *Enflame* burns for more, equal to the *Enflame* on you. *Exhaust*.",
+"kind": "Power"
+},
+"Fireball Candy - Cinderguard": {
+"name": "Cinderguard",
+"art": "branch-cinderguard.png",
+"text": "Each turn, gain *Block* equal to all *Enflame* on enemies. *Exhaust*.",
+"kind": "Power"
+},
+"Thistle's Boom": {
+"name": "Thistle's Boom",
+"art": "branch-thistle-s-boom.png",
+"text": "Double the target's *Enflame*, then detonate it.",
+"kind": "Fire"
+},
+"Willow's Prone Shot": {
+"name": "Willow's Prone Shot",
+"art": "branch-willow-s-prone-shot.png",
+"text": "Deal *12* damage, ignoring Block.",
+"kind": "Fire"
+},
+"Bark Knuckles": {
+"name": "Bark Knuckles",
+"art": "branch-bark-knuckles.png",
+"text": "Deal *9* damage. Gain *Block* equal to the damage that gets through.",
+"kind": "Slashing"
+},
+"Shadowboxing": {
+"name": "Shadowboxing",
+"art": "branch-shadowboxing.png",
+"text": "Deal *10* damage. Your next Attack this turn costs *1* less.",
+"kind": "Magical"
+},
+"Phoenix Ember": {
+"name": "Phoenix Ember",
+"art": "branch-phoenix-ember.png",
+"text": "Deal *4* damage, apply *2 Enflame* and heal *2* HP.",
+"kind": "Magical"
+},
+"Mystic Detonation": {
+"name": "Mystic Detonation",
+"art": "branch-mystic-detonation.png",
+"text": "Detonate all *Enflame* on the target.",
+"kind": "Magical"
+},
+"Phoenix Ward": {
+"name": "Phoenix Ward",
+"art": "branch-phoenix-ward.png",
+"text": "Gain 4 Block and heal 2 HP.",
+"kind": "Block"
+},
+"Phantom Punch": {
+"name": "Phantom Punch",
+"art": "branch-phantom-punch.png",
+"text": "Deal *10* damage, ignoring Block. If this makes *Enchant* surge, it hits twice.",
+"kind": "Magical"
+},
+"Phoenix Cascade": {
+"name": "Phoenix Cascade",
+"art": "branch-phoenix-cascade.png",
+"text": "Deal *8* damage to all enemies and detonate their *Enflame*. Each kill heals you.",
+"kind": "Magical"
+},
+"Phantom Volley": {
+"name": "Phantom Volley",
+"art": "branch-phantom-volley.png",
+"text": "Hit random enemies *3* times for *4*. Each hit applies *1 Enflame*.",
+"kind": "Magical"
+},
+"Smoke Break": {
+"name": "Smoke Break",
+"art": "branch-smoke-break.png",
+"text": "Deal *9* damage and apply *Tire*. If the enemy is already *Tired*, Stun it instead.",
+"kind": "Magical"
+},
+"Phoenix Rebirth": {
+"name": "Phoenix Rebirth",
+"art": "branch-phoenix-rebirth.png",
+"text": "Deal *20* damage. Heal for all the damage dealt.",
+"kind": "Magical"
+},
+"Fireball Candy - Arcane Immolation": {
+"name": "Arcane Immolation",
+"art": "branch-arcane-immolation.png",
+"text": "Deal *13* damage and apply *4 Enflame* to all enemies.",
+"kind": "Magical"
+},
+"Fireball Candy - Phoenix Reckoning": {
+"name": "Phoenix Reckoning",
+"art": "branch-phoenix-reckoning.png",
+"text": "Deal *14* damage and apply *5 Enflame* to all enemies. Then heal *6* HP.",
+"kind": "Magical"
+},
+"Sweet Jab": {
+"name": "Sweet Jab",
+"art": "branch-sweet-jab.png",
+"text": "Deal *3* damage, plus *2* for each Attack you already played this turn.",
+"kind": "Blunt"
+},
+"Jawbreaker": {
+"name": "Jawbreaker",
+"art": "branch-jawbreaker.png",
+"text": "Deal *7* damage. From your third Attack this turn on, apply *1 Daze*.",
+"kind": "Blunt"
+},
+"Clinch": {
+"name": "Clinch",
+"art": "branch-clinch.png",
+"text": "Deal *4* damage and gain *4 Block*. Your next Attack this turn costs *1* less.",
+"kind": "Blunt"
+},
+"Uppercut": {
+"name": "Uppercut",
+"art": "branch-uppercut.png",
+"text": "Deal *10* damage, plus *4* for each Attack you already played this turn.",
+"kind": "Blunt"
+},
+"Repeater Hand": {
+"name": "Repeater Hand",
+"art": "branch-repeater-hand.png",
+"text": "Gain *8 Block*. Your first Attack next turn hits twice.",
+"kind": "Block"
+},
+"Corner Man Thistle": {
+"name": "Corner Man Thistle",
+"art": "branch-corner-man-thistle.png",
+"text": "Draw *2* cards. Your Attacks deal *2* more damage this turn.",
+"kind": "Crew"
+},
+"Rock Candy - Tag Me In": {
+"name": "Tag Me In",
+"art": "branch-tag-me-in.png",
+"text": "Deal *18* damage. From your fourth Attack this turn on, deal triple and Stun.",
+"kind": "Blunt"
+},
+"Fireball Candy - Ember Flurry": {
+"name": "Ember Flurry",
+"art": "branch-ember-flurry.png",
+"text": "Every third Attack each turn applies *3 Enflame* and refunds *1* energy. *Exhaust*.",
+"kind": "Power"
+},
+"Arcane Kindling": {
+"name": "Arcane Kindling",
+"art": "branch-arcane-kindling.png",
+"text": "Deal *6* damage and apply *1 Enflame*.",
+"kind": "Magical"
+},
+"Phoenix Feather": {
+"name": "Phoenix Feather",
+"art": "branch-phoenix-feather.png",
+"text": "Deal *3* damage. If this makes *Enchant* surge, return it to your hand.",
+"kind": "Magical"
+},
+"Wraithfire Conduit": {
+"name": "Wraithfire Conduit",
+"art": "branch-wraithfire-conduit.png",
+"text": "Deal *8* damage to all enemies. Gain *1 Enchant* for each one hit.",
+"kind": "Magical"
+},
+"Heat Check": {
+"name": "Heat Check",
+"art": "branch-heat-check.png",
+"text": "Apply *4 Enflame*. If the enemy already had *6* or more, detonate it.",
+"kind": "Fire"
+},
+"Heat Damage": {
+"name": "Heat Damage",
+"art": "branch-heat-damage.png",
+"text": "Apply *2 Enflame* to all enemies. Any with *5* or more are *Tired*.",
+"kind": "Fire"
+},
+"Smog Cloud": {
+"name": "Smog Cloud",
+"art": "branch-smog-cloud.png",
+"text": "Apply *4 Enflame*. If the enemy already has *8* or more, Stun it instead.",
+"kind": "Fire"
+},
+"Fireball Candy - Smokestack": {
+"name": "Smokestack",
+"art": "branch-smokestack.png",
+"text": "Stun, Tire or Daze an enemy to also apply *3 Enflame* to it. *Exhaust*.",
+"kind": "Power"
+},
+"Basic Slash": {
+"name": "Basic Slash",
+"art": "riley-basic-slash.png",
+"text": "Deal *4* damage and apply *2 Bleed*. Switch to Four Swords.",
+"kind": "Slashing"
+},
+"Guard Up": {
+"name": "Guard Up",
+"art": "riley-guard-up.png",
+"text": "Gain *6 Block*. Switch to Four Swords.",
+"kind": "Block"
+},
+"Whirlwind Focus": {
+"name": "Whirlwind Focus",
+"art": "riley-whirlwind-focus.png",
+"text": "Switch between Four Swords and Fist Blade.",
+"kind": "Stance"
+},
+"One With Entropy - Eclipse": {
+"name": "Eclipse",
+"art": "riley-eclipse.png",
+"text": "Spend all your Clarity and *5* HP to deal at least *38* damage. Can only be played in Entropy.",
+"kind": "Magical"
+},
+"Flicker Cut": {
+"name": "Flicker Cut",
+"art": "riley-flicker-cut.png",
+"text": "Deal *3* damage.",
+"kind": "Slashing"
+},
+"Knuckle Rap": {
+"name": "Knuckle Rap",
+"art": "riley-knuckle-rap.png",
+"text": "Deal *5* damage, or *8* if you have *Block*. Switch to Fist Blade.",
+"kind": "Blunt"
+},
+"Read the Strike": {
+"name": "Read the Strike",
+"art": "riley-read-the-strike.png",
+"text": "Gain *6 Block*, or *12* if the enemy is about to attack.",
+"kind": "Block"
+},
+"Ember Slash": {
+"name": "Ember Slash",
+"art": "riley-ember-slash.png",
+"text": "Deal *6* Fire damage and apply *4 Bleed*.",
+"kind": "Fire"
+},
+"Crippling Strike": {
+"name": "Crippling Strike",
+"art": "riley-crippling-strike.png",
+"text": "Deal *7* damage. If it gets through Block, Stun the enemy.",
+"kind": "Slashing"
+},
+"Purging Blade": {
+"name": "Purging Blade",
+"art": "riley-purging-blade.png",
+"text": "Deal *5* damage. Remove *Tire*, *Daze* and *Enflame* from yourself.",
+"kind": "Slashing"
+},
+"Precision Strike": {
+"name": "Precision Strike",
+"art": "riley-precision-strike.png",
+"text": "Deal *14* damage and gain *Clarity*. If it gets through Block, Stun the enemy.",
+"kind": "Slashing"
+},
+"Blade Dance": {
+"name": "Blade Dance",
+"art": "riley-blade-dance.png",
+"text": "Deal *8* damage and apply *2 Bleed* to all enemies.",
+"kind": "Slashing"
+},
+"Overwhelm": {
+"name": "Overwhelm",
+"art": "riley-overwhelm.png",
+"text": "Deal *24* damage, ignoring Block.",
+"kind": "Slashing"
+},
+"Riff's Fifth Blade": {
+"name": "Riff's Fifth Blade",
+"art": "riley-riff-s-fifth-blade.png",
+"text": "Deal *13* damage. If it lands, gain *1* extra *Clarity*.",
+"kind": "Slashing"
+},
+"Riley's Flourish": {
+"name": "Riley's Flourish",
+"art": "riley-riley-s-flourish.png",
+"text": "Deal *5* damage plus your *Clarity* to all enemies. Gain *1 Clarity* for each one hit.",
+"kind": "Slashing"
+},
+"Four Swords As One": {
+"name": "Four Swords As One",
+"art": "riley-four-swords-as-one.png",
+"text": "Spend all your *Clarity* to deal *5* damage for each.",
+"kind": "Slashing"
+},
+"Embrace the Chaos": {
+"name": "Embrace the Chaos",
+"art": "riley-embrace-the-chaos.png",
+"text": "Lose *3* HP and enter *Entropy*. You keep your *Clarity*.",
+"kind": "Entropy"
+},
+"Consume the Edge": {
+"name": "Consume the Edge",
+"art": "riley-consume-the-edge.png",
+"text": "Spend all *Clarity* to deal *4* damage for each. Another enemy gets *3 Bleed*.",
+"kind": "Slashing"
+},
+"Fourfold Fury": {
+"name": "Fourfold Fury",
+"art": "riley-fourfold-fury.png",
+"text": "Hit *4* times for *4* damage. Each hit applies *2 Bleed*.",
+"kind": "Slashing"
+},
+"Telekinetic Barrage": {
+"name": "Telekinetic Barrage",
+"art": "riley-telekinetic-barrage.png",
+"text": "Hit all enemies twice for *7* damage. Each hit applies *2 Bleed*.",
+"kind": "Slashing"
+},
+"Parry Step": {
+"name": "Parry Step",
+"art": "riley-parry-step.png",
+"text": "Gain *6 Block*. If you are hit, gain *Clarity*.",
+"kind": "Block"
+},
+"Arcane Guard": {
+"name": "Arcane Guard",
+"art": "riley-arcane-guard.png",
+"text": "Gain *5 Block*. If you are hit, deal *3* Magical damage back.",
+"kind": "Block"
+},
+"Retaliate": {
+"name": "Retaliate",
+"art": "riley-retaliate.png",
+"text": "Gain *8 Block*. If you are hit, deal *5* damage back.",
+"kind": "Block"
+},
+"Overwhelming Guard": {
+"name": "Overwhelming Guard",
+"art": "riley-overwhelming-guard.png",
+"text": "Gain *16 Block*.",
+"kind": "Block"
+},
+"Riley's Bulwark": {
+"name": "Riley's Bulwark",
+"art": "riley-riley-s-bulwark.png",
+"text": "Gain *14 Block* and *Clarity* equal to half of it.",
+"kind": "Block"
+},
+"Immovable": {
+"name": "Immovable",
+"art": "riley-immovable.png",
+"text": "Negate the next attack this turn.",
+"kind": "Block"
+},
+"Harmony's Lecture": {
+"name": "Harmony's Lecture",
+"art": "riley-harmony-s-lecture.png",
+"text": "Heal *7* HP and remove all your debuffs.",
+"kind": "Crew"
+},
+"Clear the Mind": {
+"name": "Clear the Mind",
+"art": "riley-clear-the-mind.png",
+"text": "Gain *5 Block*. Remove *Tire*, *Daze* and *Enflame* from yourself.",
+"kind": "Block"
+},
+"Second Breath": {
+"name": "Second Breath",
+"art": "riley-second-breath.png",
+"text": "Gain *1* energy.",
+"kind": "Skill"
+},
+"Iron Perimeter": {
+"name": "Iron Perimeter",
+"art": "riley-iron-perimeter.png",
+"text": "Gain *10 Block*. If it stops a whole hit, remove *1* debuff.",
+"kind": "Block"
+},
+"Clarity's Shield": {
+"name": "Clarity's Shield",
+"art": "riley-clarity-s-shield.png",
+"text": "Spend all your *Clarity* to gain *5 Block* for each.",
+"kind": "Block"
+},
+"Bleeding Edge": {
+"name": "Bleeding Edge",
+"art": "riley-bleeding-edge.png",
+"text": "Deal *10* damage and apply *4 Bleed*. Costs *3* HP outside *Entropy*, where it doubles.",
+"kind": "Slashing"
+},
+"Twin Flame": {
+"name": "Twin Flame",
+"art": "riley-twin-flame.png",
+"text": "Lose *3* HP. Hit twice for *7* damage, doubled in *Entropy*.",
+"kind": "Fire"
+},
+"Cataclysm": {
+"name": "Cataclysm",
+"art": "riley-cataclysm.png",
+"text": "Lose *3* HP. Deal *12* damage to all enemies, doubled in *Entropy*.",
+"kind": "Fire"
+},
+"Moment of Clarity": {
+"name": "Moment of Clarity",
+"art": "riley-moment-of-clarity.png",
+"text": "Lose *10* HP and gain *2 Clarity*.",
+"kind": "Skill"
+},
+"Encore for the Captain": {
+"name": "Encore for the Captain",
+"art": "riley-encore-for-the-captain.png",
+"text": "Drop to *1* HP and lose all *Clarity*. Repeat the last card you played this turn.",
+"kind": "Crew"
+},
+"Amp's Feedback": {
+"name": "Amp's Feedback",
+"art": "riley-amp-s-feedback.png",
+"text": "Spend *4 Clarity*. The next *Entropy* card this turn costs double HP and deals double damage.",
+"kind": "Crew"
+},
+"Phase Strike": {
+"name": "Phase Strike",
+"art": "riley-phase-strike.png",
+"text": "Deal *4* damage, ignoring Block.",
+"kind": "Magical"
+},
+"Belt's Backup": {
+"name": "Belt's Backup",
+"art": "riley-belt-s-backup.png",
+"text": "Gain *10 Block*. If you are hit while blocking, gain *2 Clarity*.",
+"kind": "Block"
+},
+"Arcane Barrage": {
+"name": "Arcane Barrage",
+"art": "riley-arcane-barrage.png",
+"text": "Deal *7* damage and apply *1 Bleed* to all enemies.",
+"kind": "Magical"
+},
+"Chaos Bolt": {
+"name": "Chaos Bolt",
+"art": "riley-chaos-bolt.png",
+"text": "Hit random enemies *3* times for *4* damage.",
+"kind": "Magical"
+},
+"Arcane Focus": {
+"name": "Arcane Focus",
+"art": "riley-arcane-focus.png",
+"text": "Deal *14* damage and heal *3* HP.",
+"kind": "Magical"
+},
+"Spectral Guard": {
+"name": "Spectral Guard",
+"art": "riley-spectral-guard.png",
+"text": "Gain *12 Block* in any stance.",
+"kind": "Block"
+},
+"Piercing Truth": {
+"name": "Piercing Truth",
+"art": "riley-piercing-truth.png",
+"text": "Deal *12* damage. Ignores Block.",
+"kind": "Magical"
+},
+"Arcane Reckoning": {
+"name": "Arcane Reckoning",
+"art": "riley-arcane-reckoning.png",
+"text": "Deal *3* damage plus your *Clarity*.",
+"kind": "Magical"
+},
+"Convergence": {
+"name": "Convergence",
+"art": "riley-convergence.png",
+"text": "Deal *10* damage to all enemies and cash in their *Bleed*.",
+"kind": "Magical"
+},
+"Fraying Edge": {
+"name": "Fraying Edge",
+"art": "riley-fraying-edge.png",
+"text": "Apply *6 Bleed*.",
+"kind": "Slashing"
+},
+"Unraveling": {
+"name": "Unraveling",
+"art": "riley-unraveling.png",
+"text": "Deal *8* damage. If it cashes in *Bleed*, the bonus is doubled.",
+"kind": "Slashing"
+},
+"Clarity in Chaos": {
+"name": "Clarity in Chaos",
+"art": "riley-clarity-in-chaos.png",
+"text": "Deal *9* damage. Costs *1* less if the enemy is *Bleeding*.",
+"kind": "Slashing"
+},
+"Cascading Wound": {
+"name": "Cascading Wound",
+"art": "riley-cascading-wound.png",
+"text": "Deal *8* damage and apply *2 Bleed*. Cashed-in *Bleed* half spreads to another enemy.",
+"kind": "Slashing"
+},
+"Measured Response": {
+"name": "Measured Response",
+"art": "riley-measured-response.png",
+"text": "Gain *8 Block*. If you are hit while blocking, deal your full *Block* back.",
+"kind": "Block"
+},
+"Unshaken": {
+"name": "Unshaken",
+"art": "riley-unshaken.png",
+"text": "Gain *6 Block*, plus *2* for each hit you have blocked this fight.",
+"kind": "Block"
+},
+"Momentum's Edge": {
+"name": "Momentum's Edge",
+"art": "riley-momentum-s-edge.png",
+"text": "Deal *5* damage, plus *1* for each stance switch this fight, up to *8*.",
+"kind": "Slashing"
+},
+"Between Forms": {
+"name": "Between Forms",
+"art": "riley-between-forms.png",
+"text": "Deal *14* damage, ignoring Block. Only right after switching stances.",
+"kind": "Slashing"
+},
+"Clarity's Turn": {
+"name": "Clarity's Turn",
+"art": "riley-clarity-s-turn.png",
+"text": "Lose *5* HP and gain *1 Clarity*. Your next stance switch this turn gives *1* more.",
+"kind": "Skill"
+},
+"Critical Mass": {
+"name": "Critical Mass",
+"art": "riley-critical-mass.png",
+"text": "Needs *8 Clarity*. Spend it all to deal *4* damage for each.",
+"kind": "Slashing"
+},
+"Focused Barrier": {
+"name": "Focused Barrier",
+"art": "riley-focused-barrier.png",
+"text": "Needs *8 Clarity*. Spend it all to gain *3 Block* for each.",
+"kind": "Block"
+},
+"Unbroken Focus": {
+"name": "Unbroken Focus",
+"art": "riley-unbroken-focus.png",
+"text": "Gain *Clarity* in every stance for the rest of the fight. *Exhaust*.",
+"kind": "Power"
+},
+"Above Time": {
+"name": "Above Time",
+"art": "riley-above-time.png",
+"text": "*Entropy* lasts *2* cards instead of *1* for the rest of the fight. *Exhaust*.",
+"kind": "Power"
+},
+"Four Sword Style - Blood Feud": {
+"name": "Blood Feud",
+"art": "riley-blood-feud.png",
+"text": "Your *Bleed* is doubled, but your other damage is halved, all fight. *Exhaust*.",
+"kind": "Power"
+},
+"Fan Chant": {
+"name": "Fan Chant",
+"art": "riley-fan-chant.png",
+"text": "Deal *6* damage. Add an *Echo* of this card to your hand.",
+"kind": "Slashing"
+},
+"Lightstick Combo": {
+"name": "Lightstick Combo",
+"art": "riley-lightstick-combo.png",
+"text": "Deal *3* damage to all enemies.",
+"kind": "Magical"
+},
+"Belt's Bass Solo": {
+"name": "Belt's Bass Solo",
+"art": "riley-belt-s-bass-solo.png",
+"text": "Gain *5 Block* and draw *1* card. Draw *2* if you played an *Echo* this turn.",
+"kind": "Crew"
+},
+"Harmony's Backtrack": {
+"name": "Harmony's Backtrack",
+"art": "riley-harmony-s-backtrack.png",
+"text": "Gain *6 Block*. *Echo* the next card you play this turn.",
+"kind": "Crew"
+},
+"Riff Release": {
+"name": "Riff Release",
+"art": "riley-riff-release.png",
+"text": "Hit *3* times for *4* damage. Hit *2* more times if you played an *Echo* this turn.",
+"kind": "Slashing"
+},
+"Amp to 11": {
+"name": "Amp to 11",
+"art": "riley-amp-to-11.png",
+"text": "Your next Attack this turn is *Echoed* twice.",
+"kind": "Crew"
+},
+"Sold Out Dates": {
+"name": "Sold Out Dates",
+"art": "riley-sold-out-dates.png",
+"text": "Deal *4* damage to all enemies for each card you played this turn.",
+"kind": "Slashing"
+},
+"Popular Demand": {
+"name": "Popular Demand",
+"art": "riley-popular-demand.png",
+"text": "The first card you play each turn is *Echoed*, all fight. *Exhaust*.",
+"kind": "Power"
+},
+"Steady Breath": {
+"name": "Steady Breath",
+"art": "riley-steady-breath.png",
+"text": "Gain *5 Block* and *1 Clarity*.",
+"kind": "Block"
+},
+"Edge of Clarity": {
+"name": "Edge of Clarity",
+"art": "riley-edge-of-clarity.png",
+"text": "Deal *6* damage, plus *1* for every *2 Clarity* you have.",
+"kind": "Slashing"
+},
+"Deep Cut": {
+"name": "Deep Cut",
+"art": "riley-deep-cut.png",
+"text": "Deal *5* damage and apply *3 Bleed*.",
+"kind": "Slashing"
+},
+"Quick Change": {
+"name": "Quick Change",
+"art": "riley-quick-change.png",
+"text": "Switch between Four Swords and Fist Blade. Gain *3 Block*.",
+"kind": "Stance"
+},
+"Golden Hour": {
+"name": "Golden Hour",
+"art": "riley-golden-hour.png",
+"text": "Lose *4* HP. Your next *Entropy* card this fight costs *0*.",
+"kind": "Skill"
+},
+"Crimson Finale": {
+"name": "Crimson Finale",
+"art": "riley-crimson-finale.png",
+"text": "Cash in the enemy's *Bleed* twice.",
+"kind": "Slashing"
+},
+"Choreography": {
+"name": "Choreography",
+"art": "riley-choreography.png",
+"text": "Deal *1* damage to a random enemy whenever you switch stances. *Exhaust*.",
+"kind": "Power"
+},
+"Savage Claw": {
+"name": "Savage Claw",
+"art": "broderick-savage-claw.png",
+"text": "Deal *4* damage, apply *1 Bleed* and heal *2* HP.",
+"kind": "Slashing"
+},
+"Load Bullet": {
+"name": "Load Bullet",
+"art": "broderick-load-bullet.png",
+"text": "Load *2* plain bullets. If your clip is full, they replace the oldest ones.",
+"kind": "Load"
+},
+"Load Flame Bullet": {
+"name": "Load Flame Bullet",
+"art": "broderick-load-flame-bullet.png",
+"text": "Load *2 Fire* bullets. If your clip is full, they replace the oldest ones.",
+"kind": "Load"
+},
+"Rifle Fire": {
+"name": "Rifle Fire",
+"art": "broderick-rifle-fire.png",
+"text": "Fire your last bullet. Hits harder if *Lined Up*. With an empty clip, load a plain bullet instead.",
+"kind": "Shot"
+},
+"Iron Discipline": {
+"name": "Iron Discipline",
+"art": "broderick-iron-discipline.png",
+"text": "Gain *6 Block*.",
+"kind": "Block"
+},
+"Feral Maw": {
+"name": "Feral Maw",
+"art": "broderick-feral-maw.png",
+"text": "Deal *13* damage, apply *1 Bleed* and heal *8* HP.",
+"kind": "Slashing"
+},
+"Rending Claws": {
+"name": "Rending Claws",
+"art": "broderick-rending-claws.png",
+"text": "Hit twice for *7* damage. Each hit applies *1 Bleed*.",
+"kind": "Slashing"
+},
+"Wolf Barrage": {
+"name": "Wolf Barrage",
+"art": "broderick-wolf-barrage.png",
+"text": "Hit random enemies *4* times for *7* damage. Each hit applies *1 Bleed*.",
+"kind": "Slashing"
+},
+"Pounce": {
+"name": "Pounce",
+"art": "broderick-pounce.png",
+"text": "Deal *6* damage and apply *3 Bleed*.",
+"kind": "Slashing"
+},
+"Coordinated Assault": {
+"name": "Coordinated Assault",
+"art": "broderick-coordinated-assault.png",
+"text": "Deal *13* damage. Apply *1 Daze* and *1 Bleed*.",
+"kind": "Slashing"
+},
+"Bite Down": {
+"name": "Bite Down",
+"art": "broderick-bite-down.png",
+"text": "Deal *13* damage and apply *3 Bleed*. If it gets through Block, Stun the enemy.",
+"kind": "Slashing"
+},
+"Double Tap": {
+"name": "Double Tap",
+"art": "broderick-double-tap.png",
+"text": "Fire your last bullet twice. Its extra effect happens once. If it gets through Block, Stun the enemy.",
+"kind": "Shot"
+},
+"Snap Shot": {
+"name": "Snap Shot",
+"art": "broderick-snap-shot.png",
+"text": "Deal *4* damage and apply *2 Enflame*. If the enemy already had *Enflame*, detonate it.",
+"kind": "Fire"
+},
+"Ember Fang": {
+"name": "Ember Fang",
+"art": "broderick-ember-fang.png",
+"text": "Deal *7* damage and apply *2 Enflame*.",
+"kind": "Fire"
+},
+"Trick Shot": {
+"name": "Trick Shot",
+"art": "broderick-trick-shot.png",
+"text": "Fire your last bullet. Another enemy gets *2 Enflame*. With only one enemy, it gets both.",
+"kind": "Shot"
+},
+"Load Magic Bullet": {
+"name": "Load Magic Bullet",
+"art": "broderick-load-magic-bullet.png",
+"text": "Load *2 Magic* bullets. If your clip is full, they replace the oldest ones.",
+"kind": "Load"
+},
+"Steady Aim": {
+"name": "Steady Aim",
+"art": "broderick-steady-aim.png",
+"text": "Load a *Fire* bullet. Your next shot is *Lined Up*.",
+"kind": "Load"
+},
+"Kill Shot": {
+"name": "Kill Shot",
+"art": "broderick-kill-shot.png",
+"text": "Fire your last bullet for *1.5* times its effect, ignoring Block. *Lined Up*: costs *1* less and Stuns. A kill earns *8* Rubees.",
+"kind": "Shot"
+},
+"Bullet Hell": {
+"name": "Bullet Hell",
+"art": "broderick-bullet-hell.png",
+"text": "Fire your last bullet as *4* random hits for *3* damage each.",
+"kind": "Shot"
+},
+"Alpha's Roar": {
+"name": "Alpha's Roar",
+"art": "broderick-alpha-s-roar.png",
+"text": "Deal *18* damage and apply *3 Bleed* to all enemies.",
+"kind": "Slashing"
+},
+"Mag Dump": {
+"name": "Mag Dump",
+"art": "broderick-mag-dump.png",
+"text": "Fire every bullet in your clip, each at a different enemy.",
+"kind": "Shot"
+},
+"Prone Shot": {
+"name": "Prone Shot",
+"art": "broderick-prone-shot.png",
+"text": "Fire your last bullet for *5* times its damage and *3* times its extra effect. A Magic bullet still draws only *1* card.",
+"kind": "Shot"
+},
+"Screaming Candy - Yeller's Wall": {
+"name": "Yeller's Wall",
+"art": "broderick-yeller-s-wall.png",
+"text": "Gain *20 Block*. Apply *Tire* to a random enemy.",
+"kind": "Block"
+},
+"Field Dressing": {
+"name": "Field Dressing",
+"art": "broderick-field-dressing.png",
+"text": "Heal *7* HP and remove all your debuffs.",
+"kind": "Heal"
+},
+"Lassie's Toolkit": {
+"name": "Lassie's Toolkit",
+"art": "broderick-lassie-s-toolkit.png",
+"text": "Draw *1* card, plus *1* for each empty slot in your clip. Gain *1* energy.",
+"kind": "Crew"
+},
+"Moonlit Fury": {
+"name": "Moonlit Fury",
+"art": "broderick-moonlit-fury.png",
+"text": "Deal *10* damage. During *Full Moon*, this deals half again as much and is a *Claw*.",
+"kind": "Slashing"
+},
+"Silver Moon": {
+"name": "Silver Moon",
+"art": "broderick-silver-moon.png",
+"text": "Deal *16* damage. Heal *5* HP, plus *1* for each *Bleed* on the enemy.",
+"kind": "Slashing"
+},
+"Adrenaline": {
+"name": "Adrenaline",
+"art": "broderick-adrenaline.png",
+"text": "Gain *1* energy.",
+"kind": "Skill"
+},
+"Second Wind": {
+"name": "Second Wind",
+"art": "broderick-second-wind.png",
+"text": "Draw *2* cards.",
+"kind": "Skill"
+},
+"Pluto's Shuffle": {
+"name": "Pluto's Shuffle",
+"art": "broderick-pluto-s-shuffle.png",
+"text": "Fire your last bullet, then load a random one. With an empty clip, load a Plain bullet instead of firing.",
+"kind": "Shot"
+},
+"Ricochet Shot": {
+"name": "Ricochet Shot",
+"art": "broderick-ricochet-shot.png",
+"text": "Hit random enemies twice for *3* damage.",
+"kind": "Magical"
+},
+"Ghost Load": {
+"name": "Ghost Load",
+"art": "broderick-ghost-load.png",
+"text": "Deal *4* damage. If you have a *Magic* bullet loaded, draw *1* card.",
+"kind": "Magical"
+},
+"Etherfall": {
+"name": "Etherfall",
+"art": "broderick-etherfall.png",
+"text": "Deal *7* damage and apply *1 Enflame* to all enemies.",
+"kind": "Magical"
+},
+"Arcane Takedown": {
+"name": "Arcane Takedown",
+"art": "broderick-arcane-takedown.png",
+"text": "Deal *11* damage. If it gets through Block, Stun the enemy.",
+"kind": "Magical"
+},
+"Spectral Rounds": {
+"name": "Spectral Rounds",
+"art": "broderick-spectral-rounds.png",
+"text": "Deal *9* damage, ignoring Block.",
+"kind": "Magical"
+},
+"Ether Charm": {
+"name": "Ether Charm",
+"art": "broderick-ether-charm.png",
+"text": "Deal *8* damage. If you have a *Magic* bullet loaded, spend it to deal *5* more.",
+"kind": "Magical"
+},
+"Wraith Barrage": {
+"name": "Wraith Barrage",
+"art": "broderick-wraith-barrage.png",
+"text": "Hit random enemies *4* times for *3* damage.",
+"kind": "Magical"
+},
+"Ether Storm": {
+"name": "Ether Storm",
+"art": "broderick-ether-storm.png",
+"text": "Deal *12* damage to all enemies. Stun each one it hits through Block.",
+"kind": "Magical"
+},
+"Ether Reckoning": {
+"name": "Ether Reckoning",
+"art": "broderick-ether-reckoning.png",
+"text": "Deal *22* damage. If this kills, gain *2* energy.",
+"kind": "Magical"
+},
+"Wolf Candy - Full Moon": {
+"name": "Full Moon",
+"art": "broderick-full-moon.png",
+"text": "Transform into a wolf for the rest of the fight and howl for *8* damage to all enemies. Your bullet cards become *Savage Claw*. Requires an empty clip. *Exhaust*.",
+"kind": "Power"
+},
+"Wolf Candy - Bloodlust Blessing": {
+"name": "Bloodlust Blessing",
+"art": "broderick-bloodlust-blessing.png",
+"text": "All healing you receive is *50%* stronger for the rest of the fight. *Exhaust*.",
+"kind": "Power"
+},
+"Extended Mag": {
+"name": "Extended Mag",
+"art": "broderick-extended-mag.png",
+"text": "Your clip holds *6* bullets instead of *4* for the rest of the fight. *Exhaust*.",
+"kind": "Power"
+},
+"Well Equipped Wolf": {
+"name": "Well Equipped Wolf",
+"art": "broderick-well-equipped-wolf.png",
+"text": "Deal *2* damage and apply *1 Bleed* for each bullet in your clip. You keep the bullets.",
+"kind": "Blunt"
+},
+"Full Chamber": {
+"name": "Full Chamber",
+"art": "broderick-full-chamber.png",
+"text": "Gain *3 Block* for each bullet in your clip. You keep the bullets.",
+"kind": "Block"
+},
+"Ammo Cache": {
+"name": "Ammo Cache",
+"art": "broderick-ammo-cache.png",
+"text": "Draw *1* card for each bullet in your clip, up to *3*. You keep the bullets.",
+"kind": "Skill"
+},
+"Lycan Round": {
+"name": "Lycan Round",
+"art": "broderick-lycan-round.png",
+"text": "Deal *8* damage. During *Full Moon*, also heal *5* HP, and this is a *Claw*.",
+"kind": "Blunt"
+},
+"Werewolf's Ward": {
+"name": "Werewolf's Ward",
+"art": "broderick-werewolf-s-ward.png",
+"text": "Gain *8 Block*, or *14* during *Full Moon*.",
+"kind": "Block"
+},
+"Howling Strike": {
+"name": "Howling Strike",
+"art": "broderick-howling-strike.png",
+"text": "Deal *9* damage. During *Full Moon*, if it gets through Block, Stun the enemy.",
+"kind": "Blunt"
+},
+"Wolf Candy - Lycan Instinct": {
+"name": "Lycan Instinct",
+"art": "broderick-lycan-instinct.png",
+"text": "Deal *5* damage, or *9* if your clip is empty.",
+"kind": "Slashing"
+},
+"Brace": {
+"name": "Brace",
+"art": "broderick-brace.png",
+"text": "Gain *9 Block* and remove all your debuffs.",
+"kind": "Block"
+},
+"Rending Bite": {
+"name": "Rending Bite",
+"art": "broderick-rending-bite.png",
+"text": "Deal *11* damage and apply *1 Bleed*.",
+"kind": "Slashing"
+},
+"Savage Finisher": {
+"name": "Savage Finisher",
+"art": "broderick-savage-finisher.png",
+"text": "Deal *18* damage, or *24* if the enemy is below *30%* HP.",
+"kind": "Slashing"
+},
+"Wolf Candy - Ember Claw": {
+"name": "Ember Claw",
+"art": "broderick-ember-claw.png",
+"text": "Deal *20* damage and apply *3 Enflame*.",
+"kind": "Slashing"
+},
+"Cerberus's Bite": {
+"name": "Cerberus's Bite",
+"art": "broderick-cerberus-s-bite.png",
+"text": "Deal *15* damage and apply *2 Enflame*.",
+"kind": "Slashing"
+},
+"Defensive Stance": {
+"name": "Defensive Stance",
+"art": "broderick-defensive-stance.png",
+"text": "Gain *10 Block*, or *14* if your clip is empty.",
+"kind": "Block"
+},
+"Scrappy's Second Chance": {
+"name": "Scrappy's Second Chance",
+"art": "broderick-scrappy-s-second-chance.png",
+"text": "Deal *8* damage and heal *4* HP.",
+"kind": "Slashing"
+},
+"Iron Hide": {
+"name": "Iron Hide",
+"art": "broderick-iron-hide.png",
+"text": "Gain *12 Block* and remove all your debuffs.",
+"kind": "Block"
+},
+"Field Medic": {
+"name": "Field Medic",
+"art": "broderick-field-medic.png",
+"text": "Heal *12* HP.",
+"kind": "Heal"
+},
+"Retaliation Plating": {
+"name": "Retaliation Plating",
+"art": "broderick-retaliation-plating.png",
+"text": "Gain *7 Block*. If you are hit while blocking, deal *5* damage back.",
+"kind": "Block"
+},
+"Wolf Candy - Thick Fur": {
+"name": "Thick Fur",
+"art": "broderick-thick-fur.png",
+"text": "Gain *6 Block*, or *10* during *Full Moon*.",
+"kind": "Block"
+},
+"Pick Up the Scent": {
+"name": "Pick Up the Scent",
+"art": "broderick-pick-up-the-scent.png",
+"text": "Apply *2 Scent*. Draw *1* card.",
+"kind": "Skill"
+},
+"Scrappy's Ankle Bite": {
+"name": "Scrappy's Ankle Bite",
+"art": "broderick-scrappy-s-ankle-bite.png",
+"text": "Deal *3* damage. Apply *1 Bleed* and *1 Scent*.",
+"kind": "Slashing"
+},
+"Pluto's Fetch": {
+"name": "Pluto's Fetch",
+"art": "broderick-pluto-s-fetch.png",
+"text": "Deal *6* damage and apply *1 Scent*. Return the last card you discarded to your hand.",
+"kind": "Blunt"
+},
+"Lassie's Alarm": {
+"name": "Lassie's Alarm",
+"art": "broderick-lassie-s-alarm.png",
+"text": "Gain *7 Block*. Apply *1 Scent* to all enemies.",
+"kind": "Block"
+},
+"Cerberus's Three Heads": {
+"name": "Cerberus's Three Heads",
+"art": "broderick-cerberus-s-three-heads.png",
+"text": "Hit *3* times for *5* damage. Each hit applies *1 Enflame*. Then apply *1 Scent*. This is a *Claw*.",
+"kind": "Fire"
+},
+"Yeller's Howl": {
+"name": "Yeller's Howl",
+"art": "broderick-yeller-s-howl.png",
+"text": "*Tire* every enemy that has *Scent*.",
+"kind": "Crew"
+},
+"Sic 'Em": {
+"name": "Sic 'Em",
+"art": "broderick-sic-em.png",
+"text": "Spend all the enemy's *Scent*. Deal *6* damage, plus *6* for each *Scent* spent.",
+"kind": "Slashing"
+},
+"Wolf Candy - Pack Leader": {
+"name": "Pack Leader",
+"art": "broderick-pack-leader.png",
+"text": "Whenever you play a crew card this fight, gain *2 Block* and apply *1 Scent* to a random enemy. *Exhaust*.",
+"kind": "Power"
+},
+"Gumball Rounds": {
+"name": "Gumball Rounds",
+"art": "broderick-gumball-rounds.png",
+"text": "Load *3* random bullets.",
+"kind": "Load"
+},
+"Lucky Scope": {
+"name": "Lucky Scope",
+"art": "broderick-lucky-scope.png",
+"text": "Your next shot is *Lined Up*. Draw *1* card.",
+"kind": "Skill"
+},
+"Spectral Reload": {
+"name": "Spectral Reload",
+"art": "broderick-spectral-reload.png",
+"text": "Deal *5* damage. Load a *Magic* bullet.",
+"kind": "Magical"
+},
+"Moonrise": {
+"name": "Moonrise",
+"art": "broderick-moonrise.png",
+"text": "Fire every bullet in your clip, spread across all enemies. If your clip is now empty, draw *1* card.",
+"kind": "Shot"
+},
+"Howl at the Moon": {
+"name": "Howl at the Moon",
+"art": "broderick-howl-at-the-moon.png",
+"text": "Gain *1* energy. During *Full Moon*, also draw *1* card. Needs an empty clip.",
+"kind": "Skill"
+},
+"Gachapon": {
+"name": "Gachapon",
+"art": "broderick-gachapon.png",
+"text": "Fire every bullet in your clip at one enemy. Each Plain bullet also gives *2 Block*.",
+"kind": "Shot"
+},
+"Feeding Frenzy": {
+"name": "Feeding Frenzy",
+"art": "broderick-feeding-frenzy.png",
+"text": "Hit *3* times for *6* damage. Heal *1* HP for each *Bleed* on the enemy. This is a *Claw*.",
+"kind": "Slashing"
+}
+}

@@ -7,13 +7,15 @@ import "./SeaJewelCards.css";
 import "./SeaAmethystCards.css";
 import { isTallScreen, syncTallBattle, tallLayout } from "./SeaTallPhone";
 import { createRibbonTitle, fitRibbonTitles } from "./SeaRibbonTitle";
+import { cardArt, cardFace, faceText, fullWording, holdToRead, plain, preloadFaces, rich, shortName } from "./SeaCardFaces";
 
-interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; cost?: number; width: number; height: number; offsetY?: number; lift?: boolean; playable?: boolean; index?: number; rarity?: string; dtype?: string; status?: Record<string, number | boolean>; armored?: boolean }
+interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; card?: string; desc?: string; cost?: number; width: number; height: number; offsetY?: number; lift?: boolean; playable?: boolean; index?: number; rarity?: string; dtype?: string; status?: Record<string, number | boolean>; armored?: boolean }
 export function mountSeaReadability(game: Phaser.Game): void {
   const layer = document.createElement("div");
   layer.className = "sea-readability";
-  layer.style.setProperty("--jewel-card-art", `url("${new URL("art/approved-ribbon-card.svg", document.baseURI).href}")`);
+  layer.style.setProperty("--jewel-card-art", `url("${new URL("art/ribbon-card-dark.svg", document.baseURI).href}")`);
   document.getElementById("hud-root")!.appendChild(layer);
+  preloadFaces();
   // Deck planks under an upright phone's hand. First child, so every button stays above it.
   const floor = document.createElement("div");
   floor.className = "sea-tall-floor";
@@ -93,15 +95,18 @@ export function mountSeaReadability(game: Phaser.Game): void {
         cost.textContent = String(info.cost ?? 0);
         cost.setAttribute("aria-label", `${info.cost ?? 0} energy`);
         cost.title = `${info.cost ?? 0} energy · ${info.rarity}`;
-        const title = createRibbonTitle(info.name);
+        const title = createRibbonTitle(shortName(info.name));
         const desc = document.createElement("span");
         desc.className = "sea-choice-description";
-        desc.textContent = info.text;
+        const words = faceText(info.name, info.text);
+        paintFace(el, desc, info.name, words);
         const action = document.createElement("small");
         action.textContent = "Add to deck";
         el.append(cost, title, desc, action);
-        appendTypeTag(el, info.dtype);
-        el.setAttribute("aria-label", `Choose ${info.name}. ${info.cost} energy. ${info.text}`);
+        appendTypeTag(el, info.dtype || cardFace(info.name)?.kind);
+        el.setAttribute("aria-label", `Choose ${shortName(info.name)}. ${info.cost} energy. ${plain(words)}`);
+        el.title = fullWording(info.text);
+        holdToRead(el, shortName(info.name), fullWording(info.text));
         el.dataset.rarity = String(info.rarity || "").toLowerCase();
         el.onclick = () => choose?.();
         layer.append(el);
@@ -148,9 +153,11 @@ export function mountSeaReadability(game: Phaser.Game): void {
         layer.append(el);
         continue;
       }
-      const title = createRibbonTitle(info.name);
+      const title = createRibbonTitle(shortName(info.name));
       const desc = document.createElement("span");
-      desc.textContent = info.text;
+      const base = info.card ?? info.name;
+      const words = faceText(base, info.desc ?? info.text, info.text);
+      paintFace(el, desc, base, words);
       el.append(title, desc);
       if (info.kind === "card") {
         const cost = document.createElement("b");
@@ -158,9 +165,10 @@ export function mountSeaReadability(game: Phaser.Game): void {
         cost.textContent = String(info.cost ?? 0);
         cost.setAttribute("aria-label", `${info.cost ?? 0} energy`);
         el.prepend(cost);
-        appendTypeTag(el, info.dtype);
-        el.setAttribute("aria-label", `${info.name}. ${info.cost} energy. ${info.text}${info.playable ? "" : ". Cannot play now"}`);
-        el.title = `${info.name} · ${info.cost} energy\n${info.text}`;
+        appendTypeTag(el, info.dtype || cardFace(base)?.kind);
+        el.setAttribute("aria-label", `${shortName(info.name)}. ${info.cost} energy. ${plain(words)}${info.playable ? "" : ". Cannot play now"}`);
+        el.title = `${shortName(info.name)} · ${info.cost} energy\n${fullWording(info.text)}`;
+        holdToRead(el, shortName(info.name), fullWording(info.text) + typeNote(info.dtype));
         el.dataset.playable = String(info.playable);
         el.onclick = () => { if (info.playable) (window as unknown as {chooseSeaCard: (index: number, shown: string) => void}).chooseSeaCard(info.index!, info.name); };
         const detail = document.createElement("div");
@@ -179,7 +187,9 @@ export function mountSeaReadability(game: Phaser.Game): void {
     fitRibbonTitles(layer);
     layer.querySelectorAll<HTMLElement>(".sea-readable-card > span, .sea-choice-description").forEach(text => {
       let size = parseFloat(getComputedStyle(text).fontSize);
-      while ((text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1) && size > (isTallScreen() || window.innerHeight <= 500 ? 6 : 9)) {
+      const words = text.querySelector<HTMLElement>(".sea-face-words");
+      const spills = () => words ? words.offsetHeight > text.clientHeight || words.scrollWidth > text.clientWidth + 1 : text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1;
+      while (spills() && size > (isTallScreen() || window.innerHeight <= 500 ? 6 : 8.5)) {
         size -= 0.5;
         text.style.setProperty("font-size", `${size}px`, "important");
       }
@@ -195,6 +205,17 @@ export function mountSeaReadability(game: Phaser.Game): void {
   });
 }
 (window as unknown as Record<string, unknown>).mountSeaReadability = mountSeaReadability;
+
+/** Adds the picture and highlighted words; a card without a face keeps the plain text. */
+function paintFace(el: HTMLElement, desc: HTMLElement, name: string, words: string): void {
+  const face = cardFace(name);
+  if (!face) { desc.textContent = plain(words); return; }
+  el.classList.add("sea-has-face");
+  const art = document.createElement("img");
+  art.className = "sea-face-art"; art.alt = ""; art.draggable = false; art.decoding = "sync"; art.src = cardArt(face);
+  el.append(art);
+  desc.innerHTML = `<span class="sea-face-words">${rich(words)}</span>`;
+}
 
 const TYPE_NOTES: Record<string, string> = {
   Magical: "Magical damage builds Enchant. 5 Enchant = +1 energy.",

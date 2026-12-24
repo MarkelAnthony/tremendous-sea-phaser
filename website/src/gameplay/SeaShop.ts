@@ -1,5 +1,6 @@
 // F&J Emporium: a glass display case of cards and gear in a candypunk shop,
 // flanked by its keepers, Flotsam and Jetsam (harmless heralds of Yellow Yonka).
+import { cardArt, cardFace, faceText, fullWording, holdToRead, rich, shortName } from "./SeaCardFaces";
 import "./SeaShop.css";
 import { gearIcon } from "./SeaGearPick";
 type Card = { name: string; desc: string; cost?: number; shopPrice: number };
@@ -45,11 +46,12 @@ export function showShop(c: Ctx): void {
     </div>
     <div class="sea-shop-case">
       <div class="sea-shop-shelf sea-shop-cards">${c.shop.cards.map((card, i) => `
-        <button class="sea-shop-card" data-i="${i}" data-rarity="${esc(c.rarity(card).toLowerCase())}" ${afford(card.shopPrice) ? "" : "data-poor"}>
+        <button class="sea-shop-card${cardFace(card.name) ? " sea-shop-faced" : ""}" data-i="${i}" data-rarity="${esc(c.rarity(card).toLowerCase())}" ${afford(card.shopPrice) ? "" : "data-poor"}>
           <span class="sea-shop-cost">${card.cost ?? 0}</span>
           <span class="sea-shop-card-rarity">${esc(c.rarity(card))}</span>
-          <span class="sea-shop-card-name">${esc(card.name)}</span>
-          <span class="sea-shop-card-desc">${esc(card.desc)}</span>
+          ${cardFace(card.name) ? `<img class="sea-shop-art" src="${cardArt(cardFace(card.name)!)}" alt="">` : ""}
+          <span class="sea-shop-card-name">${esc(shortName(card.name))}</span>
+          <span class="sea-shop-card-desc">${rich(faceText(card.name, card.desc))}</span>
           <span class="sea-shop-tag">${card.shopPrice}</span>
         </button>`).join("") || `<span class="sea-shop-empty">Sold out!</span>`}</div>
       <div class="sea-shop-shelf sea-shop-gear">${c.shop.gear.map((g, i) => `
@@ -63,10 +65,11 @@ export function showShop(c: Ctx): void {
   const say = (w: string, l: string) => { lastLine = JSON.stringify([w, l]); };
   el.querySelectorAll<HTMLButtonElement>(".sea-shop-card").forEach(b => {
     const card = c.shop.cards[Number(b.dataset.i)];
-    b.onmouseenter = () => showShopTip(b, `${card.name} · ${card.cost ?? 0} energy`, card.desc, afford(card.shopPrice) ? `${card.shopPrice} Rubees` : `${card.shopPrice} Rubees · not enough Rubees`);
+    b.onmouseenter = () => showShopTip(b, `${shortName(card.name)} · ${card.cost ?? 0} energy`, fullWording(card.desc), afford(card.shopPrice) ? `${card.shopPrice} Rubees` : `${card.shopPrice} Rubees · not enough Rubees`);
     b.onmouseleave = hideShopTip;
+    holdToRead(b, shortName(card.name), fullWording(card.desc));
     b.onclick = () => { if (!afford(card.shopPrice)) { say("Flotsam", "Ah. Insufficient Rubees. A tragic little equation."); hideShop(); c.buyCard(-1); return; }
-      say("Jetsam", `May ${card.name} serve you sweetly.`); hideShop(); c.buyCard(Number(b.dataset.i)); };
+      say("Jetsam", `May ${shortName(card.name)} serve you sweetly.`); hideShop(); c.buyCard(Number(b.dataset.i)); };
   });
   el.querySelectorAll<HTMLButtonElement>(".sea-shop-item").forEach(b => {
     const g = c.shop.gear[Number(b.dataset.i)];
