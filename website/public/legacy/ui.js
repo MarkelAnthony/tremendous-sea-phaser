@@ -1825,7 +1825,7 @@ function rollReward(fromElite){
   const n = (fromElite && hasRelicHook("eliteRewardBonus")) ? 4 : 3;
   const bonusN = hasRelicHook("abyssalCompass") ? 1 : 0;
   const totalN = n + bonusN;
-  const weights = rarityWeightsFor(fromElite ? "eliteReward" : "commonReward");
+  const weights = cardOfferWeights(fromElite ? "eliteReward" : "commonReward");
   const picked = weightedRarityPick(G.pool, Math.min(totalN, G.pool.length), weights, cardRarity);
   const byRarityForGuarantee = {Uncommon: G.pool.filter(c=>cardRarity(c)==="Uncommon"), Rare: G.pool.filter(c=>cardRarity(c)==="Rare")};
 
@@ -1840,6 +1840,7 @@ function rollReward(fromElite){
     }
   }
 
+  noteCardsOffered(picked);
   return picked;
 }
 function pickReward(idx){
@@ -2322,6 +2323,32 @@ function rarityWeightsFor(context){
   if (context === "shop") return G.act===1 ? {Common:0.40, Uncommon:0.40, Rare:0.16, Djinn:0.04} : {Common:0.28, Uncommon:0.40, Rare:0.24, Djinn:0.08};
   return G.act===1 ? {Common:0.70, Uncommon:0.25, Rare:0.04, Djinn:0.01} : {Common:0.56, Uncommon:0.34, Rare:0.08, Djinn:0.02};
 }
+// ---- Card testing mode (2026-12-24) ----
+// While the game is being built, every card should turn up within a reasonable number of test runs.
+// Rare and Djinn cards are offered a little more often, and cards this browser has been offered least are favoured.
+// Set to false for the finished game, where unlocks and captain levels will decide this instead.
+const CARD_TESTING = true;
+const OFFERED_KEY = "tremendousSeaCardsOffered";
+let cardsOffered = {};
+try { cardsOffered = JSON.parse(localStorage.getItem(OFFERED_KEY)) || {}; } catch(e) {}
+function cardOfferWeights(context){
+  const w = rarityWeightsFor(context); if (!CARD_TESTING) return w;
+  const early = G.act===1;
+  const [Rare, Djinn] = context==="eliteReward" ? (early ? [0.17,0.07] : [0.24,0.10])
+    : context==="shop" ? (early ? [0.20,0.09] : [0.26,0.13]) : (early ? [0.09,0.04] : [0.13,0.06]);
+  return {...w, Rare, Djinn};
+}
+function pickLeastOffered(pool){
+  const weights = pool.map(c => 1 / Math.pow(1 + (cardsOffered[c.name]||0), 2));
+  let roll = Math.random() * weights.reduce((a,b)=>a+b, 0);
+  for (let i=0;i<pool.length;i++){ roll -= weights[i]; if (roll < 0) return pool[i]; }
+  return pool[pool.length-1];
+}
+function noteCardsOffered(cards){
+  if (!CARD_TESTING) return;
+  for (const c of cards) cardsOffered[c.name] = (cardsOffered[c.name]||0) + 1;
+  try { localStorage.setItem(OFFERED_KEY, JSON.stringify(cardsOffered)); } catch(e) {}
+}
 function weightedRarityPick(items, totalN, weights, getRarity){
   const byRarity = {Common:[], Uncommon:[], Rare:[], Djinn:[]};
   for (const it of items){
@@ -2349,7 +2376,7 @@ function weightedRarityPick(items, totalN, weights, getRarity){
     for (const r of fallbackOrders[wantRarity]){
       const pool = byRarity[r].filter(x=>!pickedIds.has(x.id));
       if (pool.length===0) continue;
-      const item = pool[Math.floor(Math.random()*pool.length)];
+      const item = CARD_TESTING && getRarity === cardRarity ? pickLeastOffered(pool) : pool[Math.floor(Math.random()*pool.length)];
       picked.push(item);
       pickedIds.add(item.id);
       placed = true;
@@ -2369,7 +2396,8 @@ function weightedRarityPick(items, totalN, weights, getRarity){
 function rollShopInventory(){
   const captainStarterNames = new Set(G.deck.all.map(c=>c.name));
   const availableCards = G.pool.filter(c => !captainStarterNames.has(c.name) || G.deck.all.filter(x=>x.name===c.name).length < 3);
-  const pickedCards = weightedRarityPick(availableCards, Math.min(4, availableCards.length), rarityWeightsFor("shop"), cardRarity);
+  const pickedCards = weightedRarityPick(availableCards, Math.min(4, availableCards.length), cardOfferWeights("shop"), cardRarity);
+  noteCardsOffered(pickedCards);
   const shopCards = pickedCards.map(c=>({...c, shopPrice: cardPrice(c)}));
 
   const owned = new Set((G.player.relics||[]).map(r=>r.id));
