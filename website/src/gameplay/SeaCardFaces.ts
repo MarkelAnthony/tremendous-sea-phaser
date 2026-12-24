@@ -8,7 +8,7 @@ const faces = FACES as Record<string, CardFace>;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 export function cardFace(name: string | undefined): CardFace | undefined { return name && Object.prototype.hasOwnProperty.call(faces, name) ? faces[name] : undefined; }
-export const cardArt = (f: CardFace) => new URL(`art/cards/${f.art}`, document.baseURI).href;
+export const cardArt = (f: CardFace) => new URL(`art/cards/${f.art}?v=2`, document.baseURI).href;
 export const shortName = (name: string) => cardFace(name)?.name ?? name;
 /** *Numbers and key words* become highlighted text. */
 export const rich = (text: string) => esc(text).replace(/\*(.+?)\*/g, "<b>$1</b>");
@@ -39,6 +39,8 @@ export function faceText(name: string, desc: string, shown = desc): string {
 /** Hold a card on a phone, or hover it, to read the full rules without playing it. */
 export function holdToRead(el: HTMLElement, title: string, body: string): void {
   let timer = 0, held = false;
+  // The game canvas has its own invisible card underneath; keep presses from reaching it, or a hold would also play the card.
+  for (const type of ["mousedown", "mouseup", "touchstart", "touchend", "pointerdown", "pointerup"]) el.addEventListener(type, e => e.stopPropagation());
   const hide = () => { clearTimeout(timer); document.querySelector(".sea-card-full")?.remove(); };
   el.addEventListener("pointerdown", () => {
     held = false; hide();
