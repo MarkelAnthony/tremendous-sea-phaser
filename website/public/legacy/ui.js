@@ -499,11 +499,13 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     render();
     return;
   }
+  let surgedByThisCard = false;
   const isEffectivelyMagical = card.dtype==="Magical" || (isBranch() && G.player.fireToMagical && card.dtype==="Fire");
   if (isEffectivelyMagical && (card.dmg>0 || card.randomHits>0 || card.scaleWithClarity || card.consumeClarityForDamage>0)){
     const surgesBefore = G.combat.enchantSurges || 0;
     const extra = card.enchantPerEnemyHit ? Math.max(0, G.combat.enemies.filter(e=>e.alive).length - 1) : 0;
     grantEnchant(1 + extra);
+    surgedByThisCard = (G.combat.enchantSurges||0) > surgesBefore;
     if (card.returnOnSurge && (G.combat.enchantSurges||0) > surgesBefore && !isRepeatedPlay){
       const di = G.deck.discard.lastIndexOf(card);
       if (di !== -1){ G.deck.discard.splice(di,1); G.deck.hand.push(card); pushLogQuiet(`${card.name} returns to your hand on the surge.`); }
@@ -965,6 +967,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   if (card.clarityHalfBonus && isRiley()) clarityBasedDmg = card.dmg + Math.floor((G.player.clarity||0)/2);
   let hitsMult = 1;
   if (!isRepeatedPlay && G.combat.repeaterReady && card.dmg > 0){ hitsMult = 2; G.combat.repeaterReady = false; pushLogQuiet(`Repeater Hand: ${card.name} hits twice!`); }
+  if (card.twiceOnSurge && surgedByThisCard){ hitsMult *= 2; pushLogQuiet(`Enchant surges through ${card.name}. It hits twice!`); }
   const bonusHits = (card.bonusHitsIfEcho && G.combat.echoPlayedThisTurn) ? card.bonusHitsIfEcho : 0;
   const knockout = !!(card.knockoutAt && G.combat.attacksPlayedThisTurn >= card.knockoutAt);
   // Multi-hit cards apply their Bleed/Enflame per hit inside the hit loop, so the single application below is skipped.
@@ -1196,6 +1199,10 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
           applyTire(t);
           pushLogQuiet(`Moonstone Shard applies Tire.`);
         }
+      }
+      if (card.blockFromDamage && dealt > 0){
+        gainBlock(G.player, dealt);
+        pushLogQuiet(`${card.name} turns ${dealt} damage into Block.`);
       }
       if (card.healPctOfDamage && dealt > 0){
         const healAmt = Math.round(dealt * card.healPctOfDamage);
@@ -3507,6 +3514,10 @@ function resolveNewTargetEffects(card, t, ctx){
     pushLogQuiet(`Heat Check detonates ${amt} Enflame on ${t.name}!`);
     if (isBranch()) addHeat(amt);
   }
+  if (card.tireThenStun){
+    if (t.status.tire > 0){ t.status.stun = true; pushLogQuiet(`${t.name} was already Tired. ${card.name} stuns it!`); smokestackOn(t); }
+    else { applyTire(t); onPlayerAppliedDebuff(t, "tire"); pushLogQuiet(`${t.name} is Tired.`); }
+  }
   if (card.tireIfEnflameAtLeast && t.alive && t.status.enflame >= card.tireIfEnflameAtLeast){ applyTire(t); onPlayerAppliedDebuff(t, "tire"); }
   if (card.smogCloud && t.alive){
     if (ctx.preEnflame >= 8){ t.status.stun = true; pushLogQuiet(`Smog Cloud stuns ${t.name}!`); smokestackOn(t); }
@@ -3573,7 +3584,7 @@ function refreshWolfSprite(){ [700, 1300, 2200].forEach(ms => setTimeout(() => {
 // ============ BRANCH: HEAT + NOVA MIX UP ============
 // 30 burn damage from Enflame ticks on enemies charges Heat; the next punch becomes Nova Mix Up.
 var HEAT_MAX = 30, NOVA_BONUS = 15, NOVA_ENFLAME_MULT = 3;
-const NOVA_PUNCHES = new Set(["Flame Jab","Cinder Fist","Charred Cross","Reckless Blaze","Phoenix Straight","Branch's Fury","Hot Hand","Sweet Jab","Jawbreaker","Clinch","Uppercut","Rock Candy - Tag Me In"]);
+const NOVA_PUNCHES = new Set(["Flame Jab","Cinder Fist","Charred Cross","Reckless Blaze","Phoenix Straight","Branch's Fury","Hot Hand","Sweet Jab","Jawbreaker","Clinch","Uppercut","Rock Candy - Tag Me In","Shadowboxing","Bark Knuckles","Phantom Punch"]);
 function isNovaPunch(card){ return !!card && NOVA_PUNCHES.has(card.name); }
 function addHeat(n){
   const c = G.combat; if (!c || c.novaReady) return;

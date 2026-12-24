@@ -4,8 +4,8 @@ import type { BranchClip } from "./SeaBranchApprovedClips";
 
 /** Approved Phase 4 assignments. Promoted to live gameplay after user release approval. */
 export const BRANCH_PHASE4_CAST = new Set([
-  "Solar Flare", "Arcane Cinder", "Mystic Detonation", "Piercing Hex", "Dark Flame",
-  "Phoenix Rebirth", "Phoenix Cascade", "Wraith's Grasp", "Burn Bomb", "Lung Smoke",
+  "Solar Flare", "Mystic Detonation", "Dark Flame",
+  "Phoenix Rebirth", "Phoenix Cascade", "Smoke Break", "Burn Bomb", "Lung Smoke",
   "Suffocate", "Thistle's Boom", "Willow's Prone Shot",
 ]);
 export const BRANCH_PHASE4_SUPPORT: Readonly<Record<string, BranchClip>> = {

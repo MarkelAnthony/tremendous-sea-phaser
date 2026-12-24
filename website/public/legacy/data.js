@@ -93,16 +93,16 @@ const BRANCH_POOL = [
   // ===== Plain fillers =====
   C("bthb","Thistle's Boom",2,{dmg:0,dtype:"Fire",doubleThenDetonate:true,forceRarity:"Djinn",desc:"★ Double the target's current Enflame stacks, then detonate the total."}),
   C("bwps","Willow's Prone Shot",2,{dmg:12,dtype:"Fire",ignoresBlock:true,forceRarity:"Rare",desc:"Deal 12 dmg, ignores Block."}),
-  C("btwst","Twin Strike",2,{dmg:13,dtype:"Slashing",stun:true,desc:"Deal 13 dmg. Stun if it penetrates Block."}),
-  C("bmwall","Arcane Cinder",2,{dmg:13,dtype:"Magical",desc:"Deal 13 dmg."}),
+  C("btwst","Bark Knuckles",2,{dmg:9,dtype:"Slashing",blockFromDamage:true,desc:"Deal 9 damage. Gain Block equal to the damage that gets through."}),
+  C("bmwall","Shadowboxing",2,{dmg:10,dtype:"Magical",nextAttackDiscount:1,desc:"Deal 10 damage. Your next Attack this turn costs 1 less."}),
   // ===== Magical (Enchant-granting) =====
   C("bme1","Phoenix Ember",1,{dmg:4,dtype:"Magical",enflame:2,heal:2,desc:"Deal 4 dmg. Apply 2 Enflame. Heal 2."}),
   C("bme2","Mystic Detonation",1,{dmg:0,dtype:"Magical",detonate:true,desc:"Detonate all Enflame on target for 1x. No base damage."}),
   C("bme3","Phoenix Ward",1,{block:4,heal:2,desc:"Gain 4 Block. Heal 2."}),
-  C("bme4","Piercing Hex",2,{dmg:12,dtype:"Magical",ignoresBlock:true,desc:"Deal 12 dmg, ignores Block."}),
+  C("bme4","Phantom Punch",2,{dmg:10,dtype:"Magical",ignoresBlock:true,twiceOnSurge:true,desc:"Deal 10 damage, ignoring Block. If this makes Enchant surge, it hits twice."}),
   C("bme5","Phoenix Cascade",2,{dmg:8,dtype:"Magical",aoe:true,detonate:true,healOnKill:true,desc:"Deal 8 dmg to ALL. Detonates Enflame (1x) on any that have it. Heals on kill."}),
   C("bme6","Phantom Volley",2,{dmg:4,dtype:"Magical",randomHits:3,enflame:1,desc:"3 random hits, 4 dmg each. Each hit applies 1 Enflame."}),
-  C("bme7","Wraith's Grasp",2,{dmg:10,dtype:"Magical",stun:true,desc:"Deal 10 dmg. Stun if it penetrates Block."}),
+  C("bme7","Smoke Break",2,{dmg:9,dtype:"Magical",tireThenStun:true,desc:"Deal 9 damage and apply Tire. If the enemy is already Tired, Stun it instead."}),
   C("bme8","Phoenix Rebirth",3,{dmg:20,dtype:"Magical",healPctOfDamage:1.0,desc:"Deal 20 dmg. Heal 100% of damage dealt."}),
   C("bme9","Fireball Candy - Arcane Immolation",3,{dmg:13,dtype:"Magical",enflame:4,aoe:true,desc:"Deal 13 dmg to ALL. Apply 4 Enflame to all."}),
   C("bme10","Fireball Candy - Phoenix Reckoning",3,{dmg:14,dtype:"Magical",enflame:5,aoe:true,heal:6,desc:"★ Deal 14 dmg to ALL. Apply 5 (heavy) Enflame to all. Heal 6 HP."}),
@@ -508,7 +508,7 @@ const ACT3_ELITES = [
 // Uncommon = a rider or build piece, Rare = a payoff, Djinn = build-defining power.
 const RARITY_BY_CAPTAIN = {
   Branch: {
-    Common:["Flame Jab","Phoenix Straight","Emberfy","Wildfire Lash","Draft Up","Lung Smoke","Arcane Cinder","Phoenix Ember","Phoenix Ward","Sweet Jab","Jawbreaker","Clinch","Arcane Kindling","Heat Check"],
+    Common:["Flame Jab","Phoenix Straight","Emberfy","Wildfire Lash","Draft Up","Lung Smoke","Shadowboxing","Phoenix Ember","Phoenix Ward","Sweet Jab","Jawbreaker","Clinch","Arcane Kindling","Heat Check"],
     Rare:["Wraithfire Bolt","Wildfire Haymaker","Branch's Fury","Fireball Candy - Fafnir","Phoenix Fire Storm","Fireball Candy - Wildfire","Rock Candy - Stoneskin","Fireball Candy - Supernova","Fireball Candy - Megaton","Fireball Candy - C4 Trigger","Thistle's Boom","Willow's Prone Shot","Phoenix Rebirth","Fireball Candy - Arcane Immolation","Fireball Candy - Phoenix Reckoning","Rock Candy - Tag Me In","Wraithfire Conduit","Smog Cloud"],
     Djinn:["Fireball Candy - Eviscerate","Fireball Candy - Phoenix Awakening","Fireball Candy - Flame On!","Fireball Candy - Cinderguard","Fireball Candy - Ember Flurry","Fireball Candy - Smokestack"],
   },
