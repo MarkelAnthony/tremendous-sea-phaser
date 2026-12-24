@@ -1015,7 +1015,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (isRiley() && G.player.bloodFeudActive && card.dtype !== undefined){
           baseDmg = baseDmg * 0.5;
         }
-        if (G.combat.attacksPlayedThisTurn===0 && hitNum===1 && hasRelicHook("firstAttackBonus")){
+        if (G.combat.attacksPlayedThisTurn<=1 && hitNum===1 && hasRelicHook("firstAttackBonus")){
           baseDmg += relicVal("firstAttackBonus");
         }
         if (isRiley() && ampDoubleActive) baseDmg *= 2;
@@ -2154,16 +2154,16 @@ function rollEvent(){
   const crewEv = (Math.random() < 0.30) ? rollCrewEvent() : null;
   if (crewEv) return {crew:true, crewData:crewEv, text:crewEv.text, choiceA:crewEv.choiceA, choiceB:crewEv.choiceB, choiceC:null};
   const roll = Math.random();
-  if (roll < 0.10) return {text:"A Taffy-Sealed Letter washes ashore, its message stuck fast inside.", choiceA:"Peel it open (-8 HP, gain minor gear feel)", choiceB:"Toss it back", choiceC:null, effect:"bottle"};
-  if (roll < 0.20) return {text:"Candied Siren's Toll: she'll take a card from your deck, for a price.", choiceA:"Accept (-5% max HP, remove weakest card)", choiceB:"Refuse", choiceC:null, effect:"siren"};
-  if (roll < 0.30) return {text:"Sugarplum Cyclops blocks the path, hoard glittering beside it.", choiceA:"Poke its eye (fight at 75% strength, it starts Dazed)", choiceB:"Steal from its hoard (50% chance: gold+gear feel, no fight / 50% chance: wakes at FULL strength)", choiceC:"Leave it be", effect:"cyclops"};
+  if (roll < 0.10) return {text:"A Taffy-Sealed Letter washes ashore, its message stuck fast inside.", choiceA:"Peel it open (-8 HP, gain Gear)", choiceB:"Toss it back", choiceC:null, effect:"bottle"};
+  if (roll < 0.20) return {text:"Candied Siren's Toll: she'll take a card from your deck, for a price.", choiceA:"Accept (-5% max HP, remove a card of your choice)", choiceB:"Refuse", choiceC:null, effect:"siren"};
+  if (roll < 0.30) return {text:"Sugarplum Cyclops blocks the path, hoard glittering beside it.", choiceA:"Poke its eye (fight it at 75% HP, it starts Dazed)", choiceB:"Steal from its hoard (half the time: gain Gear, half the time: fight it at full strength)", choiceC:"Leave it be", effect:"cyclops"};
   if (roll < 0.40) return {text:"Gambling Gull eyes your coin purse.", choiceA:"Feed it (+3 max HP, -10 Rubees)", choiceB:"Ignore it", choiceC:null, effect:"gull"};
-  if (roll < 0.50) return {text:"A Confection in Yellow. A tattered wrapper printed in a color wrong to look at directly, promising a recipe that cannot be unmade once read.", choiceA:"Read it (-5% max HP, draw a card as if from a common victory)", choiceB:"Burn it unread (heal 5 HP)", choiceC:null, effect:"confection_yellow"};
-  if (roll < 0.60) return {text:"A Rock Candy shard, colored something that isn't a real color, shifts slightly whenever you look away.", choiceA:"Taste it (-5% max HP, draw a card as if from a common victory)", choiceB:"Leave it buried (+12 Rubees)", choiceC:null, effect:"wrong_candy"};
-  if (roll < 0.70) return {text:"A gingerbread house folds back on itself. More house inside than its walls should allow outside.", choiceA:"Go deeper (fight the Gingerbread Man for a real reward)", choiceB:"Leave now (+12 Rubees)", choiceC:null, effect:"gingerbread"};
-  if (roll < 0.80) return {text:"Something ancient sings from beneath the waves. Candy-coated, fish-eyed things surface to listen alongside you.", choiceA:"Offer something (-30 Rubees, guaranteed Gear)", choiceB:"Refuse (fight the Choir's Herald for better Gear)", choiceC:null, effect:"deep_choir"};
+  if (roll < 0.50) return {text:"A Confection in Yellow. A tattered wrapper printed in a color wrong to look at directly, promising a recipe that cannot be unmade once read.", choiceA:"Read it (-5% max HP, choose a new card)", choiceB:"Burn it unread (heal 5 HP)", choiceC:null, effect:"confection_yellow"};
+  if (roll < 0.60) return {text:"A Rock Candy shard, colored something that isn't a real color, shifts slightly whenever you look away.", choiceA:"Taste it (-5% max HP, choose a new card)", choiceB:"Leave it buried (+12 Rubees)", choiceC:null, effect:"wrong_candy"};
+  if (roll < 0.70) return {text:"A gingerbread house folds back on itself. More house inside than its walls should allow outside.", choiceA:"Go deeper (fight the Gingerbread Man, earn Gear)", choiceB:"Leave now (+12 Rubees)", choiceC:null, effect:"gingerbread"};
+  if (roll < 0.80) return {text:"Something ancient sings from beneath the waves. Candy-coated, fish-eyed things surface to listen alongside you.", choiceA:"Offer something (-30 Rubees, gain Gear)", choiceB:"Refuse (fight the Choir's Herald, earn better Gear)", choiceC:null, effect:"deep_choir"};
   if (roll < 0.90) return {text:"A gumdrop, eaten, might show you something vast and asleep beneath the sea. Utterly indifferent to whether you exist at all.", choiceA:"Eat it (-5% max HP, random benefit)", choiceB:"Discard it (+12 Rubees)", choiceC:null, effect:"dreaming_gumdrop"};
-  return {text:"A sigil built from hardened candy shards. Touching it doesn't hurt. But something now knows you touched it.", choiceA:"Accept the mark (Gear, but you start every combat with 10 Enflame from now on)", choiceB:"Destroy it (fight a random Elite for Gear, no lasting cost)", choiceC:null, effect:"sugarcoated_sign"};
+  return {text:"A sigil built from hardened candy shards. Touching it doesn't hurt. But something now knows you touched it.", choiceA:"Accept the mark (gain Gear, start every fight with 10 Enflame from now on)", choiceB:"Destroy it (fight a random Elite, earn Gear)", choiceC:null, effect:"sugarcoated_sign"};
 }
 function renderCrewMoment(){
   const cm = G.pendingCrewMoment;

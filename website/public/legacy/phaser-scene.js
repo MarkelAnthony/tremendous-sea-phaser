@@ -335,6 +335,17 @@ class MainScene extends Phaser.Scene {
 
   drawEventScreen(){
     const ev = G.pendingEvent;
+    if (window.showSeaEvent){
+      this.clearRoot();
+      window.showSeaEvent({ev, act:G.act||1, captain:G.captainKey, hp:G.player.hp, maxHp:G.player.maxHp, rubees:G.rubees, choose:(pick)=>{
+        // Keep the line that tells how it ended, so it can be read instead of vanishing into the log.
+        const said = [], log = pushLogQuiet; pushLogQuiet = (m)=>{ said.push(m); log(m); };
+        window.hideSeaEvent();
+        try { resolveEvent(pick); } finally { pushLogQuiet = log; }
+        if (said.length && G && !G.pendingEvent && !(G.combat && !G.combat.over)) window.showSeaEventEnding(said[0], G.captainKey);
+      }});
+      return;
+    }
     const buttons = [{label:ev.choiceA, onClick:()=>resolveEvent("A")}, {label:ev.choiceB, onClick:()=>resolveEvent("B")}];
     if (ev.choiceC) buttons.push({label:ev.choiceC, onClick:()=>resolveEvent("C")});
     const bgKey = window.seaEventBackdrop?.(this, G.act || 1);

@@ -2,6 +2,7 @@
 // card removal and deck viewer. Presentation only: every button calls back into the game rules.
 import { cardArt, cardFace, faceText, rich, shortName } from "./SeaCardFaces";
 import "./SeaMenus.css";
+import "./SeaEvents";
 type Card = { name: string; cost: number; desc: string };
 type G = Record<string, unknown>;
 const w = window as unknown as Record<string, unknown>;

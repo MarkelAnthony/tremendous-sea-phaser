@@ -1,0 +1,29 @@
+/* Event screens, 2026-12-24: the scene on top, the story and choices below, filling the whole screen. */
+.sea-ev{position:absolute;inset:0;z-index:834;display:flex;flex-direction:column;background:#150d1c;color:#f6ead2;font-family:Georgia,serif;pointer-events:auto;overflow:hidden;animation:sea-ev-in .22s steps(4) both}
+@keyframes sea-ev-in{from{opacity:0}to{opacity:1}}
+.sea-ev-pic{position:relative;flex:0 0 42%;overflow:hidden;border-bottom:3px solid #c99a4a;box-shadow:0 3px 0 #0b0610}
+.sea-ev-place{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;image-rendering:pixelated}
+.sea-ev-place.dim{filter:brightness(.5) saturate(.75)}
+.sea-ev-who{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background-size:800% 100%;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #0b061099);animation:sea-ev-idle 1s steps(8) infinite}
+@keyframes sea-ev-idle{from{background-position-x:0}to{background-position-x:114.2857%}}
+.sea-ev-thing{position:absolute;left:50%;bottom:9%;height:40%;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 0 12px #ffd25a66) drop-shadow(3px 3px 0 #0b0610);animation:sea-ev-bob 2.4s steps(6) infinite alternate}
+@keyframes sea-ev-bob{to{transform:translate(-50%,-6px)}}
+.sea-ev-mirror{position:absolute;left:50%;bottom:7%;height:72%;aspect-ratio:3/4.4;transform:translateX(-50%);overflow:hidden;border:5px solid #c99a4a;border-radius:50%;outline:3px solid #150d1c;background:linear-gradient(135deg,#8fa3b8,#46566e 45%,#9fb4c8 50%,#2c3850)}
+.sea-ev-mirror img{position:absolute;left:50%;bottom:8%;height:62%;transform:translateX(-50%) scaleX(-1);image-rendering:pixelated;filter:brightness(.25)}
+.sea-ev-body{flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto;padding:12px 20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.sea-ev-purse{display:flex;gap:10px;font-size:13px}.sea-ev-purse i{font-style:normal;padding:2px 10px;border:1px solid #8f7a55;border-radius:5px;background:#21142c;color:#ffd9a0}
+.sea-ev h1{margin:0;font:700 clamp(24px,3.6vw,34px)/1.1 Georgia,serif;letter-spacing:1px;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}
+.sea-ev p{margin:0;font-size:clamp(16px,1.9vw,19px);line-height:1.42;text-wrap:pretty}
+.sea-ev:has(.end){z-index:880}
+.sea-ev-body.end{justify-content:center;gap:18px}
+.sea-ev-choices{width:100%;max-width:520px;display:flex;flex-direction:column;gap:9px;margin-top:auto;padding-right:0}
+.sea-ev-body.end .sea-ev-choices{margin-top:0;max-width:260px}
+.sea-ev-choice{cursor:pointer;width:100%;box-sizing:border-box;min-height:48px;padding:8px 14px 9px;border:2px solid #c99a4a;border-radius:8px;background:#21142c;color:#f6ead2;font-family:Georgia,serif;box-shadow:3px 3px 0 #0b0610;transition:transform .1s steps(2)}
+.sea-ev-choice b{display:block;font-size:17px;line-height:1.2}
+.sea-ev-choice span{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 12px;margin-top:3px}
+.sea-ev-choice em{font:italic 14px/1.25 Georgia,serif;color:#e9d9b8}.sea-ev-choice em.good{color:#a6dd93}.sea-ev-choice em.bad{color:#ff9b85}
+.sea-ev-choice.go{background:#713419;border-color:#edb85e;text-align:center}
+.sea-ev-choice:hover,.sea-ev-choice:focus-visible{border-color:#ffd86a;transform:translateY(-2px);outline:none}
+@media (max-width:700px){.sea-ev-body{padding-bottom:70px}.sea-ev:has([data-c=C]) .sea-ev-pic{flex-basis:34%}.sea-ev:has([data-c=C]) .sea-ev-body{gap:7px;padding-top:9px}.sea-ev:has([data-c=C]) .sea-ev-choices{gap:7px}}
+@media (max-height:500px) and (orientation:landscape){.sea-ev{flex-direction:row}.sea-ev-pic{flex-basis:44%;border-bottom:0;border-right:3px solid #c99a4a}.sea-ev-body{padding:10px 60px 12px 16px;gap:6px}.sea-ev p{font-size:14px}.sea-ev-choice{min-height:40px;padding:5px 10px}.sea-ev-choice b{font-size:15px}.sea-ev-choice em{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.sea-ev-who,.sea-ev-thing{animation:none}}
