@@ -221,7 +221,7 @@ const RILEY_POOL = [
   // ---- support for existing builds ----
   C("rnsb","Steady Breath",1,{block:5,clarityGain:1,homeStance:"FourSword",desc:"Gain 5 Block. Generate 1 Clarity."}),
   C("rnec","Edge of Clarity",1,{dmg:6,dtype:"Slashing",homeStance:"FourSword",clarityHalfBonus:true,desc:"Deal 6 dmg, +1 for every 2 Clarity (doesn't consume it)."}),
-  C("rnss","Sour Slash",1,{dmg:5,dtype:"Slashing",bleed:3,desc:"Deal 5 dmg. Apply 3 Bleed."}),
+  C("rnss","Deep Cut",1,{dmg:5,dtype:"Slashing",bleed:3,desc:"Deal 5 dmg. Apply 3 Bleed."}),
   C("rnqc","Quick Change",0,{block:3,stanceSwitchAlways:true,desc:"Switch between Four Sword and Fist Blade. Gain 3 Block."}),
   C("rngh","Golden Hour",1,{hpCost:4,nextEntropyFree:true,desc:"Costs 4 HP. Your next Entropy card this combat costs 0."}),
   C("rncf","Crimson Finale",2,{dtype:"Slashing",crimsonFinale:true,needsTarget:true,desc:"Cash in the target's Bleed twice (deals double its Bleed, then removes it)."}),
@@ -513,7 +513,7 @@ const RARITY_BY_CAPTAIN = {
     Djinn:["Fireball Candy - Eviscerate","Fireball Candy - Phoenix Awakening","Fireball Candy - Flame On!","Fireball Candy - Cinderguard","Fireball Candy - Ember Flurry","Fireball Candy - Smokestack"],
   },
   Riley: {
-    Common:["Purging Blade","Riff's Fifth Blade","Knuckle Rap","Parry Step","Arcane Guard","Clear the Mind","Phase Strike","Spectral Guard","Fraying Edge","Unshaken","Momentum's Edge","Fan Chant","Lightstick Combo","Belt's Bass Solo","Steady Breath","Edge of Clarity","Sour Slash","Quick Change"],
+    Common:["Purging Blade","Riff's Fifth Blade","Knuckle Rap","Parry Step","Arcane Guard","Clear the Mind","Phase Strike","Spectral Guard","Fraying Edge","Unshaken","Momentum's Edge","Fan Chant","Lightstick Combo","Belt's Bass Solo","Steady Breath","Edge of Clarity","Deep Cut","Quick Change"],
     Rare:["Overwhelm","Riley's Flourish","Four Swords As One","Embrace the Chaos","Consume the Edge","Fourfold Fury","Telekinetic Barrage","Riley's Bulwark","Immovable","Clarity's Shield","Cataclysm","Belt's Backup","Convergence","Critical Mass","Amp to 11","Sold Out Dates","Crimson Finale"],
     Djinn:["Encore for the Captain","One With Entropy - Eclipse","Amp's Feedback","Unbroken Focus","Above Time","Four Sword Style - Blood Feud","Popular Demand"],
   },
