@@ -7,6 +7,7 @@ import "./SeaJewelCards.css";
 import "./SeaAmethystCards.css";
 import { isTallScreen, syncTallBattle, tallLayout } from "./SeaTallPhone";
 import { createRibbonTitle, fitRibbonTitles } from "./SeaRibbonTitle";
+import { mountHeatMeter } from "./SeaHeatMeter";
 import { cardArt, cardFace, faceText, fullWording, holdToRead, plain, preloadFaces, rich, shortName } from "./SeaCardFaces";
 
 interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; card?: string; desc?: string; cost?: number; width: number; height: number; offsetY?: number; lift?: boolean; playable?: boolean; index?: number; rarity?: string; dtype?: string; status?: Record<string, number | boolean>; armored?: boolean }
@@ -16,6 +17,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
   layer.style.setProperty("--jewel-card-art", `url("${new URL("art/ribbon-card-dark.svg", document.baseURI).href}")`);
   document.getElementById("hud-root")!.appendChild(layer);
   preloadFaces();
+  mountHeatMeter(game);
   // Deck planks under an upright phone's hand. First child, so every button stays above it.
   const floor = document.createElement("div");
   floor.className = "sea-tall-floor";
@@ -170,6 +172,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
         el.title = `${shortName(info.name)} · ${info.cost} energy\n${fullWording(info.text)}`;
         holdToRead(el, shortName(info.name), fullWording(info.text) + typeNote(info.dtype));
         el.dataset.playable = String(info.playable);
+        el.dataset.nova = String(info.name === "Nova Mix Up");
         el.onclick = () => { if (info.playable) (window as unknown as {chooseSeaCard: (index: number, shown: string) => void}).chooseSeaCard(info.index!, info.name); };
         const detail = document.createElement("div");
         detail.className = "sea-card-inspect";

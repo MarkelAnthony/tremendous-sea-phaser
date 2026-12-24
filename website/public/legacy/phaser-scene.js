@@ -703,8 +703,9 @@ class MainScene extends Phaser.Scene {
       const moon = G.player.fullMoonActive ? (c.wolfTurns>0 ? `  🐺 Wolf form: ${c.wolfTurns} turn${c.wolfTurns>1?"s":""}` : "  🐺 Full Moon") : `  🌙 ${c.moonlight||0}/7`;
       captainInfo = `🔫 ${slots}  💥 ${streak}/4${c.linedUp ? "  ⚡Lined Up" : ""}${moon}`;
     } else if (isBranch()){
-      captainInfo = c.novaReady ? `Branch   ☀ NOVA READY: next punch is Nova Mix Up` : `Branch   ☀ Heat ${c.heat||0}/${typeof HEAT_MAX==="number"?HEAT_MAX:30}`;
+      captainInfo = c.novaReady ? `Branch   ☀ OVERHEAT: next punch is Nova Mix Up` : `Branch   ☀ Heat ${c.heat||0}/${typeof HEAT_MAX==="number"?HEAT_MAX:30}`;
     }
+    if (window.setSeaHeat) window.setSeaHeat(isBranch() ? {heat:c.heat||0, max:HEAT_MAX, ready:!!c.novaReady} : null);
     this.captainInfoText.setText(captainInfo);
 
     // ---- diff against previous snapshot to decide animations ----

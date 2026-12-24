@@ -1,0 +1,16 @@
+.sea-heat { position:absolute; z-index:4; transform:translateY(-50%); box-sizing:border-box; display:flex; align-items:center; gap:7px; padding:4px 8px 5px 6px; background:#150d1cee; border:2px solid #c99a4a; border-radius:6px; box-shadow:0 0 0 2px #150d1c,3px 3px 0 2px #0b0610; font-family:Georgia,serif; color:#f6e7c8; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .25s steps(4),visibility 0s .25s; user-select:none; -webkit-user-select:none; }
+.sea-heat.on { opacity:1; visibility:visible; pointer-events:auto; transition:opacity .12s steps(3); }
+.sea-heat svg { width:21px; flex:none; }
+.sea-heat-body { flex:1; min-width:0; }
+.sea-heat-label { display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:12px; line-height:1.15; white-space:nowrap; }
+.sea-heat-label b { font-size:13px; color:#ffc46b; text-shadow:1px 1px 0 #2a1530; }
+.sea-heat-bar { position:relative; height:9px; margin-top:3px; background:#3a1420; border:1px solid #0b0610; overflow:hidden; }
+.sea-heat-bar i { display:block; height:100%; background:linear-gradient(180deg,#ffd25a 0 25%,#ff8a2e 25% 60%,#d9381e 60%); transition:width .6s steps(10); }
+.sea-heat-bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(16.666% - 1px),#150d1c 0 16.666%); }
+.sea-heat[data-ready=true] { border-color:#ffe27a; animation:sea-nova .8s steps(4) infinite alternate; }
+.sea-heat[data-ready=true] .sea-heat-bar i { background:linear-gradient(180deg,#fff7d0 0 30%,#ffd25a 30% 70%,#ff9a2e 70%); }
+.sea-heat[data-ready=true] .sea-heat-bar::after { display:none; }
+.sea-readable-card[data-nova=true]::before { animation:sea-nova-card .8s steps(4) infinite alternate; }
+@keyframes sea-nova { from { box-shadow:0 0 0 2px #150d1c,0 0 4px 2px #ff7a1e; } to { box-shadow:0 0 0 2px #150d1c,0 0 16px 6px #ffb52e; } }
+@keyframes sea-nova-card { from { filter:drop-shadow(0 0 2px #ff7a1e); } to { filter:drop-shadow(0 0 9px #ffb52e); } }
+@media (prefers-reduced-motion:reduce) { .sea-heat, .sea-readable-card::before { animation:none !important; } }

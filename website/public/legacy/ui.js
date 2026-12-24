@@ -3589,5 +3589,5 @@ function isNovaPunch(card){ return !!card && NOVA_PUNCHES.has(card.name); }
 function addHeat(n){
   const c = G.combat; if (!c || c.novaReady) return;
   c.heat = Math.min(HEAT_MAX, (c.heat||0) + n);
-  if (c.heat >= HEAT_MAX){ c.novaReady = true; pushLogQuiet(`☀ Heat is full! Branch's next punch becomes Nova Mix Up.`); }
+  if (c.heat >= HEAT_MAX){ c.novaReady = true; pushLogQuiet(`☀ Overheat! Branch's next punch becomes Nova Mix Up.`); }
 }
