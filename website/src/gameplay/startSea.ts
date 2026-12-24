@@ -14,6 +14,7 @@ import { mountSeaReadability } from "./SeaReadableCombat";
 import "./SeaReadableCombat.css";
 import { syncTallBattle, tallLayout } from "./SeaTallPhone";
 import { seaButtonStyle } from "./SeaVisualTheme";
+import "./SeaButtons";
 
 /** Keep the handoff's renderer-agnostic rules untouched and load in their original order. */
 export async function startSea(): Promise<void> {

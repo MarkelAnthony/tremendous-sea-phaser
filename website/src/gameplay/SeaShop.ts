@@ -36,13 +36,13 @@ export function showShop(c: Ctx): void {
   el.innerHTML = `
     <img class="sea-shop-bg" src="${art("emporium.png")}" alt="">
     <div class="sea-shop-sign"><small>Heralds of Yellow Yonka</small><h1>F&amp;J Emporium</h1></div>
-    <div class="sea-shop-purse"><span>❤ ${c.hp}/${c.maxHp}</span><span>💰 ${c.rubees} Rubees</span></div>
+    <div class="sea-shop-purse"><span>♥ ${c.hp}/${c.maxHp}</span><span><i></i>${c.rubees} Rubees</span></div>
     <img class="sea-shop-keeper sea-shop-flotsam" src="${art("flotsam.png")}" alt="Flotsam">
     <img class="sea-shop-keeper sea-shop-jetsam" src="${art("jetsam.png")}" alt="Jetsam">
     <div class="sea-shop-bar">
       <button class="sea-shop-service" data-svc="heal" ${afford(c.healPrice) ? "" : "data-poor"}><b>Flotsam’s Patch-Up</b><span>Heal 50% of max HP</span><em>${c.healPrice} Rubees</em></button>
       <div class="sea-shop-line"><b>${esc(who)}:</b> “${esc(line)}”</div>
-      <button class="sea-shop-service" data-svc="remove" ${afford(c.removalPrice) ? "" : "data-poor"}><b>Jetsam’s Blessing</b><span>Remove a card from your deck</span><em>${c.removalPrice} Rubees</em></button>
+      <button class="sea-shop-service" data-svc="remove" ${afford(c.removalPrice) ? "" : "data-poor"}><b>Jetsam’s Blessing</b><span>Remove a card</span><em>${c.removalPrice} Rubees</em></button>
     </div>
     <div class="sea-shop-case">
       <div class="sea-shop-shelf sea-shop-cards">${c.shop.cards.map((card, i) => `

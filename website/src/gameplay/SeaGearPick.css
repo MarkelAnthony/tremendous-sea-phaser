@@ -1,5 +1,5 @@
 .sea-gear{position:absolute;inset:0;z-index:850;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  background:radial-gradient(ellipse at 50% 55%,#150d1c99 0%,#0b0610e6 70%);font-family:Georgia,serif;color:#ffe0a0;pointer-events:auto}
+  background:radial-gradient(circle at 50% 40%,#2a1a33,#0b0610 78%);pointer-events:auto;font-family:Georgia,serif;color:#ffe0a0}
 .sea-gear-head{text-align:center}
 .sea-gear-head small{display:block;font:italic 700 13px Georgia,serif;letter-spacing:5px;text-transform:uppercase;color:#d9c39a}
 .sea-gear-head h1{margin:4px 0 0;font:700 clamp(28px,4vw,44px) Georgia,serif;letter-spacing:3px;color:#ffc46b;text-shadow:3px 3px 0 #2a1530}

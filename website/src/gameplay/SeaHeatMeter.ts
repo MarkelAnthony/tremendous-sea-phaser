@@ -17,7 +17,7 @@ function build(): HTMLElement {
   box.className = "sea-heat";
   box.setAttribute("role", "status");
   box.innerHTML = `${FLAME}<div class="sea-heat-body"><div class="sea-heat-label"><b></b><span></span></div><div class="sea-heat-bar"><i></i></div></div>`;
-  holdToRead(box, "Heat", "Every point of Enflame damage your enemies burn for adds 1 Heat. At 30 you Overheat, and your next punch becomes Nova Mix Up: 15 more damage, plus 3 for each Enflame on the target.");
+  holdToRead(box, "Heat", "Every point of Enflame damage your enemies burn for adds 1 Heat. When it is full you Overheat, and your next punch becomes Nova Mix Up: 15 more damage, plus 3 for each Enflame on the target.");
   box.addEventListener("pointerdown", () => { held = true; });
   window.addEventListener("pointerup", () => { held = false; }, true);
   document.getElementById("hud-root")!.append(box);

@@ -1,0 +1,22 @@
+/* Every button in the game, 2026-12-24: hand-pixelled driftwood planks (docs/ui/buttons.py). Loaded last so it wins.
+   The pictures are set as --sea-ui-* on the page by SeaButtons.ts, so they work on both sites. */
+#hud-root :is(.sea-btn,.sea-ev-choice,.sea-title-btn,.sea-title-back,.sea-shop-leave,.sea-shop-service,.sea-gear-skip,.sea-gear-take,.sea-themed-button,#sea-victory-continue),.sea-eyecatch-panel button,.sea-title-btn,.sea-title-back{
+  --plank:var(--sea-ui-plain);
+  background:none!important;border:0 solid transparent!important;border-radius:0!important;box-shadow:none!important;
+  border-image:var(--plank) 12 28 14 28 fill / 12px 28px 14px 28px round!important;image-rendering:pixelated;
+  color:#ffe9c0!important;text-shadow:2px 2px 0 #1d0f12!important;font-family:Georgia,serif;transition:transform .08s steps(2),filter .08s steps(2)!important}
+#hud-root :is(.sea-btn,.sea-ev-choice):nth-child(even){--plank:var(--sea-ui-plain-b)}
+#hud-root :is(.sea-btn.primary,.sea-title-btn.primary,.sea-ev-choice.go,.sea-shop-leave,.sea-gear-take,.sea-themed-button,#sea-victory-continue),.sea-eyecatch-panel button,.sea-title-btn.primary{--plank:var(--sea-ui-primary)}
+#hud-root .sea-btn.danger{--plank:var(--sea-ui-danger)}
+#hud-root :is(.sea-btn,.sea-title-btn,.sea-title-back,.sea-shop-leave,.sea-gear-skip,#sea-victory-continue),.sea-eyecatch-panel button{padding:13px 38px 15px}
+#hud-root .sea-gear-take{padding:9px 32px 11px}
+#hud-root .sea-shop-service{padding:11px 30px 13px}
+#hud-root .sea-ev-choice{padding:11px 30px 13px}
+#hud-root :is(.sea-btn,.sea-ev-choice,.sea-title-btn,.sea-title-back,.sea-shop-leave,.sea-shop-service:not([data-poor]),.sea-gear-skip,.sea-themed-button,#sea-victory-continue):is(:hover,:focus-visible){filter:brightness(1.16);outline:none}
+#hud-root :is(.sea-btn,.sea-ev-choice,.sea-title-btn,.sea-title-back,.sea-gear-skip,.sea-themed-button,#sea-victory-continue):active{transform:translateY(3px)!important;filter:brightness(.86)}
+#hud-root .sea-shop-service[data-poor]{filter:saturate(.35) brightness(.72)}
+#hud-root .sea-ev-choice em{text-shadow:1px 1px 0 #1d0f12;color:#ffe9c0}#hud-root .sea-ev-choice em.good{color:#c9f0a6}#hud-root .sea-ev-choice em.bad{color:#ffbfa3}
+#hud-root .sea-pause-open{background:var(--sea-ui-hatch) center/44px 44px no-repeat!important;border:0!important;border-radius:0!important;box-shadow:3px 3px 0 #0b0610!important;image-rendering:pixelated;color:transparent!important;font-size:0!important;width:44px;height:44px}
+#hud-root .sea-pause-open:hover{filter:brightness(1.18)}
+@media (max-width:640px){#hud-root .sea-shop-service{padding:9px 20px 11px}}
+@media (prefers-reduced-motion:reduce){#hud-root button{transition:none!important}}

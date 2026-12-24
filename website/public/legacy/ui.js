@@ -34,6 +34,7 @@ function loadSavedGame(){
     });
     if (!parsed || !parsed.captainKey || !CAPTAINS[parsed.captainKey]) return null;
     parsed.cap = CAPTAINS[parsed.captainKey];
+    refreshSavedGear(parsed);
     return parsed;
   } catch(e) { return null; }
 }
@@ -54,7 +55,7 @@ function drawCards(deck, n){
   return out;
 }
 function drawCardsRaw(deck, n){
-  const cap = (typeof G !== "undefined" && G && G.player && typeof hasRelicHook === "function" && hasRelicHook("sugarRushSatchel")) ? 3 : 8;
+  const cap = (typeof G !== "undefined" && G && G.player && typeof hasRelicHook === "function" && hasRelicHook("sugarRushSatchel")) ? 4 : 8;
   for(let i=0;i<n;i++){
     if (deck.hand.length>=cap) break;
     if (deck.draw.length===0){
@@ -306,12 +307,11 @@ function currentCost(card){
   if (isRiley() && card.costLessIfTargetBleeding && G.combat.enemies.some(e=>e.alive && e.status.bleed>0)){
     cost = Math.max(0, cost - card.costLessIfTargetBleeding);
   }
-  if (hasRelicHook("everyFourthCardDiscount") && (((G.combat.cardsPlayedThisTurnCount||0)+1) % 4 === 0)){
-    cost = Math.max(0, cost - 1);
-  }
-  if (card.exhaust && hasRelicHook("powerDiscount")){
-    cost = Math.max(0, cost - 1);
-  }
+  if (hasRelicHook("crackedHourglass") && (((G.combat.cardsPlayedThisTurnCount||0)+1) % 4 === 0)) cost = 0;
+  if (hasRelicHook("fracturedHourglass") && G.combat.switchDiscount) cost = Math.max(0, cost - 1);
+  if (G.combat.freePunches > 0 && isNovaPunch(card)) cost = 0;
+  if (hasRelicHook("utilityJacket") && card.loadBullet && !G.combat.usedJacket) cost = 0;
+  if (hasRelicHook("lycanBloodWine") && G.player.fullMoonActive && card.name === "Savage Claw" && !G.combat.usedBloodWine) cost = 0;
   if (hasRelicHook("sugarRushSatchel") && card.exhaust){
     cost = 0;
   }
@@ -320,7 +320,7 @@ function currentCost(card){
 function affordable(card){
   const dazeMod = G.player.status.rattled>0 ? 1 : 0;
   if (isRiley() && card.locked && G.player.stance !== card.homeStance) return false;
-  if (isBroderick() && card.requiresEmptyClip && G.player.clip.length > 0) return false;
+  if (isBroderick() && card.requiresEmptyClip && G.player.clip.length > 0 && !(card.fullMoonSweep && hasRelicHook("pocketMoon"))) return false;
   if (isRiley() && card.requiresMinClarity && G.player.clarity < card.requiresMinClarity) return false;
   if (isRiley() && card.consumesClarityCost && G.player.clarity < card.consumesClarityCost) return false;
   if (isRiley() && card.requiresSwitchedThisTurn && !G.combat.switchedThisTurn) return false;
@@ -465,19 +465,19 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     if (cost > G.combat.energy) return;
     if (card.name==="Fuel the Fire" && G.combat.fuelDiscountReady) G.combat.fuelDiscountReady = false;
     G.combat.energy -= cost;
+    gearSpendDiscounts(card);
     G.deck.hand.splice(idx,1);
     G.combat.cardsPlayedThisTurnCount = (G.combat.cardsPlayedThisTurnCount||0) + 1;
     if (card.exhaust){
       pushLogQuiet(`${card.name} is exhausted. Removed from the deck for the rest of this combat.`);
-      if (hasRelicHook("sugarRushSatchel")){
-        pushLogQuiet(`The Sugar Rush Satchel refunds ${card.name}'s Rubees cost. It need not be re-purchased.`);
-      }
+      if (isBranch() && hasRelicHook("phoenixCharm")){ addHeat(relicVal("phoenixCharm")); pushLogQuiet(`Phoenix Down Charm turns ${card.name} into ${relicVal("phoenixCharm")} Heat.`); }
     } else {
       G.deck.discard.push(card);
     }
-    if (hasRelicHook("emptyHandDraw") && G.deck.hand.length===0){
-      drawCards(G.deck, 1);
-      pushLogQuiet(`Void-Touched Pearl draws an extra card.`);
+    if (hasRelicHook("voidPearl") && G.deck.hand.length===0 && !G.combat.usedPearl){
+      G.combat.usedPearl = true;
+      drawCards(G.deck, 2);
+      pushLogQuiet(`Void-Touched Pearl draws 2 cards.`);
     }
     G.combat.lastCardName = card.name;
     if (!card.repeatLastCard){
@@ -487,6 +487,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     G.combat.thisTurnCardNames.push(card.name);
     G.combat.resolvingCard = card;
     if (card.dmg>0) G.combat.attacksPlayedThisTurn++;
+    gearNoteCard(card, target);
     onNewCardPlayed(card, target);
   } else {
     pushLogQuiet(`Encore repeats ${card.name}!`);
@@ -529,7 +530,10 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   }
 
   if (isBroderick() && (card.loadBullet || card.consumesBullets)){
+    G.combat.shotCard = card; const wasBurning = !!(card.consumesBullets && target && target.status.enflame > 0), shotsBefore = G.player.clip.length;
     resolveBulletCard(card, target);
+    if (wasBurning && G.player.clip.length < shotsBefore) fireWolfReload();
+    gearAfterAttack(card, target);
     if (card.drawIfClipEmptyAfter && G.player.clip.length === 0){ drawCards(G.deck, card.drawIfClipEmptyAfter); pushLogQuiet(`The clip is empty. ${card.name} draws ${card.drawIfClipEmptyAfter}.`); }
     pushLogQuiet(`You play ${card.name}.`);
     checkCombatEnd();
@@ -540,7 +544,8 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   if (isBroderick() && card.fullMoonSweep){
     G.player.fullMoonActive = true;
     G.player.fullMoonOriginalDeck = G.deck.all.map(c=>({...c}));
-    const bonusBleed = hasRelicHook("lycanBloodWine") ? 1 : 0;
+    const bonusBleed = 0;
+    firePocketMoon();
     const template = G.deck.all.find(c=>c.name==="Savage Claw") || {id:"fmclaw",name:"Savage Claw",cost:1,dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."};
     const finalTemplate = bonusBleed ? {...template, bleed:(template.bleed||0)+bonusBleed} : template;
     const isBulletCard = c => !!(c.loadBullet || c.consumesBullets || c.reloadBullet || c.setLinedUpOnly || c.permanentHealBonus || c.permanentClipSizeBonus || c.fullMoonSweep);
@@ -607,12 +612,8 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     applyEnflame(G.player, card.selfEnflame);
     pushLogQuiet(`You apply ${card.selfEnflame} Enflame to yourself.`);
     if (hasRelicHook("djinnsKindling")){
-      const alive = G.combat.enemies.filter(e=>e.alive);
-      if (alive.length>0){
-        const t = alive[Math.floor(Math.random()*alive.length)];
-        applyEnflame(t, 1);
-        pushLogQuiet(`Djinn's Kindling spreads 1 Enflame to ${t.name}.`);
-      }
+      const t = strongestEnemy();
+      if (t){ applyEnflame(t, card.selfEnflame); pushLogQuiet(`Djinn's Kindling spreads ${card.selfEnflame} Enflame to ${t.name}.`); }
     }
   }
   if (isBranch() && card.permanentFireDmgBonus){
@@ -891,11 +892,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     G.player.stanceBeforeEntropy = G.player.stance;
     switchStance("Entropy");
     G.combat.energy += 2;
-    if (hasRelicHook("chaosBoundLocket") && !G.combat.usedChaosBoundLocket){
-      G.combat.usedChaosBoundLocket = true;
-      G.combat.energy += 1;
-      pushLogQuiet(`Chaos-Bound Locket grants an extra energy.`);
-    }
+    chaosLocketBurst();
     drawSpecificStanceCard("Entropy");
     pushLogQuiet("Riley deliberately embraces the chaos, gaining 2 energy.");
   }
@@ -1015,32 +1012,15 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (isRiley() && G.player.bloodFeudActive && card.dtype !== undefined){
           baseDmg = baseDmg * 0.5;
         }
-        if (G.combat.attacksPlayedThisTurn<=1 && hitNum===1 && hasRelicHook("firstAttackBonus")){
-          baseDmg += relicVal("firstAttackBonus");
-        }
         if (isRiley() && ampDoubleActive) baseDmg *= 2;
-        if (hasRelicHook("sugarbloodCrown")) baseDmg *= 1.4;
         if (card.doubleDmgIfEnflamed && wasEnflamedBefore) baseDmg *= 2;
         if (card.dmgMultIfEnflamed && wasEnflamedBefore) baseDmg *= card.dmgMultIfEnflamed;
-        if (hasRelicHook("bittersweetHeart")) baseDmg += Math.max(0, (G.combat.turn||1) - 1);
-        if (G.player.heartOfAbyss) baseDmg *= 2;
-        if (hasRelicHook("twoFacedToffee")) baseDmg *= 1.25;
-        if (hasRelicHook("killStackDamage")) baseDmg += (G.killStackBonus||0);
+        baseDmg = gearDamage(baseDmg);
         const effectiveDtype = (isBranch() && G.player.fireToMagical && card.dtype==="Fire") ? "Magical" : card.dtype;
         const blockBeforeHit = hitTarget.block || 0;
         // Nova Mix Up adds a flat sun-burst on top of the punch, after the punch's own multipliers.
-        if (G.combat.novaCard === card && hitNum === 1){ const burn = t.status.enflame||0; baseDmg += NOVA_BONUS + NOVA_ENFLAME_MULT * burn; t.status.enflame = 0; G.combat.novaCard = null; pushLogQuiet(`☀ Nova Mix Up burns away ${burn} Enflame for +${NOVA_BONUS + NOVA_ENFLAME_MULT*burn}!`); window.playNovaImpact?.(G.combat.enemies.indexOf(t)); }
-        let dealt = takeDamage(hitTarget, baseDmg, effectiveDtype, card.ignoresBlock);
-        if (hasRelicHook("executeThreshold") && hitTarget.alive && hitTarget.hp <= hitTarget.maxHp*relicVal("executeThreshold")){
-          dealt += hitTarget.hp;
-          hitTarget.hp = 0; hitTarget.alive=false;
-          pushLogQuiet(`The Leviathan's Eye finishes off ${hitTarget.name}!`);
-        }
-        if (hasRelicHook("wishingGumball") && hitTarget.alive && hitTarget.hp <= hitTarget.maxHp*0.20){
-          dealt += hitTarget.hp;
-          hitTarget.hp = 0; hitTarget.alive=false;
-          pushLogQuiet(`The Wishing Gumball finishes off ${hitTarget.name}!`);
-        }
+        if (G.combat.novaCard === card && hitNum === 1){ const burn = t.status.enflame||0; baseDmg += NOVA_BONUS + NOVA_ENFLAME_MULT * burn; t.status.enflame = 0; G.combat.novaCard = null; if (hasRelicHook("hotstreak")) G.combat.freePunches = 2; pushLogQuiet(`☀ Nova Mix Up burns away ${burn} Enflame for +${NOVA_BONUS + NOVA_ENFLAME_MULT*burn}!`); window.playNovaImpact?.(G.combat.enemies.indexOf(t)); }
+        let dealt = gearHit(hitTarget, baseDmg, effectiveDtype, card.ignoresBlock, card);
         totalDealt += dealt;
         if (isRiley() && (G.player.stance === "FourSword" || G.player.unbrokenFocusActive) && dealt > 0){ gainClarity(1, true); }
         // Precision Strike: always generates Clarity when it connects, in any stance, even if Block soaks the hit.
@@ -1049,7 +1029,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         if (isRiley() && card.bonusClarityOnHit && dealt > 0){ gainClarity(card.bonusClarityOnHit, true); }
         if (isBroderick() && (card.isClaw || (card.fullMoonBecomesClaw && G.player.fullMoonActive)) && dealt > 0){
           G.combat.clawCount = (G.combat.clawCount||0)+1;
-          const triggersNow = (G.player.fullMoonActive && WOLF_HEAL_EVERY_HIT) || (G.combat.clawCount % 2 === 0) || (G.combat.clawCount === 1 && hasRelicHook("pocketMoon"));
+          const triggersNow = (G.player.fullMoonActive && WOLF_HEAL_EVERY_HIT) || (G.combat.clawCount % 2 === 0);
           if (triggersNow){
             let healAmt = 3;
             if (G.player.healBonusPct) healAmt = Math.round(healAmt * (1+G.player.healBonusPct));
@@ -1077,18 +1057,11 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
                 if (spreadAmt>0){ applyBleed(t2, spreadAmt); pushLogQuiet(`${t2.name} catches ${spreadAmt} spread Bleed.`); }
               }
             }
-            if (isRiley() && bonus >= 10 && hasRelicHook("crimsonTally")){
-              const others = G.combat.enemies.filter(en=>en.alive && en!==hitTarget);
-              if (others.length>0){
-                const t2 = others[Math.floor(Math.random()*others.length)];
-                applyBleed(t2, 5);
-                pushLogQuiet(`Crimson Tally applies 5 Bleed to ${t2.name}.`);
-              }
-            }
+            crimsonTally(hitTarget, bonus);
           }
         } else if (card.randomHits){
           const bonus = tryCashInBleed(hitTarget, dealt);
-          if (bonus>0){ hitTarget.hp = Math.max(0, hitTarget.hp-bonus); if(hitTarget.hp===0) hitTarget.alive=false; pushLogQuiet(`Bleed cashes in on ${hitTarget.name} for ${bonus}!`); }
+          if (bonus>0){ hitTarget.hp = Math.max(0, hitTarget.hp-bonus); if(hitTarget.hp===0) hitTarget.alive=false; pushLogQuiet(`Bleed cashes in on ${hitTarget.name} for ${bonus}!`); crimsonTally(hitTarget, bonus); }
         }
         if (!t.alive) break;
       }
@@ -1097,28 +1070,18 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       if (card.doubleThenDetonate && t.status.enflame>0){
         t.status.enflame *= 2;
         let bonusTB = t.status.enflame;
-        if (hasRelicHook("cinderglassVial") && !G.combat.usedCinderglassVial){ bonusTB *= 2; G.combat.usedCinderglassVial = true; pushLogQuiet("Cinderglass Vial doubles the detonation!"); }
-        t.hp = Math.max(0, t.hp - bonusTB); t.status.enflame = 0;
+        t.hp = Math.max(0, t.hp - bonusTB); t.status.enflame = 0; ledgerKeeps(t, bonusTB);
         if (t.hp===0) t.alive=false;
         pushLogQuiet(`${card.name} doubles then detonates Enflame on ${t.name} for ${bonusTB}!`);
         if (isBranch()) addHeat(bonusTB);
-        if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonusTB >= 15){
-          G.combat.energy += 2;
-          pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
-        }
         dealt = bonusTB;
       }
       if (card.detonate && t.status.enflame>0){
         let bonus2 = t.status.enflame;
-        if (hasRelicHook("cinderglassVial") && !G.combat.usedCinderglassVial){ bonus2 *= 2; G.combat.usedCinderglassVial = true; pushLogQuiet("Cinderglass Vial doubles the detonation!"); }
-        t.hp = Math.max(0, t.hp - bonus2); t.status.enflame = 0;
+        t.hp = Math.max(0, t.hp - bonus2); t.status.enflame = 0; ledgerKeeps(t, bonus2);
         if (t.hp===0) t.alive=false;
         pushLogQuiet(`${card.name} detonates Enflame on ${t.name} for ${bonus2}!`);
         if (isBranch()) addHeat(bonus2);
-        if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonus2 >= 15){
-          G.combat.energy += 2;
-          pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
-        }
         if (isBranch() && card.detonateEnergyThreshold && bonus2 >= card.detonateEnergyThreshold){
           G.combat.energy += 1;
           pushLogQuiet(`Burn Bomb refunds 1 energy!`);
@@ -1144,15 +1107,10 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       }
       if (card.detonateRate && t.status.enflame>0){
         let bonus3 = t.status.enflame * card.detonateRate;
-        if (hasRelicHook("cinderglassVial") && !G.combat.usedCinderglassVial){ bonus3 *= 2; G.combat.usedCinderglassVial = true; pushLogQuiet("Cinderglass Vial doubles the detonation!"); }
-        t.hp = Math.max(0, t.hp - bonus3); t.status.enflame = 0;
+        const burned = t.status.enflame; t.hp = Math.max(0, t.hp - bonus3); t.status.enflame = 0; ledgerKeeps(t, burned);
         if (t.hp===0) t.alive=false;
         pushLogQuiet(`${card.name} detonates Enflame on ${t.name} for ${bonus3} (${card.detonateRate}x)!`);
         if (isBranch()) addHeat(bonus3);
-        if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonus3 >= 15){
-          G.combat.energy += 2;
-          pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
-        }
       }
       if (card.furyConditional && wasEnflamedBefore){
         t.hp = Math.max(0, t.hp - 10);
@@ -1162,17 +1120,11 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       }
       if (!t.alive){ t.diedEnflamed = t.status.enflame>0;
         if (G.captainKey==="Branch" && (t.status.enflame>0 || t.diedEnflamed)){
-          const healAmt = hasRelicHook("flameBodyTriple") ? 3 : 1;
+          const healAmt = 1;
           healPlayer(healAmt);
         }
         if (hasRelicHook("onKillHeal")){
           healPlayer(relicVal("onKillHeal"));
-        }
-        if (hasRelicHook("statusKillHeal")){
-          healPlayer(relicVal("statusKillHeal"));
-        }
-        if (hasRelicHook("killStackDamage")){
-          G.killStackBonus = (G.killStackBonus||0) + relicVal("killStackDamage");
         }
         if (card.healOnKill){
           healPlayer(dealt);
@@ -1195,10 +1147,6 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
         t.status.stun = true;
         pushLogQuiet(`${t.name} is stunned!`);
         smokestackOn(t);
-        if (hasRelicHook("stunAppliesTire")){
-          applyTire(t);
-          pushLogQuiet(`Moonstone Shard applies Tire.`);
-        }
       }
       if (card.blockFromDamage && dealt > 0){
         gainBlock(G.player, dealt);
@@ -1211,12 +1159,6 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       }
     }
     if (card.enflame){
-      if (hasRelicHook("krakensTooth") && t.status.enflame > 0){
-        const bonus = t.status.enflame;
-        t.hp = Math.max(0, t.hp - bonus);
-        if (t.hp===0) t.alive=false;
-        pushLogQuiet(`Kraken's Tooth deals ${bonus} bonus damage for re-Enflaming!`);
-      }
       if (!multiHit) applyEnflame(t, Math.max(1, Math.round(card.enflame * stanceMult)));
       if (hasRelicHook("instantFirstTick")){
         const tick = Math.round(t.status.enflame * (1+relicVal("tickDamageBonus")));
@@ -1241,6 +1183,11 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     }
     if (card.bleed && !multiHit){
       applyBleed(t, Math.max(1, Math.round(card.bleed * stanceMult * (isRiley() && G.player.bloodFeudActive ? 2 : 1))));
+      if (hasRelicHook("instantFirstTick") && t.alive){
+        const tick = Math.max(1, Math.round(1 + relicVal("tickDamageBonus")));
+        t.hp = Math.max(0, t.hp - tick); if (t.hp===0) t.alive = false;
+        pushLogQuiet(`Witch-Light Lantern draws ${tick} damage from the fresh Bleed.`);
+      }
       onPlayerAppliedDebuff(t, "bleed");
     }
     if (card.bleedSecondTarget && aliveEnemies.length > 1){
@@ -1256,26 +1203,19 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
     if (card.daze && (!card.requiresTargetEnflamed || t.status.enflame>0)){
       applyDaze(t, card.daze===true ? 1 : card.daze);
       onPlayerAppliedDebuff(t, "daze");
-      if (hasRelicHook("dazeApplyBlock")){
-        gainBlock(G.player, relicVal("dazeApplyBlock"));
-      }
     }
     if (card.dazeSelf){ applyDaze(G.player); pushLogQuiet(`You are Dazed.`); }
     resolveNewTargetEffects(card, t, {preEnflame, preBleed, knockout});
     if (card.selfDetonate && t.status.enflame > 0){
       const total = t.status.enflame;
       let dealt2 = takeDamage(t, total, card.dtype, false);
-      t.status.enflame = 0;
+      t.status.enflame = 0; ledgerKeeps(t, total);
       if (!t.alive){
         t.diedEnflamed = true;
         if (G.captainKey==="Branch") healPlayer(1);
       }
       pushLogQuiet(`${card.name} detonates ${total} Enflame on ${t.name}!`);
       if (isBranch()) addHeat(total);
-      if (isBranch() && hasRelicHook("bigDetonateEnergy") && total >= 15){
-        G.combat.energy += 2;
-        pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
-      }
     }
   }
 
@@ -1292,6 +1232,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
   }
 
   pushLogQuiet(`You play ${card.name}.`);
+  gearAfterAttack(card, target);
   if (ampDoubleActive){
     G.combat.nextEntropyCardDoubled = false;
   }
@@ -1314,7 +1255,10 @@ function endTurn(){
   if (!G.combat || G.combat.phase!=="player") return;
   G.combat.pendingCardIdx = null; // a card waiting for a target does not carry into the next hand
   G.deck.hand = G.deck.hand.filter(c => !c.echo);
+  const twine = hasRelicHook("saltedTwine") ? G.deck.hand.pop() : null;
   discardHand(G.deck);
+  if (twine) G.deck.hand.push(twine);
+  gearEndTurn();
   G.player.status.noAttack = false;
   G.player.status.noHeal = false;
   G.player.status.noBlock = false;
@@ -1341,14 +1285,10 @@ function resolveEnemyPhase(){
       const bonus = e.status.enflame * (e.c4Mult||3);
       e.hp = Math.max(0, e.hp - bonus);
       if (e.hp===0) e.alive=false;
-      e.status.enflame = 0;
+      const kept = e.status.enflame; e.status.enflame = 0; ledgerKeeps(e, kept);
       e.c4Marked = false;
       pushLogQuiet(`${e.name}'s marked Enflame detonates for ${bonus}!`);
       if (isBranch()) addHeat(bonus);
-      if (isBranch() && hasRelicHook("bigDetonateEnergy") && bonus >= 15){
-        G.combat.energy += 2;
-        pushLogQuiet(`Hotstreak Gumball grants 2 energy from the blast!`);
-      }
       startOfTurnTicks(e, pushLogQuiet); // still tick tire/daze/etc, enflame already cleared above
       continue;
     }
@@ -1376,32 +1316,15 @@ function resolveEnemyPhase(){
     const hpBefore = G.player.hp;
     const blockBefore = G.player.block;
     let incomingMult = 1;
-    if (hasRelicHook("rockCandyCurse")) incomingMult *= 1.5;
     if (hasRelicHook("twoFacedToffee")) incomingMult *= 1.25;
-    if (!G.combat.firstHitTakenThisCombat && hasRelicHook("firstHitReduction")){
-      incomingMult *= (1 - relicVal("firstHitReduction"));
-      G.combat.firstHitTakenThisCombat = true;
-    }
+    const debuffsBefore = gearDebuffs();
     enemyTurn(e, G.player, c.enemies, c.immovableCharge, G.captainKey, pushLogQuiet, hasRelicHook("chipReduction"), incomingMult);
-    if (blockBefore === 0 && hpBefore > G.player.hp && hasRelicHook("zeroBlockPunish") && e.alive){
-      const bonus = relicVal("zeroBlockPunish");
-      e.hp = Math.max(0, e.hp - bonus); if(e.hp===0) e.alive=false;
-      pushLogQuiet(`Snarled Netting deals ${bonus} damage to ${e.name}.`);
-    }
+    gearAfterEnemy(e, debuffsBefore);
     const blockConsumed = blockBefore - G.player.block;
     const hpLost = hpBefore - G.player.hp;
     const wasAttacked = (blockConsumed > 0 || hpLost > 0);
     const tookNoHpDamage = hpLost === 0 && wasAttacked;
-    if (hasRelicHook("autoCleanseRattled") && !G.combat.usedAutoCleanseRattled && G.player.status.rattled > 0){
-      G.player.status.rattled = 0;
-      G.combat.usedAutoCleanseRattled = true;
-      pushLogQuiet(`Salt-Crusted Bandana cleanses Rattled.`);
-    }
-    if (hasRelicHook("firstLowHpHeal") && !G.combat.usedFirstLowHpHeal && G.player.alive && G.player.hp <= G.player.maxHp*0.5 && hpBefore > G.player.maxHp*0.5){
-      G.combat.usedFirstLowHpHeal = true;
-      const actualHeal5 = healPlayer(relicVal("firstLowHpHeal"));
-      pushLogQuiet(`Moldy Hardtack heals ${actualHeal5} HP.`);
-    }
+    if (wasAttacked && hasRelicHook("netting") && !c.usedNetting && e.alive){ c.usedNetting = true; applyTire(e); pushLogQuiet(`Snarled Netting tangles ${e.name}. It is Tired.`); }
     if (isRiley() && blockConsumed > 0){
       G.combat.hitsBlockedThisCombat = (G.combat.hitsBlockedThisCombat||0) + 1;
       if (G.combat.pendingBlockClarityBonus){
@@ -1455,6 +1378,7 @@ function resolveEnemyPhase(){
   c.phase = "player";
   c.energy = (isRiley() && G.player.stance === "Entropy") ? 5 : 3;
   if (hasRelicHook("candyCornCrown")) c.energy += 2;
+  gearStartTurn();
   if (G.player.status.energyDrain > 0){
     const drainAmt = Math.min(c.energy, G.player.status.energyDrain);
     c.energy -= drainAmt;
@@ -1462,7 +1386,6 @@ function resolveEnemyPhase(){
     G.player.status.energyDrain = 0;
   }
   c.cardsPlayedThisTurnCount = 0;
-  c.usedFirstDebuffReduction = c.usedFirstDebuffReduction || false;
   if (isRiley() && G.player.stance === "Entropy" && !G.deck.hand.some(hc=>hc.homeStance==="Entropy")){
     drawSpecificStanceCard("Entropy");
   }
@@ -1480,7 +1403,6 @@ function resolveEnemyPhase(){
   c.repeaterReady = !!c.repeaterQueued; c.repeaterQueued = false;
   if (isBroderick() && c.wolfTurns > 0){ c.wolfTurns--; if (c.wolfTurns === 0) leaveWolfForm(); }
   c.usedFirstBlockThisTurn = false;
-  const endedLastTurnEmptyHand = G.deck.hand.length === 0;
   G.player.block = 0; // block resets at start of player's own turn
   if (isBranch() && G.player.cinderguardActive){
     const totalEnflame = G.combat.enemies.filter(e=>e.alive).reduce((sum,e)=>sum+e.status.enflame, 0);
@@ -1489,21 +1411,13 @@ function resolveEnemyPhase(){
       pushLogQuiet(`Cinderguard grants ${totalEnflame} Block from the board's Enflame.`);
     }
   }
-  if (endedLastTurnEmptyHand && hasRelicHook("emptyHandBlock")){
-    gainBlock(G.player, relicVal("emptyHandBlock"));
-    pushLogQuiet(`Hollow Gourd grants ${relicVal("emptyHandBlock")} Block.`);
-  }
-  if (hasRelicHook("everyThirdTurnBlock") && c.turn % 3 === 0){
-    gainBlock(G.player, relicVal("everyThirdTurnBlock"));
-    pushLogQuiet(`Tidepool Marble grants ${relicVal("everyThirdTurnBlock")} Block.`);
-  }
   if (G.seizedCard && c.turn >= G.seizedCardReturnTurn){
     G.deck.hand.push(G.seizedCard);
     pushLogQuiet(`${G.seizedCard.name} is returned to your hand!`);
     G.seizedCard = null;
     G.seizedCardReturnTurn = 0;
   }
-  drawCards(G.deck, 5);
+  drawCards(G.deck, hasRelicHook("bottomlessCandyBag") ? 7 : 5);
   if (G.combat.enemies){
     for (const e of G.combat.enemies){
       if (e.alive && e.tag==="uof"){
@@ -1536,19 +1450,8 @@ function resolveEnemyPhase(){
 function checkCombatEnd(){
   if (G && G.combat && G.combat.pendingWolf && isBroderick() && G.player.alive){ G.combat.pendingWolf = false; enterWolfForm(2); }
   if (!G.combat) return true;
+  gearSweep();
   if (!G.player.alive){
-    if (hasRelicHook("soulBoundSave") && !G.combat.usedSoulBoundSave){
-      G.combat.usedSoulBoundSave = true;
-      const discarded = G.deck.hand.length;
-      G.deck.discard.push(...G.deck.hand);
-      G.deck.hand = [];
-      const blockGained = discarded * 5;
-      G.player.alive = true;
-      G.player.hp = 1;
-      gainBlock(G.player, blockGained);
-      pushLogQuiet(`Soul-Bound Locket saves you! Discards ${discarded} cards for ${blockGained} Block.`);
-      return false;
-    }
     if (hasRelicHook("deathSave") && !G.combat.usedDeathSave){
       G.combat.usedDeathSave = true;
       G.player.alive = true;
@@ -1572,8 +1475,8 @@ function checkCombatEnd(){
     if (hasRelicHook("oneLastGumdrop") && !G.combat.usedOneLastGumdrop){
       G.combat.usedOneLastGumdrop = true;
       G.player.alive = true;
-      G.player.hp = 1;
-      pushLogQuiet(`One Last Gumdrop saves you at 1 HP!`);
+      G.player.hp = Math.max(1, Math.round(G.player.maxHp * 0.25));
+      pushLogQuiet(`One Last Gumdrop drags you back with ${G.player.hp} HP!`);
       return false;
     }
     G.combat.over = true; G.combat.win = false;
@@ -1581,6 +1484,7 @@ function checkCombatEnd(){
     return true;
   }
   if (G.combat.enemies.every(e=>!e.alive)){
+    if (!G.combat.over) gearVictory();
     G.combat.over = true; G.combat.win = true;
     return true;
   }
@@ -1595,13 +1499,6 @@ function advanceNode(){
     G.player.block = 0;
     pushLogQuiet(hasRelicHook("bittersweetHeart") ? "You rest at the Oasis, but Bittersweet Heart dulls the healing." : `You rest at the Oasis. Healed ${healed} HP.`);
     if (hasRelicHook("oasisFullEnergy")) G.pendingBonusEnergyNextFight = Math.max(G.pendingBonusEnergyNextFight||0, 2);
-    if (hasRelicHook("oasisBonus")){
-      const bonus = relicVal("oasisBonus");
-      G.player.maxHp += bonus;
-      G.player.hp += bonus;
-      if (isRiley() && G.player.baseMaxHp!==undefined) G.player.baseMaxHp += bonus;
-      pushLogQuiet(`Weathered Buoy grants +${bonus} max HP.`);
-    }
     if (window.showOasis){ G.pendingOasis = {healed}; render(); return; }
     advanceFromCurrentNode();
     return;
@@ -1698,13 +1595,6 @@ function enterCombatFull(def, fightKindOverride){
   applyRelicHooks("combatStartHeal");
   applyRelicHooks("combatStartTire");
   if (hasRelicHook("firstTurnDraw")) drawCards(G.deck, relicVal("firstTurnDraw"));
-  if (fightKind === "elite" && hasRelicHook("eliteFirstTurnBlock")){
-    gainBlock(G.player, relicVal("eliteFirstTurnBlock"));
-    pushLogQuiet("Rusty Hook grants Block for the fight ahead.");
-  }
-  if (hasRelicHook("firstTurnEnergy")){
-    G.combat.energy += relicVal("firstTurnEnergy");
-  }
   if (G.pendingBonusEnergyNextFight){
     G.combat.energy = Math.max(1, G.combat.energy + G.pendingBonusEnergyNextFight);
     pushLogQuiet(G.pendingBonusEnergyNextFight > 0 ? `You start this fight charged up: +${G.pendingBonusEnergyNextFight} energy this fight.` : `The warm meal sits heavy: ${G.pendingBonusEnergyNextFight} energy on your first turn.`);
@@ -1714,28 +1604,23 @@ function enterCombatFull(def, fightKindOverride){
     applyEnflame(G.player, 10);
     pushLogQuiet(`The sign's mark ignites you: 10 Enflame.`);
   }
-  if (fightKind === "boss" && hasRelicHook("bossOpeningHandBonus")){
-    drawCards(G.deck, relicVal("bossOpeningHandBonus"));
-  }
   if (hasRelicHook("oneLastGumdrop")){
-    applyRattled(G.player, 4);
+    applyRattled(G.player, 2);
   }
   if (hasRelicHook("brokenSeaWitchBead")){
     applyBleed(G.player, 2);
   }
   if (hasRelicHook("bottomlessCandyBag")){
-    drawCards(G.deck, 2);
+    drawCards(G.deck, 2); G.combat.energy += 1;
   }
+  if (hasRelicHook("sugarRushSatchel")) G.combat.energy += 1;
   if (isBroderick() && hasRelicHook("extraClip")){
-    G.player.clipMax += 1;
+    G.player.clipMax += 2;
+    while (G.player.clip.length < 2) G.player.clip.push("Plain");
   }
-  if (hasRelicHook("autoTireStrongest")){
-    const alive = G.combat.enemies.filter(e=>e.alive);
-    if (alive.length){
-      const strongest = alive.reduce((a,b)=> b.atk>a.atk ? b : a, alive[0]);
-      applyTire(strongest);
-      pushLogQuiet(`Rotten Figurehead applies Tire to ${strongest.name}.`);
-    }
+  if (hasRelicHook("figurehead")){
+    const strongest = strongestEnemy();
+    if (strongest){ applyTire(strongest); applyDaze(strongest, 1); pushLogQuiet(`Rotten Figurehead leaves ${strongest.name} Dazed and Tired.`); }
   }
   if (hasRelicHook("krakensBargain")){
     G.combat.energy = Math.max(0, G.combat.energy - 1);
@@ -1749,7 +1634,6 @@ function enterCombatFull(def, fightKindOverride){
     G.combat.energy += 2;
   }
   G.combat.usedFirstCardDiscount = false;
-  G.combat.usedCinderglassVial = false;
   if (def.dazedOpen){
     G.combat.enemies.forEach(e=>{ e.openingTurnHalved = true; });
     pushLogQuiet(`The poke leaves ${def.name} reeling. Its opening attack is halved!`);
@@ -1818,23 +1702,15 @@ function resolveCombatRewards(){
   if (node.kind==="common"){
     const perEnemy = G.act===1 ? 6 : 8;
     bounty = perEnemy * (node.def.count||1);
-    bounty += relicVal("bonusBountyPerKill") * (node.def.count||1);
-    bounty += relicVal("commonBountyBonus");
   } else if (node.kind==="elite"){
     bounty = node.def.bounty || 30;
-    bounty += relicVal("bonusBountyPerKill") * (node.def.count||1);
-    if (hasRelicHook("eliteDoubleBounty")) bounty *= 2;
   } else if (node.kind==="boss"){
     bounty = node.def.bounty || 70;
-    bounty += relicVal("bonusBountyPerKill") * (node.def.count||1);
   }
   if (node.kind!=="event" && node.kind!=="oasis" && node.kind!=="shop"){
     if (hasRelicHook("greedyDjinnsJar")) bounty *= 3;
     G.rubees += Math.round(bounty);
     pushLogQuiet(`💰 Earned ${Math.round(bounty)} Rubees.`);
-    if (hasRelicHook("postCombatHeal")){
-      healPlayer(relicVal("postCombatHeal"));
-    }
   }
   if (node.kind==="elite"){
     offerRelicChoice("elite");
@@ -2555,33 +2431,18 @@ function leaveShop(){
 }
 function onPlayerAppliedDebuff(target, debuffType){
   if (debuffType === "tire" || debuffType === "daze") smokestackOn(target);
-  if (hasRelicHook("healOnDebuffApply") && !G.combat.usedSailorsLocket){
-    G.combat.usedSailorsLocket = true;
-    const actualHeal6 = healPlayer(relicVal("healOnDebuffApply"));
-    pushLogQuiet(`Sailor's Locket heals ${actualHeal6} HP.`);
-  }
-  if (hasRelicHook("multiDebuffBonusDmg") && target && target.alive){
-    const s = target.status;
-    const typeCount = (s.enflame>0?1:0)+(s.bleed>0?1:0)+(s.tire>0?1:0)+(s.daze>0?1:0);
-    if (typeCount >= 2){
-      const bonus = relicVal("multiDebuffBonusDmg");
-      target.hp = Math.max(0, target.hp - bonus);
-      if (target.hp===0) target.alive=false;
-      pushLogQuiet(`Kraken's Signet Ring deals ${bonus} bonus damage.`);
-    }
-  }
 }
 function grantEnchant(n){
   if (!G.combat) return;
   n = n || 1;
   G.player.enchant = (G.player.enchant||0) + n;
   pushLogQuiet(`Enchant: ${G.player.enchant}.`);
-  if (G.player.enchant >= 5){
-    G.player.enchant -= 5;
+  if (G.player.enchant >= enchantNeeded()){
+    G.player.enchant -= enchantNeeded();
     G.combat.energy += 1;
     G.combat.enchantSurges = (G.combat.enchantSurges||0) + 1;
     pushLogQuiet(`⚡ Enchant surges! +1 energy.`);
-    if (hasRelicHook("enchantBonusDraw")){
+    if (hasRelicHook("conch")){
       drawCards(G.deck, 1);
       pushLogQuiet(`Hollow Conch draws a card from the surge.`);
     }
@@ -2682,7 +2543,7 @@ function resolveBulletCard(card, target){
       const liveTargets = G.combat.enemies.filter(en=>en.alive);
       if (liveTargets.length===0) break;
       const t = liveTargets[Math.floor(Math.random()*liveTargets.length)];
-      const dealt = takeDamage(t, card.hitDmg * (h===0 ? lastRoundMult() : 1), eff.dtype, false);
+      const dealt = gearHit(t, gearDamage(card.hitDmg * (h===0 ? lastRoundMult() : 1)), eff.dtype, false, card);
       const bonus = tryCashInBleed(t, dealt);
       if (bonus>0){ t.hp = Math.max(0, t.hp-bonus); if(t.hp===0) t.alive=false; }
       if (eff.enflame){ applyEnflame(t, eff.enflame); }
@@ -2746,9 +2607,9 @@ function resolveBulletCard(card, target){
 // Resolves one bullet's effect. dmgMult/secMult separate damage scaling from secondary-effect scaling.
 function fireOneBullet(type, eff, target, dmgMult, secMult, canDetonate, overrideDtype, magicDrawCap, ignoresBlock){
   const finalDtype = overrideDtype || eff.dtype;
-  const dmgAmt = Math.round(eff.dmg * dmgMult * lastRoundMult());
+  const dmgAmt = Math.round(gearDamage(eff.dmg * dmgMult * lastRoundMult()));
   if (dmgAmt > 0 && target && target.alive){
-    const dealt = takeDamage(target, dmgAmt, finalDtype, !!ignoresBlock);
+    const dealt = gearHit(target, dmgAmt, finalDtype, !!ignoresBlock, G.combat.shotCard);
     const bonus = tryCashInBleed(target, dealt);
     if (bonus>0){ target.hp = Math.max(0, target.hp-bonus); if(target.hp===0) target.alive=false; }
     if (canDetonate && target.status.enflame>0){
@@ -2794,18 +2655,14 @@ function gainClarity(n){
   G.combat.clarityGeneratedThisTurn = true;
   recomputeEffectiveMaxHp();
   pushLogQuiet(`Clarity: ${G.player.clarity}.`);
-  const autoTriggerThreshold = G.player.unbrokenFocusActive ? 12 : 6;
+  const autoTriggerThreshold = clarityLimit();
   if (G.player.clarity >= autoTriggerThreshold && G.player.stance !== "Entropy"){
     G.player.stanceBeforeEntropy = G.player.stance;
     window.rileyHonedClarityBlock = true; try { gainBlock(G.player, 1); } finally { window.rileyHonedClarityBlock = false; }
     pushLogQuiet(`Honed Clarity grants 1 Block from the stance shift.`);
     G.player.stance = "Entropy";
     G.combat.energy += 2;
-    if (hasRelicHook("chaosBoundLocket") && !G.combat.usedChaosBoundLocket){
-      G.combat.usedChaosBoundLocket = true;
-      G.combat.energy += 1;
-      pushLogQuiet(`Chaos-Bound Locket grants an extra energy.`);
-    }
+    chaosLocketBurst();
     recomputeEffectiveMaxHp();
     onStanceSwitchTracking();
     drawSpecificStanceCard("Entropy");
@@ -2837,6 +2694,7 @@ function drawSpecificStanceCard(stance){
 function onStanceSwitchTracking(){
   G.combat.switchCountThisCombat = (G.combat.switchCountThisCombat||0) + 1;
   G.combat.switchedThisTurn = true;
+  if (hasRelicHook("fracturedHourglass")) G.combat.switchDiscount = true;
   if (G.combat.choreography){
     for (let i=0;i<G.combat.choreography;i++){
       const alive = G.combat.enemies.filter(e=>e.alive);
@@ -2852,8 +2710,8 @@ function onStanceSwitchTracking(){
     G.combat.bonusClarityOnNextSwitch = 0;
   }
   if (hasRelicHook("weaversThread") && G.combat.switchCountThisCombat % 3 === 0){
-    drawCards(G.deck, 1);
-    pushLogQuiet(`The Weaver's Thread grants a card from the switch.`);
+    drawCards(G.deck, 2);
+    pushLogQuiet(`The Weaver's Thread draws 2 cards from the switch.`);
   }
 }
 function switchStance(to){
@@ -3510,7 +3368,7 @@ function resolveNewTargetEffects(card, t, ctx){
   if (ctx.knockout){ t.status.stun = true; pushLogQuiet(`Knockout! ${t.name} is stunned!`); smokestackOn(t); }
   if (card.heatCheck && ctx.preEnflame >= card.heatCheck && t.status.enflame > 0){
     const amt = t.status.enflame; t.status.enflame = 0;
-    t.hp = Math.max(0, t.hp - amt); if (t.hp === 0) t.alive = false;
+    t.hp = Math.max(0, t.hp - amt); if (t.hp === 0) t.alive = false; ledgerKeeps(t, amt);
     pushLogQuiet(`Heat Check detonates ${amt} Enflame on ${t.name}!`);
     if (isBranch()) addHeat(amt);
   }
@@ -3550,7 +3408,7 @@ function isClawCard(card){ return !!(card && (card.isClaw || (card.fullMoonBecom
 const isWolfBulletCard = c => !!(c.loadBullet || c.consumesBullets || c.reloadBullet || c.setLinedUpOnly);
 function savageClawCopy(){
   const t = (G.deck.all.find(c=>c.name==="Savage Claw") || {id:"fmclaw",name:"Savage Claw",cost:1,dmg:4,dtype:"Slashing",heal:2,bleed:1,isClaw:true,desc:"Deal 4 dmg. Heal 2. Apply 1 Bleed."});
-  return {...t, bleed:(t.bleed||0) + (hasRelicHook("lycanBloodWine") ? 1 : 0)};
+  return {...t, bleed:(t.bleed||0)};
 }
 function wolfHowl(){
   const alive = G.combat.enemies.filter(e=>e.alive);
@@ -3567,6 +3425,7 @@ function enterWolfForm(turns){
   wolfSweepHand();
   pushLogQuiet(`🌕 Moonlight overflows! Broderick turns wolf for 2 turns.`);
   refreshWolfSprite();
+  firePocketMoon();
   wolfHowl();
 }
 function leaveWolfForm(){
@@ -3588,6 +3447,157 @@ const NOVA_PUNCHES = new Set(["Flame Jab","Cinder Fist","Charred Cross","Reckles
 function isNovaPunch(card){ return !!card && NOVA_PUNCHES.has(card.name); }
 function addHeat(n){
   const c = G.combat; if (!c || c.novaReady) return;
-  c.heat = Math.min(HEAT_MAX, (c.heat||0) + n);
-  if (c.heat >= HEAT_MAX){ c.novaReady = true; pushLogQuiet(`☀ Overheat! Branch's next punch becomes Nova Mix Up.`); }
+  c.heat = Math.min(heatLimit(), (c.heat||0) + n);
+  if (c.heat >= heatLimit()){ c.novaReady = true; pushLogQuiet(`☀ Overheat! Branch's next punch becomes Nova Mix Up.`); }
+}
+
+// ============ GEAR (reworked 2026-12-24) ============
+// Everything a piece of Gear does in a fight goes through these helpers, so cards and bullets obey the same rules.
+function heatLimit(){ return hasRelicHook("flameTalon") ? 20 : HEAT_MAX; }
+function enchantNeeded(){ return hasRelicHook("conch") ? 4 : 5; }
+function clarityLimit(){ return (G.player.unbrokenFocusActive ? 12 : 6) + (hasRelicHook("clarityBandana") ? 3 : 0); }
+function strongestEnemy(){ return G.combat.enemies.filter(e=>e.alive).reduce((a,b)=> !a || b.atk>a.atk ? b : a, null); }
+function isAttackCard(card){ return !!(card.dmg>0 || card.consumesBullets || card.randomHits>0 || card.scaleWithClarity || card.consumeClarityForDamage>0 || card.consumeClarityMinForDamage>0); }
+/** Older saves carry old Gear text and rules; swap each piece for its current version. Gear that was removed stops doing anything. */
+function refreshSavedGear(g){
+  if (!g.player || !g.player.relics) return;
+  const now = new Map([...RELIC_POOL, ...BOSS_RELIC_POOL].map(r=>[r.id, r]));
+  g.player.relics = g.player.relics.filter(r=>now.has(r.id)).map(r=>now.get(r.id));
+}
+/** Damage every attack or bullet deals, before the target matters. */
+function gearDamage(n){
+  if (n <= 0) return n;
+  if (hasRelicHook("bittersweetHeart")) n += Math.max(0, (G.combat.turn||1) - 1);
+  if (hasRelicHook("plunderersTaffy")) n += (G.killStackBonus||0);
+  if (hasRelicHook("hardtack") && G.player.hp < G.player.maxHp*0.5) n += relicVal("hardtack");
+  if (hasRelicHook("sugarbloodCrown")) n *= 1.4;
+  if (hasRelicHook("deepLicorice")) n *= 2;
+  if (hasRelicHook("twoFacedToffee")) n *= 1.5;
+  return n;
+}
+/** One hit landing on one enemy. Returns the damage dealt, like takeDamage. */
+function gearHit(t, n, dtype, ignoresBlock, card){
+  if (n <= 0) return takeDamage(t, n, dtype, ignoresBlock);
+  const s = t.status;
+  if (hasRelicHook("moonstone") && s.stun){ n *= 2; pushLogQuiet(`Moonstone Shard: ${t.name} is hit in the back for double!`); }
+  const kinds = (s.enflame>0?1:0)+(s.bleed>0?1:0)+(s.tire>0?1:0)+(s.daze>0?1:0);
+  if (hasRelicHook("signetRing") && kinds >= 2) n += relicVal("signetRing");
+  let dealt = takeDamage(t, n, dtype, ignoresBlock);
+  if (hasRelicHook("cutlass") && card && !G.combat.usedCutlass && G.combat.gearAttacks <= 1){
+    G.combat.usedCutlass = true;
+    if (t.alive){ dealt += takeDamage(t, n/2, dtype, ignoresBlock); pushLogQuiet(`Chipped Cutlass strikes ${t.name} again.`); }
+  }
+  return dealt;
+}
+function gearNoteCard(card, target){
+  if (isAttackCard(card)) G.combat.gearAttacks = (G.combat.gearAttacks||0) + 1;
+}
+function gearSpendDiscounts(card){
+  const c = G.combat;
+  if (c.switchDiscount) c.switchDiscount = false;
+  if (c.freePunches > 0 && isNovaPunch(card)) c.freePunches--;
+  if (card.loadBullet) c.usedJacket = true;
+  if (G.player.fullMoonActive && card.name === "Savage Claw") c.usedBloodWine = true;
+}
+function gearAfterAttack(card, target){
+  if (!G.combat || !isAttackCard(card)) return;
+  if (hasRelicHook("sharpenedFocus") && G.combat.gearAttacks > 0 && G.combat.gearAttacks % 3 === 0){
+    const t = target && target.alive ? target : G.combat.enemies.find(e=>e.alive);
+    if (t){ applyDaze(t, 1); onPlayerAppliedDebuff(t, "daze"); pushLogQuiet(`Sharpened Focus Dazes ${t.name}.`); }
+  }
+}
+function gearBlock(n){
+  const was = window.applyingRileyBlock; window.applyingRileyBlock = true;
+  try { gainBlock(G.player, n); } finally { window.applyingRileyBlock = was; }
+}
+function gearEndTurn(){
+  const c = G.combat;
+  if (hasRelicHook("crabShell") && !c.gearAttacks){ gearBlock(relicVal("crabShell")); pushLogQuiet(`Crab Shell Fragment gives ${relicVal("crabShell")} Block.`); }
+  if (hasRelicHook("rustyHook") && G.player.block <= 0){ gearBlock(relicVal("rustyHook")); pushLogQuiet(`Rusty Hook gives ${relicVal("rustyHook")} Block.`); }
+  c.savedEnergy = hasRelicHook("frayedKnot") ? Math.min(relicVal("frayedKnot"), Math.max(0, c.energy)) : 0;
+}
+function gearStartTurn(){
+  const c = G.combat;
+  if (c.savedEnergy){ c.energy += c.savedEnergy; pushLogQuiet(`Frayed Knot held on to ${c.savedEnergy} energy.`); c.savedEnergy = 0; }
+  if (hasRelicHook("tidepool") && c.turn % 3 === 0){ c.energy += relicVal("tidepool"); pushLogQuiet(`Tidepool Marble gives ${relicVal("tidepool")} energy.`); }
+  if (hasRelicHook("bottomlessCandyBag")) c.energy += 1;
+  if (hasRelicHook("sugarRushSatchel")) c.energy += 1;
+  c.gearAttacks = 0; c.usedCutlass = false; c.usedPearl = false; c.usedNetting = false; c.usedJacket = false; c.usedBloodWine = false; c.switchDiscount = false;
+}
+const GEAR_DEBUFFS = ["enflame","bleed","tire","daze","rattled","corrosion","muted"];
+function gearDebuffs(){ return Object.fromEntries(GEAR_DEBUFFS.map(k=>[k, G.player.status[k]||0])); }
+/** After an enemy acts: the Curse doubles what the enemy added by hand, then the Doubloon may send it all back. */
+function gearAfterEnemy(e, before){
+  const s = G.player.status;
+  if (hasRelicHook("rockCandyCurse") && s.corrosion > before.corrosion) s.corrosion += s.corrosion - before.corrosion;
+  if (!hasRelicHook("doubloon") || G.combat.usedDoubloon) return;
+  const added = GEAR_DEBUFFS.filter(k => (s[k]||0) > before[k]);
+  if (!added.length) return;
+  G.combat.usedDoubloon = true;
+  for (const k of added){
+    const n = s[k] - before[k]; s[k] = before[k];
+    if (!e.alive) continue;
+    // Enemies have no Rattled, Corrosion or Muted, so those come back as the closest thing that hurts them.
+    if (k === "enflame" || k === "corrosion") applyEnflame(e, n); else if (k === "bleed") applyBleed(e, n);
+    else if (k === "tire" || k === "muted") applyTire(e, 2); else applyDaze(e, 1);
+  }
+  pushLogQuiet(`Cursed Doubloon sends it back to ${e.name}!`);
+}
+function ledgerKeeps(t, n){
+  if (!hasRelicHook("markedLedger") || G.combat.usedLedger || !t.alive || !(n > 0)) return;
+  G.combat.usedLedger = true; t.status.enflame = n;
+  pushLogQuiet(`Marked Man's Ledger: ${t.name} is still burning for ${n}.`);
+}
+function chaosLocketBurst(){
+  if (!hasRelicHook("chaosLocket")) return;
+  G.combat.enemies.filter(e=>e.alive).forEach(e=>takeDamage(e, relicVal("chaosLocket"), null, false));
+  pushLogQuiet(`Chaos-Bound Locket bursts for ${relicVal("chaosLocket")} damage to every enemy.`);
+}
+function crimsonTally(from, bonus){
+  if (!isRiley() || !hasRelicHook("crimsonTally")) return;
+  const n = Math.floor(bonus/2), others = G.combat.enemies.filter(e=>e.alive && e!==from);
+  if (n <= 0 || !others.length) return;
+  const t = others[Math.floor(Math.random()*others.length)];
+  applyBleed(t, n); pushLogQuiet(`Crimson Tally spreads ${n} Bleed to ${t.name}.`);
+}
+function fireWolfReload(){
+  if (!hasRelicHook("fireWolf") || G.player.clip.length >= (G.player.clipMax||4)) return;
+  G.player.clip.unshift("Plain"); // goes to the bottom of the clip and does not count as a reload
+  pushLogQuiet(`FireWolf Soul loads a free Plain bullet.`);
+}
+function firePocketMoon(){
+  if (!hasRelicHook("pocketMoon") || !G.player.clip.length) return;
+  const shots = G.player.clip.splice(0).reverse();
+  for (const type of shots){
+    const alive = G.combat.enemies.filter(e=>e.alive); if (!alive.length) break;
+    fireOneBullet(type, bulletEffect(type), alive[Math.floor(Math.random()*alive.length)], 1, 1, false);
+  }
+  pushLogQuiet(`Pocket Moon empties the clip: ${shots.length} shots!`);
+}
+/** Runs whenever the fight is checked: finishes weakened enemies and passes on what the dead were carrying. */
+function gearSweep(){
+  const c = G.combat; if (!c || c.over || !c.enemies) return;
+  const line = hasRelicHook("wishingGumball") ? 0.25 : hasRelicHook("executeThreshold") ? relicVal("executeThreshold") : 0;
+  if (line && G.player.alive) for (const e of [...c.enemies]){
+    if (!e.alive || e.hp >= e.maxHp*line || !(e.hp < e.maxHp)) continue;
+    // Bosses with a second life must die through takeDamage so that it still triggers.
+    if (e.tag === "true_yonk_shadow" || e.tag === "double_scoop"){ const mute = G.player.status.noAttack; G.player.status.noAttack = false; takeDamage(e, e.hp, null, true); G.player.status.noAttack = mute; }
+    else { e.hp = 0; e.alive = false; }
+    pushLogQuiet(`${e.name} is finished off.`);
+  }
+  for (const e of c.enemies){
+    if (e.alive || e.gearMourned) continue;
+    e.gearMourned = true;
+    if (!hasRelicHook("fishhook")) continue;
+    const next = c.enemies.filter(x=>x.alive), burn = e.status.enflame||0, bleed = e.status.bleed||0;
+    if (!next.length || !(burn || bleed)) continue;
+    const t = next[Math.floor(Math.random()*next.length)];
+    t.status.enflame += burn; t.status.bleed += bleed;
+    pushLogQuiet(`Bent Fishhook drags ${e.name}'s wounds over to ${t.name}.`);
+  }
+}
+function gearVictory(){
+  const c = G.combat;
+  if (c.fightKind === "elite" && hasRelicHook("plunderersTaffy")){ G.killStackBonus = Math.floor(G.killStackBonus||0) + 1; pushLogQuiet(`Plunderer's Taffy: your attacks now deal ${G.killStackBonus} more damage.`); }
+  if (hasRelicHook("goldTooth") && c.turn <= 3){ G.rubees += relicVal("goldTooth"); pushLogQuiet(`Fool's Gold Tooth: a quick win earns ${relicVal("goldTooth")} Rubees.`); }
 }

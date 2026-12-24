@@ -110,17 +110,15 @@ function gainBlock(c, amt){
   c.block += amt;
 }
 
-function applyEnflame(c, n){ c.status.enflame += n; }
-function applyBleed(c, n){ c.status.bleed += n; }
-function applyTire(c, duration){ c.status.tire = Math.max(c.status.tire, duration || 2); }
+// Rock Candy Curse doubles every debuff, in both directions.
+function curseMult(){ return (typeof G !== "undefined" && G && G.player && G.combat && hasRelicHook("rockCandyCurse")) ? 2 : 1; }
+function applyEnflame(c, n){ c.status.enflame += n*curseMult(); }
+function applyBleed(c, n){ c.status.bleed += n*curseMult(); }
+function applyTire(c, duration){ c.status.tire = Math.max(c.status.tire, (duration || 2)*curseMult()); }
 function applyMuted(c, n){ c.status.muted = (c.status.muted||0) + (n||2); }
-function applyDaze(c, n){ c.status.daze = (c.status.daze||0) + (n||1); }
+function applyDaze(c, n){ c.status.daze = (c.status.daze||0) + (n||1)*curseMult(); }
 function applyRattled(c, n){
-  let amt = n||2;
-  if (typeof G !== "undefined" && G && G.player && c === G.player && typeof hasRelicHook === "function" && hasRelicHook("firstDebuffReduced") && !G.combat.usedFirstDebuffReduction){
-    amt = Math.max(0, amt - 1);
-    G.combat.usedFirstDebuffReduction = true;
-  }
+  const amt = (n||2)*curseMult();
   c.status.rattled = (c.status.rattled||0) + amt;
 }
 function applyHarden(c, n, cap){ c.status.harden += n; if(cap!=null) c.status.harden = Math.min(c.status.harden, cap); }
