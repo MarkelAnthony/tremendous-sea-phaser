@@ -2032,7 +2032,7 @@ function rollEvent(){
   if (crewEv) return {crew:true, crewData:crewEv, text:crewEv.text, choiceA:crewEv.choiceA, choiceB:crewEv.choiceB, choiceC:null};
   const roll = Math.random();
   if (roll < 0.10) return {text:"A Taffy-Sealed Letter washes ashore, its message stuck fast inside.", choiceA:"Peel it open (-8 HP, gain Gear)", choiceB:"Toss it back", choiceC:null, effect:"bottle"};
-  if (roll < 0.20) return {text:"Candied Siren's Toll: she'll take a card from your deck, for a price.", choiceA:"Accept (-5% max HP, remove a card of your choice)", choiceB:"Refuse", choiceC:null, effect:"siren"};
+  if (roll < 0.20) return {text:"A sugar-crusted siren bars the way. Give her some of your blood and she will drag one card down with her.", choiceA:"Accept (-5% max HP, remove a card of your choice)", choiceB:"Refuse", choiceC:null, effect:"siren"};
   if (roll < 0.30) return {text:"Sugarplum Cyclops blocks the path, hoard glittering beside it.", choiceA:"Poke its eye (fight it at 75% HP, it starts Dazed)", choiceB:"Steal from its hoard (half the time: gain Gear, half the time: fight it at full strength)", choiceC:"Leave it be", effect:"cyclops"};
   if (roll < 0.40) return {text:"Gambling Gull eyes your coin purse.", choiceA:"Feed it (+3 max HP, -10 Rubees)", choiceB:"Ignore it", choiceC:null, effect:"gull"};
   if (roll < 0.50) return {text:"A Confection in Yellow. A tattered wrapper printed in a color wrong to look at directly, promising a recipe that cannot be unmade once read.", choiceA:"Read it (-5% max HP, choose a new card)", choiceB:"Burn it unread (heal 5 HP)", choiceC:null, effect:"confection_yellow"};

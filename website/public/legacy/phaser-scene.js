@@ -113,7 +113,7 @@ class MainScene extends Phaser.Scene {
     if (label.getData("fitKey") === key) return;
     label.setData("fitKey", key).setOrigin(0.5, 1).setY(label.getData("bottom") + (phone ? 10 : 0)).setWordWrapWidth(room);
     if (phone) label.setStroke("#0b1420", 5);
-    for (let size = phone ? 22 : 13; size >= 9; size--){
+    for (let size = phone ? 22 : 17; size >= 9; size--){
       label.setFontSize(size);
       if (label.width <= room + 6 && label.getWrappedText(label.text).length <= 2) break;
     }
@@ -441,7 +441,7 @@ class MainScene extends Phaser.Scene {
 
   drawRewardScreen(){
     this.clearRoot();
-    this.addTitle("Choose a card");
+    if (!window.setSeaBattle) this.addTitle("Choose a card");
     const n = G.pendingReward.length;
     const cardW = 280, cardH = 490, gap = 24;
     const totalW = n*cardW + (n-1)*gap;
@@ -456,7 +456,7 @@ class MainScene extends Phaser.Scene {
       panel.removeAll(true);
       this.uiRoot.add(panel);
     });
-    this.uiRoot.add(this.makeButton(500, 635, 200, 44, "Skip", PALETTE.dim, ()=>pickReward(-1)));
+    if (!window.setSeaBattle) this.uiRoot.add(this.makeButton(500, 635, 200, 44, "Skip", PALETTE.dim, ()=>pickReward(-1)));
   }
 
   drawRelicScreen(){
@@ -640,7 +640,7 @@ class MainScene extends Phaser.Scene {
     const kindleroot = G.captainKey === "Branch";
     // The captain's ship sails through every act: the light changes with the water around it.
     if ((G.act||1) > 1 && !window.seaInArena?.()) this.uiRoot.add(this.add.rectangle(500, 247, 1000, 494, G.act===2 ? 0xff7ac0 : 0x140a2a, G.act===2 ? 0.11 : 0.38));
-    this.playerContainer = this.add.container(window.seaArenaPlayerX?.() ?? (kindleroot ? 300 : 150), combatY);
+    this.playerContainer = this.add.container(window.seaArenaPlayerX?.() ?? (kindleroot ? 300 : window.innerWidth <= 700 && window.innerHeight > window.innerWidth ? 230 : 150), combatY);
     if (kindleroot) this.playerContainer.add(this.add.ellipse(0, 75, 84, 14, 0x21170f, 0.32));
     const capColor = PALETTE.captain[G.captainKey] || PALETTE.accent;
     this.playerBody = window.createSeaCaptain(this, G.captainKey) || this.add.rectangle(0, 0, 110, 150, capColor).setStrokeStyle(3, 0xffffff);
@@ -654,14 +654,14 @@ class MainScene extends Phaser.Scene {
 
     // top info strip
     const stripBg = this.add.rectangle(500, 32, 960, 48, PALETTE.panel, 0.6).setStrokeStyle(1, 0x2a3a4a);
-    this.uiRoot.add(stripBg);
+    this.uiRoot.add(stripBg); this.stripBg = stripBg;
     this.captainInfoText = this.add.text(20, 16, "", {fontFamily:"sans-serif", fontSize:13, color:"#eef3f7"}).setOrigin(0,0);
     this.uiRoot.add(this.captainInfoText);
     this.enchantText = this.add.text(150, 432, "", {fontFamily:"Georgia, serif", fontSize:14, fontStyle:"bold", color:"#ffc46b", shadow:{offsetX:2, offsetY:2, color:"#2a1530", blur:0, fill:true}}).setOrigin(0.5);
     this.uiRoot.add(this.enchantText);
     this.logText = this.add.text(980, 12, "", {fontFamily:"sans-serif", fontSize:11, color:"#93a6b8", wordWrap:{width:400}, align:"right"}).setOrigin(1, 0);
     this.uiRoot.add(this.logText);
-    this.drawGearRow(500, 52, 380);
+    if (!window.setSeaBattle) this.drawGearRow(500, 52, 380);
 
     this.energyBarBg = this.makeBar(150, 460, 150, 22, 1, 0xe8a33d);
     this.energyText = this.add.text(150, 460, "", {fontFamily:"sans-serif", fontSize:14, fontStyle:"bold", color:"#0b1420"}).setOrigin(0.5);
@@ -718,6 +718,15 @@ class MainScene extends Phaser.Scene {
     }
     if (window.setSeaHeat) window.setSeaHeat(isBranch() ? {heat:c.heat||0, max:heatLimit(), ready:!!c.novaReady} : null);
     this.captainInfoText.setText(captainInfo);
+    // The HTML HUD draws all of this crisply at any size, so the canvas copies are only a fallback.
+    if (window.setSeaBattle){
+      const unit = (u) => ({hp:u.hp, max:u.maxHp, block:u.block||0});
+      window.setSeaBattle({captain:G.captainKey, player:{...unit(G.player), status:{...G.player.status}}, energy:c.energy, enchant:[Math.min(enchantNeeded(), G.player.enchant||0), enchantNeeded()], rattled:G.player.status.rattled>0, log:G.log.slice(0,4),
+        gear:(G.player.relics||[]).map(r=>({id:r.id, name:r.name, desc:r.desc})),
+        enemies:c.enemies.map(e=>{ const v = e.tag==="uncounted_veil" && !e.veilBroken; return {hp:v ? Math.max(0, e.maxHp*2-(e.cumulativeDamageTaken||0)) : Math.max(0,e.hp), max:v ? e.maxHp*2 : e.maxHp, block:e.block||0, alive:!!e.alive, veiled:v, status:{...e.status}, armored:!!e.armored}; }),
+        stance:G.player.stance, clarity:isRiley() ? [G.player.clarity||0, clarityLimit()] : undefined, clip:[...(G.player.clip||[])], clipMax:G.player.clipMax||4, streak:(c.shotStreak||0)%4, linedUp:!!c.linedUp, moon:c.moonlight||0, wolf:G.player.fullMoonActive ? Math.max(1, c.wolfTurns||0) : 0});
+      for (const o of [this.captainInfoText, this.enchantText, this.logText, this.energyBarBg, this.energyText, this.rattledText, this.playerHpBarBg, this.playerHpText, this.playerBlockText, this.playerStatusContainer, this.stripBg, this.playerLabel]) o?.setVisible(false);
+    }
 
     // ---- diff against previous snapshot to decide animations ----
     const snap = { playerHp:G.player.hp, enemies:{} };
@@ -738,8 +747,8 @@ class MainScene extends Phaser.Scene {
         const memberIndex = c.enemies.slice(0, i).filter(x => x.name === e.name).length;
         const art = window.createSeaEnemyArt?.(this, window.seaEnemyForm?.(e) || e.name, 75, memberIndex) || null;
         const body = art || this.add.rectangle(0, 0, 110, 150, PALETTE.enemyHp).setStrokeStyle(3, 0xffffff);
-        const label = this.add.text(0, art ? Math.min(-100, art.getData("bodyTop") ? 62 - art.getData("bodyTop") : 75 - art.displayOriginY*art.scaleY + 25) : -100, (e.tag==="uof" && /\((.+)\)/.exec(e.name)?.[1]) || e.name, {fontFamily:"sans-serif", fontSize:13, fontStyle:"bold", color:"#eef3f7", wordWrap:{width:170}, align:"center"}).setOrigin(0.5);
-        if (label.y < -100) label.setStroke("#0b1420", 4);
+        const label = this.add.text(0, art ? Math.min(-100, art.getData("bodyTop") ? 62 - art.getData("bodyTop") : 75 - art.displayOriginY*art.scaleY + 25) : -100, (e.tag==="uof" && /\((.+)\)/.exec(e.name)?.[1]) || e.name, {fontFamily:"Georgia, serif", fontSize:13, fontStyle:"bold", color:"#fff0cc", wordWrap:{width:170}, align:"center"}).setOrigin(0.5);
+        label.setStroke("#150d1c", 5);
         const spacing = n > 1 ? (zoneEnd-zoneStart)/(n-1) : 999;
         const hpBarBg = this.makeBar(0, 90, Math.min(130, spacing-8), 16, 1, 0xd9534f);
         label.setData("spacing", spacing).setData("bottom", label.y + 8);
@@ -772,6 +781,7 @@ class MainScene extends Phaser.Scene {
       spr.hpText.setText(`${displayHp}/${displayMax}${isVeiled?" ❓":""}`);
       spr.blockText.setText(e.block>0 ? `🛡️ ${e.block}` : "");
       spr.typeText.setText("").setVisible(false);
+      if (window.setSeaBattle) for (const o of [spr.hpBarBg, spr.hpText, spr.blockText]) o.setVisible(false);
       spr.container.setData("enemyHoverInfo", e.alive ? {name:e.name, text:stripTags(typeChips(e)) || "No resistances or weaknesses.", index:i, width:110, height:150} : null);
       spr.statusContainer.removeAll(true);
       spr.intentText.setText(e.alive ? getIntent(e) : "💀 Defeated").setVisible(false);
@@ -900,7 +910,7 @@ class MainScene extends Phaser.Scene {
     });
   }
   floatingText(x, y, text, color){
-    const t = this.add.text(x, y, text, {fontFamily:"sans-serif", fontSize:18, fontStyle:"bold", color}).setOrigin(0.5);
+    const t = this.add.text(x, y, text, {fontFamily:"Georgia, serif", fontSize:30, fontStyle:"bold", color, stroke:"#150d1c", strokeThickness:6}).setOrigin(0.5);
     this.uiRoot.add(t);
     this.tweens.add({ targets:t, y:y-40, alpha:0, duration:700, onComplete:()=>t.destroy() });
   }

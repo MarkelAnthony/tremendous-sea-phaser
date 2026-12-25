@@ -23,13 +23,14 @@ export function hideSeaMenu(): void { stops.splice(0).forEach(f => f()); screen?
 const on = (el: HTMLElement, act: string, fn: () => void) => { const b = el.querySelector<HTMLButtonElement>(`[data-act="${act}"]`); if (b) { b.onclick = fn; if (b.classList.contains("primary")) b.focus({ preventScroll: true }); } };
 
 /* ---------------- Oasis: the captain's silhouette by a campfire ---------------- */
-const W = 500, H = 248, FIRE = { x: 312, y: 172 }, SEAT = { x: 256, y: 190 };
+const W = 500, H = 248, FIRE = { x: 312, y: 172 };
 function campfire(canvas: HTMLCanvasElement, captain: string): () => void {
   const ctx = canvas.getContext("2d")!; ctx.imageSmoothingEnabled = false;
-  const bg = new Image(), cap = new Image(); bg.src = url("art/arenas/oasis-camp.png"); cap.src = url(`art/oasis/${captain.toLowerCase()}.png`);
+  const bg = new Image(), cap = new Image(); bg.src = url("art/arenas/oasis-camp.png"); cap.src = url(({ Branch: "art/branch-approved-redraw.png", Riley: "art/riley-approved-master.png" } as Record<string, string>)[captain] || "art/broderick/normal-master.png");
   const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let raf = 0, last = -1;
+  let raf = 0, last = -1, lit: HTMLCanvasElement | undefined;
+  const feet = [0, 0, 0]; // left, right and lowest pixel of the figure, for its shadow
   const draw = (now: number) => {
     raf = requestAnimationFrame(draw);
     const f = Math.floor(now / 90); if (f === last || (still && last >= 0 && bg.complete && cap.complete && last > 20)) return; last = still ? last + 1 : f;   // ~11 fps: hand-animated feel
@@ -46,11 +47,23 @@ function campfire(canvas: HTMLCanvasElement, captain: string): () => void {
       for (let dy = -Math.floor(R * .42); dy <= R * .42; dy += 2) { const hw = Math.floor(Math.sqrt(Math.max(0, 1 - (dy / (R * .42)) ** 2)) * R / 2) * 2; ctx.fillRect(FIRE.x - hw, FIRE.y + dy, hw * 2, 2); }
     }
     ctx.globalCompositeOperation = "source-over";
-    // captain: body still, shoulders rise a pixel with each breath
+    // The captain stands on the near side of the fire: mostly shadow, with firelight along the edge that faces the flames.
     if (cap.complete && cap.naturalWidth) {
-      const cw = cap.naturalWidth, ch = cap.naturalHeight, x = SEAT.x - Math.floor(cw / 2), y = SEAT.y - ch, cut = Math.floor(ch * .55), up = Math.floor(now / 900) % 2;
-      ctx.drawImage(cap, 0, cut, cw, ch - cut, x, y + cut, cw, ch - cut);
-      ctx.drawImage(cap, 0, 0, cw, cut + 1, x, y - up, cw, cut + 1);
+      if (!lit) {
+        const cw = cap.naturalWidth, ch = cap.naturalHeight; lit = document.createElement("canvas"); lit.width = cw; lit.height = ch;
+        const l = lit.getContext("2d")!; l.drawImage(cap, 0, 0); const d = l.getImageData(0, 0, cw, ch), src = new Uint8ClampedArray(d.data), solid = (x: number, y: number) => x >= 0 && x < cw && y >= 0 && y < ch && src[(y * cw + x) * 4 + 3] > 127;
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+          const i = (y * cw + x) * 4; if (!solid(x, y)) { d.data[i + 3] = 0; continue; }
+          const edge = !solid(x + 1, y) ? 0 : !solid(x + 2, y) || !solid(x + 3, y) ? 1 : 2, base = edge === 2 ? .34 : .8;
+          d.data[i] = edge === 0 ? 255 : src[i] * base + (edge === 1 ? 92 : 12); d.data[i + 1] = edge === 0 ? 176 : src[i + 1] * base * .84 + (edge === 1 ? 38 : 8); d.data[i + 2] = edge === 0 ? 78 : src[i + 2] * base * .8 + 16; d.data[i + 3] = 255;
+        }
+        l.putImageData(d, 0, 0);
+        for (let y = ch - 1; y >= 0 && !feet[2]; y--) for (let x = 0; x < cw; x++) if (solid(x, y)) feet[2] = y;
+        feet[0] = cw; for (let x = 0; x < cw; x++) for (let y = feet[2] - 6; y <= feet[2]; y++) if (solid(x, y)) { feet[0] = Math.min(feet[0], x); feet[1] = Math.max(feet[1], x); }
+      }
+      const cw = lit.width, ch = lit.height, foot = 213, cut = Math.floor(ch * .5), up = Math.floor(now / 900) % 2, x = 232 - Math.floor(cw / 2), y = foot - ch;
+      ctx.fillStyle = "#6b4a2c"; for (let k = 0; k < 3; k++) ctx.fillRect(x + feet[0] - 2 + k * 3, y + feet[2] - 1 + k, feet[1] - feet[0] + 4 - k * 6, 1);
+      ctx.drawImage(lit, 0, cut, cw, ch - cut, x, y + cut, cw, ch - cut); ctx.drawImage(lit, 0, 0, cw, cut + 1, x, y - up, cw, cut + 1);
     }
     // logs and flames
     ctx.fillStyle = "#1c0f0a"; ctx.fillRect(FIRE.x - 15, FIRE.y + 3, 30, 5); ctx.fillStyle = "#4a2a18"; ctx.fillRect(FIRE.x - 14, FIRE.y + 3, 28, 2); ctx.fillStyle = "#ff8a2a"; ctx.fillRect(FIRE.x - 8, FIRE.y + 4, 16, 1);
@@ -100,8 +113,8 @@ function showVoyageEnd(c: { won: boolean; captain: string; act: number; floor: n
   const el = open("", `<img class="sea-menu-bg" src="${url(`art/arenas/event-act${c.won ? 2 : 3}.png`)}" alt="">
     <img class="sea-end-ship ${c.won ? "sail" : "sink"}" src="${ship}" alt="" style="height:40%">
     <div class="sea-panel sea-end"><small>${c.won ? "The sea remembers" : "Lost at sea"}</small><h1>${c.won ? `${esc(c.captain)} Conquers Tremendous Sea` : "Your Voyage Ends"}</h1>
-    <p>${c.won ? "The shadow is gone. The water tastes like salt again." : c.foe ? `Sunk by ${esc(c.foe)}.` : "The tide takes what it is owed."}</p>
-    <div class="sea-stats"><div><b>${c.act}-${c.floor}</b><span>act and stop</span></div><div><b>${c.deck}</b><span>cards</span></div><div><b>${c.gear}</b><span>gear</span></div><div><b>${c.rubees}</b><span>Rubees</span></div></div>
+    <p>${c.won ? "The shadow is gone. The water tastes like salt again." : c.foe ? `Last fight: ${esc(c.foe)}.` : "The tide takes what it is owed."}</p>
+    <div class="sea-stats"><div><b>Act ${c.act}</b><span>stop ${c.floor}</span></div><div><b>${c.deck}</b><span>cards</span></div><div><b>${c.gear}</b><span>gear</span></div><div><b>${c.rubees}</b><span>Rubees</span></div></div>
     <button class="sea-btn primary" data-act="go">Return to Port</button></div>`);
   on(el, "go", c.again);
 }
@@ -133,10 +146,10 @@ type PauseCtx = DeckCtx & { captain: string; act: number; toTitle: () => void; a
 let pauseCtx: (() => PauseCtx | null) | undefined;
 function closeOverlay(): void { overlay?.remove(); overlay = undefined; }
 function over(html: string): HTMLElement { closeOverlay(); overlay = document.createElement("div"); overlay.className = "sea-menu over"; overlay.style.zIndex = "900"; overlay.innerHTML = html; shield(overlay); hud().append(overlay); return overlay; }
-const WHEEL = `<svg class="sea-wheel" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><g fill="#c99a4a"><path d="M15 0h2v32h-2zM0 15h32v2H0z"/><path d="M4 5h2v2h2v2h2v2h2v2h-2v-2H8V9H6V7H4zM26 5h2v2h-2v2h-2v2h-2v2h-2v-2h2V9h2V7h2zM4 27v-2h2v-2h2v-2h2v-2h2v2h-2v2H8v2H6v2zM28 27h-2v-2h-2v-2h-2v-2h-2v-2h2v2h2v2h2v2h2z"/><path d="M11 6h10v2h3v3h2v10h-2v3h-3v2H11v-2H8v-3H6V11h2V8h3zm1 3v2H9v10h3v2h8v-2h3V11h-3V9z"/></g><path fill="#e0457b" d="M13 13h6v6h-6z"/></svg>`;
+const WHEEL = `<img class="sea-wheel" src="${url("art/ui/icon/anchor.png")}" alt="">`;
 function openPause(): void {
   const c = pauseCtx?.(); if (!c) return;
-  const el = over(`<div class="sea-panel">${WHEEL}<small>Act ${c.act}: ${esc((ACTS[c.act] || ACTS[1])[0])}</small><h1>Anchored</h1>
+  const el = over(`<div class="sea-panel">${WHEEL}<small>Paused in Act ${c.act}</small><h1>Anchored</h1>
     <div class="sea-btn-col"><button class="sea-btn primary" data-act="resume">Resume</button><button class="sea-btn" data-act="deck">View Deck (${c.cards.length})</button><button class="sea-btn" data-act="title">Save and Quit to Title</button><button class="sea-btn danger" data-act="abandon">Abandon Run</button></div></div>`);
   on(el, "resume", closeOverlay); on(el, "deck", () => openDeck(c)); on(el, "title", () => { closeOverlay(); c.toTitle(); });
   on(el, "abandon", () => {

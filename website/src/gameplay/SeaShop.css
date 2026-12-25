@@ -46,3 +46,12 @@
 .sea-shop-leave:hover{background:#8a4220}
 .sea-shop-tip i{display:block;margin-top:5px;font:italic 700 13px Georgia,serif;color:#ffd25a}
 @media (max-width:700px){.sea-shop-sign{left:3%;transform:none;padding:6px 14px 8px;max-width:56%}.sea-shop-sign small{font-size:9px;letter-spacing:2px}.sea-shop-sign h1{font-size:20px;letter-spacing:1px;white-space:nowrap}.sea-shop-bar{bottom:10.5%}.sea-shop-leave{bottom:2%}.sea-shop-service span{font-size:11px}.sea-shop-case{width:92%;top:14%}.sea-shop-bar{grid-template-columns:1fr 1fr}.sea-shop-card{width:84px;height:130px}.sea-shop-line{display:none}}
+
+/* Phone: the keepers stand behind their counter, faces in view. */
+@media (max-width:700px) and (min-height:600px){.sea-shop-keeper{display:block!important;z-index:1!important;top:auto!important;bottom:auto!important;height:auto!important}.sea-shop-flotsam{left:4%!important;right:auto!important;top:88px!important;width:112px!important}.sea-shop-jetsam{right:3%!important;left:auto!important;top:96px!important;width:128px!important}
+.sea-shop-case{top:auto;bottom:23.5%;gap:4px;padding:10px 8px 8px}.sea-shop-shelf{padding:8px 2px 6px}.sea-shop-line{display:none}.sea-shop-card.sea-shop-faced{height:178px;width:81px}.sea-shop-item img{width:62px;height:62px}.sea-shop-item::before{top:58px}}
+@media (min-width:701px){.sea-shop-card.sea-shop-faced{height:212px}.sea-shop-faced .sea-shop-card-desc{-webkit-line-clamp:8}}
+/* Gear says what it does before you pay. */
+.sea-shop-gear{align-items:stretch!important}.sea-shop-item-desc{font:12px/1.2 Georgia,serif;color:#f6ead2;text-align:center;text-wrap:balance}
+@media (min-width:701px){.sea-shop-item{width:158px;padding-bottom:22px}.sea-shop-case{top:13%}}
+@media (max-width:700px) and (min-height:600px){.sea-shop-item{width:112px;padding:2px 2px 18px}.sea-shop-item img{width:46px;height:46px}.sea-shop-item::before{top:42px;width:46px;height:9px}.sea-shop-item-desc{font-size:11px;line-height:1.14}.sea-shop-item-name{margin-top:2px}.sea-shop-card.sea-shop-faced{height:172px}.sea-shop-case{bottom:20.5%}.sea-shop-bar{bottom:9.2%!important}.sea-shop-leave{bottom:1.4%!important}.sea-shop-flotsam{top:74px!important}.sea-shop-jetsam{top:80px!important}}

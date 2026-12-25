@@ -2,7 +2,7 @@
 .sea-face-art { position:absolute; left:12.4%; top:18.4%; width:75.2%; height:36.5%; object-fit:cover; image-rendering:pixelated; border-bottom:2px solid #150d1c; box-shadow:0 1px 0 #c99a4a; box-sizing:border-box; pointer-events:none; -webkit-user-drag:none; }
 .sea-has-face { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
 .sea-readability .sea-readable-card.sea-has-face > span, .sea-readability .sea-readable-choice.sea-has-face .sea-choice-description {
-  left:12% !important; width:76% !important; top:56.4% !important; height:32% !important;
+  left:12% !important; width:76% !important; top:55.8% !important; height:32% !important;
   display:flex; align-items:center; justify-content:center; text-align:center;
   font-family:Georgia,serif; font-weight:400; color:#f6e7c8 !important; text-wrap:balance;
   font-size:clamp(7px,calc(var(--card-width) * .0914),19px) !important; line-height:1.17 !important;

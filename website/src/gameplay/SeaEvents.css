@@ -27,3 +27,6 @@
 @media (max-width:700px){.sea-ev-body{padding-bottom:70px}.sea-ev:has([data-c=C]) .sea-ev-pic{flex-basis:34%}.sea-ev:has([data-c=C]) .sea-ev-body{gap:7px;padding-top:9px}.sea-ev:has([data-c=C]) .sea-ev-choices{gap:7px}}
 @media (max-height:500px) and (orientation:landscape){.sea-ev{flex-direction:row}.sea-ev-pic{flex-basis:44%;border-bottom:0;border-right:3px solid #c99a4a}.sea-ev-body{padding:10px 60px 12px 16px;gap:6px}.sea-ev p{font-size:14px}.sea-ev-choice{min-height:40px;padding:5px 10px}.sea-ev-choice b{font-size:15px}.sea-ev-choice em{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.sea-ev-who,.sea-ev-thing{animation:none}}
+
+@media (min-width:701px) and (min-height:501px){.sea-ev-pic{flex-basis:50%}.sea-ev-body{max-width:860px;padding-top:20px;gap:14px}.sea-ev h1{font-size:40px}.sea-ev p{font-size:21px}.sea-ev-choices{margin-top:8px;max-width:none;flex-direction:row;gap:16px;align-items:stretch}.sea-ev-choice{flex:1;min-height:72px}.sea-ev-body.end .sea-ev-choices{max-width:280px}}
+@media (max-width:700px){.sea-ev-body:not(.end){justify-content:safe center}.sea-ev-body:not(.end) .sea-ev-choices{margin-top:12px}}

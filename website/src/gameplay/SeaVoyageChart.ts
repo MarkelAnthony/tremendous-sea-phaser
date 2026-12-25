@@ -41,7 +41,9 @@ let arrivalTimer: ReturnType<typeof setTimeout> | undefined;
 function root(): HTMLDivElement {
   if (!layer) { layer = document.createElement("div"); layer.className = "sea-chart-screen"; document.getElementById("hud-root")!.append(layer); }
   const canvas = document.querySelector("canvas")?.getBoundingClientRect();
-  if (canvas) layer.style.cssText = `left:${canvas.left}px;top:${canvas.top}px;width:${canvas.width}px;height:${canvas.height}px;`;
+  // An upright phone gives the chart the whole screen.
+  if (window.innerWidth <= 700 && window.innerHeight > window.innerWidth) layer.style.cssText = "left:0;top:0;width:100vw;height:100dvh;";
+  else if (canvas) layer.style.cssText = `left:${canvas.left}px;top:${canvas.top}px;width:${canvas.width}px;height:${canvas.height}px;`;
   return layer;
 }
 const escape = (s: string) => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]!));
@@ -51,7 +53,7 @@ function sail(destination: SeaNode, choose: (id: string) => void): void {
   const target = root();
   // Each captain's own ship crossing a pixel sea, with house-style lettering.
   const ship = shipName(activeState.captainKey);
-  target.innerHTML = `<div class="sea-sail"><div class="sea-sail-title"><small>${escape(ship)} · Under way</small><h2>Sailing to ${escape(labels[destination.kind] || destination.kind)}</h2><p>Ocean of Tears · Act ${activeState.act}</p></div><div class="sea-sail-caption">The wind carries us onward.<div class="sea-sail-bar"><i></i></div></div></div>`;
+  target.innerHTML = `<div class="sea-sail"><div class="sea-sail-title"><small>${escape(ship)} · Under way</small><h2>Sailing to ${escape(labels[destination.kind] || destination.kind)}</h2><p>${actName(activeState.act)} · Act ${activeState.act}</p></div><div class="sea-sail-caption">The wind carries us onward.<div class="sea-sail-bar"><i></i></div></div></div>`;
   const stopSail = mountSailing(target.querySelector(".sea-sail") as HTMLElement, activeState.captainKey, 2600);
   arrivalTimer = setTimeout(() => {
     sailing = false;
@@ -67,6 +69,14 @@ const SEA_BACKDROPS = ["art/map/sea-1.png", "art/map/sea-2.png", "art/map/sea-3.
 const SEA_MOORINGS: Array<[number, number]> = [[588, 1880], [618, 1805], [494, 1715]];
 const SEA_ASPECT = 768 / 340; // backdrop art is 340x768
 const art = (p: string) => new URL(p, document.baseURI).href;
+const LEGEND: Array<[string, string]> = [["common", "Win Rubees and a card."], ["elite", "A harder fight that also pays in Gear."], ["event", "Anything could happen."], ["shop", "Spend your Rubees."], ["oasis", "Rest and heal."], ["boss", "The end of the act."]];
+const FIGURE: Record<string, string> = { Branch: "art/branch-approved-redraw.png", Riley: "art/riley-approved-master.png", Broderick: "art/broderick/normal-master.png" };
+/** Big screens only: the captain's log on the left, what each port means on the right. */
+function sides(state: SeaState): string {
+  const s = state as unknown as { captainKey: string; cap: { name: string }; player: { hp: number; maxHp: number; relics?: Array<{ id: string; name: string }> }; rubees: number; deck?: { all?: unknown[] } }, gear = s.player.relics || [];
+  return `<aside class="sea-chart-side log"><img class="who" src="${art(FIGURE[s.captainKey] || FIGURE.Branch)}" alt=""><h3>${escape(s.cap.name)}</h3><div class="facts"><span><img src="${art("art/ui/icon/heal.png")}" alt="">${s.player.hp}/${s.player.maxHp} HP</span><span><img src="${art("art/ui/icon/rubee.png")}" alt="">${s.rubees} Rubees</span><span><img src="${art("art/ui/icon/card.png")}" alt="">${s.deck?.all?.length ?? 0} cards</span></div>${gear.length ? `<ul>${gear.map(g => `<li><img src="${art(`art/gear/${g.id}.png`)}" alt=""><b>${escape(g.name)}</b></li>`).join("")}</ul>` : ""}</aside>
+  <aside class="sea-chart-side legend"><h3>Ports</h3><ul>${LEGEND.map(([k, t]) => `<li><img src="${nodeIcon(k)}" alt=""><b>${labels[k]}</b><span>${t}</span></li>`).join("")}</ul></aside>`;
+}
 const nodeIcon = (kind: string) => art(`art/map/icon-${({common:"fight", elite:"elite", boss:"boss", event:"event", shop:"shop", oasis:"oasis"} as Record<string,string>)[kind] || "fight"}.png`);
 const shipIcon = (captain: string) => art(`art/map/ship-${["branch","riley","broderick"].includes(captain.toLowerCase()) ? captain.toLowerCase() : "branch"}.png`);
 const actName = (act: number) => act===1 ? "Ocean of Tears" : act===2 ? "Candied Ocean" : "The Eternal Dark";
@@ -110,7 +120,7 @@ function draw(state: SeaState, current: SeaNode | null, choose: (id: string) => 
     routes += `<path d="${d}" fill="none" stroke="#0b1a2a" stroke-width="${available ? 7 : 5}" opacity="${available ? .55 : visited ? .45 : .3}" vector-effect="non-scaling-stroke" ${available || visited ? "" : 'stroke-dasharray="4 8"'}/>`;
     routes += `<path d="${d}" fill="none" stroke="${available ? "#ffd86a" : "#f6ecd2"}" stroke-width="${available ? 3.5 : 2}" opacity="${available ? 1 : visited ? .85 : .6}" vector-effect="non-scaling-stroke" ${available ? 'class="route-live"' : visited ? 'stroke-dasharray="8 6"' : 'stroke-dasharray="4 8"'}/>`;
   }));
-  target.innerHTML = `<header class="sea-chart-header"><small>THE TREMENDOUS SEA · ACT ${state.act}</small><h2>${actName(state.act)}</h2><p>${escape(state.cap.name)} <span>♥ ${state.player.hp}/${state.player.maxHp} · ${state.rubees} Rubees</span></p></header><div class="sea-chart-scroll" tabindex="0" role="region" aria-label="Voyage chart, scroll to explore the journey"><div class="sea-chart-body" style="background-image:url('${art(SEA_BACKDROPS[cs.chartSeaIndex!])}')"><svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true">${routes}</svg></div></div><footer class="sea-chart-footer"><b>${state.pendingMapChoice ? "Choose your next port" : "Your journey"}</b><span>Gold routes lead onward · Scroll to explore</span></footer>`;
+  target.innerHTML = `<header class="sea-chart-header"><small>TREMENDOUS SEA · ACT ${state.act}</small><h2>${actName(state.act)}</h2><p>${escape(state.cap.name)} <span>♥ ${state.player.hp}/${state.player.maxHp} · ${state.rubees} Rubees</span></p></header>${sides(state)}<div class="sea-chart-scroll" tabindex="0" role="region" aria-label="Voyage chart, scroll to explore the journey"><div class="sea-chart-body" style="background-image:url('${art(SEA_BACKDROPS[cs.chartSeaIndex!])}')"><svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true">${routes}</svg></div></div><footer class="sea-chart-footer"><b>${state.pendingMapChoice ? "Choose your next port" : "Your journey"}</b><span>Gold routes lead onward · Scroll to explore</span></footer>`;
   const body = target.querySelector<HTMLDivElement>(".sea-chart-body")!;
   const scroller = target.querySelector<HTMLDivElement>(".sea-chart-scroll")!;
   const fit = () => { body.style.height = `${Math.round(body.clientWidth * SEA_ASPECT)}px`; body.style.setProperty("--map-px", String(body.clientWidth / 340)); };

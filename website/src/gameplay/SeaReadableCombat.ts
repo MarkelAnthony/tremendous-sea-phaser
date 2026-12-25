@@ -1,13 +1,16 @@
 /** Readable DOM card faces and intent labels; the combat rules remain untouched. */
 import Phaser from "phaser";
-import { intentSymbols, statusSymbols } from "./SeaCombatSymbols";
+import { intentSymbols, statusSymbols, symbolHtml } from "./SeaCombatSymbols";
 import "./SeaReadableChoices.css";
 import "./SeaCandyCards.css";
 import "./SeaJewelCards.css";
 import "./SeaAmethystCards.css";
 import { isTallScreen, syncTallBattle, tallLayout } from "./SeaTallPhone";
+import { isWideScreen, wideLayout } from "./SeaWide";
 import { createRibbonTitle, fitRibbonTitles } from "./SeaRibbonTitle";
 import { mountHeatMeter } from "./SeaHeatMeter";
+import { mountBattleHud } from "./SeaBattleHud";
+import { placeReward, rewardCell } from "./SeaReward";
 import { cardArt, cardFace, faceText, fullWording, holdToRead, plain, preloadFaces, rich, shortName } from "./SeaCardFaces";
 
 interface ReadableInfo { kind: "card" | "choice" | "intent" | "enemy"; name: string; text: string; card?: string; desc?: string; cost?: number; width: number; height: number; offsetY?: number; lift?: boolean; playable?: boolean; index?: number; rarity?: string; dtype?: string; status?: Record<string, number | boolean>; armored?: boolean }
@@ -18,6 +21,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
   document.getElementById("hud-root")!.appendChild(layer);
   preloadFaces();
   mountHeatMeter(game);
+  mountBattleHud(game);
   // Deck planks under an upright phone's hand. First child, so every button stays above it.
   const floor = document.createElement("div");
   floor.className = "sea-tall-floor";
@@ -45,9 +49,10 @@ export function mountSeaReadability(game: Phaser.Game): void {
     layer.replaceChildren();
     const sx = rect.width / 1000, sy = rect.height / 700;
     const handItems = items.filter(item => item.info.kind === "card");
-    const phone = tall ? tallLayout(rect, handItems.length) : null;
-    floor.hidden = !phone;
+    const phone = tall ? tallLayout(rect, handItems.length) : isWideScreen() ? wideLayout(handItems.length) : null;
+    floor.hidden = !tall;
     if (phone) floor.style.top = `${phone.floor}px`;
+    placeReward(items.some(item => item.info.kind === "choice"));
     if (handItems.length) {
       const usableWidth = Math.min(Math.max(1, Math.min(window.innerWidth - 12, rect.left + 800 * sx) - Math.max(12, rect.left + 20 * sx)), 1120);
       // Keep a five-card footprint even as cards are played; never grow into the action.
@@ -87,10 +92,12 @@ export function mountSeaReadability(game: Phaser.Game): void {
       const handIndex = hand.findIndex(item => item.info === info);
       const totalWidth = hand.length * width + (hand.length - 1) * gap;
       const left = isHand ? handLeft + (handWidth - totalWidth) / 2 + handIndex * (width + gap) : rect.left+(x-info.width/2)*sx;
-      const cell = isHand && phone ? phone.card(handIndex) : { left, top };
-      el.style.cssText = `left:${cell.left}px;top:${cell.top}px;width:${width}px;height:${height}px;--read-scale:${Math.min(sx, 1.2)};--card-width:${width}px;`;
+      const pick = info.kind === "choice" ? rewardCell(items.filter(item => item.info.kind === "choice").findIndex(item => item.info === info), items.filter(item => item.info.kind === "choice").length) : null;
+      const cell = pick || (isHand && phone ? phone.card(handIndex) : { left, top });
+      const w = pick?.width ?? width, h = pick ? pick.width * (328 / 224) : height;
+      el.style.cssText = `left:${cell.left}px;top:${cell.top}px;width:${w}px;height:${h}px;--read-scale:${Math.min(sx, 1.2)};--card-width:${w}px;`;
       // On an upright phone, or over a two-line name, the icons grow upward from just above the name, so they never cover it.
-      if ((phone || info.lift) && info.kind === "intent") { el.style.top = `${rect.top + (y + 24) * sy}px`; el.style.transform = "translateY(-100%)"; }
+      if (info.kind === "intent") { el.style.top = `${Math.max(isWideScreen() ? 46 * Number(getComputedStyle(document.documentElement).getPropertyValue("--u")) : 0, rect.top + (y + 24) * sy)}px`; el.style.transform = "translateY(-100%)"; }
       if (info.kind === "choice") {
         const cost = document.createElement("b");
         cost.className = "sea-choice-cost";
@@ -102,6 +109,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
         desc.className = "sea-choice-description";
         const words = faceText(info.name, info.text);
         paintFace(el, desc, info.name, words);
+        if (info.rarity) { const r = document.createElement("i"); r.className = "sea-choice-rarity"; r.textContent = info.rarity; el.append(r); }
         const action = document.createElement("small");
         action.textContent = "Add to deck";
         el.append(cost, title, desc, action);
@@ -124,15 +132,15 @@ export function mountSeaReadability(game: Phaser.Game): void {
           const statuses = statusSymbols(info.status, info.armored);
           const symbols = document.createElement("span");
           symbols.className = "sea-intent-symbols";
-          symbols.textContent = intents.map(s => s.icon).join("  ");
+          symbols.innerHTML = symbolHtml(intents);
           el.append(symbols);
-          if (statuses.length) {
+          if (statuses.length && !document.querySelector(".sea-hud")) {
             const row = document.createElement("span");
             row.className = "sea-status-symbols";
-            row.textContent = statuses.map(s => s.icon).join("  ");
+            row.innerHTML = symbolHtml(statuses);
             el.append(row);
           }
-          detail.textContent = `${info.name} · Next action\n${intents.map(s => `${s.icon}: ${s.label}`).join("\n")}\n${info.text}${statuses.length ? `\n\nActive statuses\n${statuses.map(s => `${s.icon}: ${s.label}`).join("\n")}` : ""}`;
+          detail.textContent = `${info.name} · Next action\n${intents.map(s => s.n ? `${s.label} ${s.n}` : s.label).join("\n")}\n${info.text}${statuses.length ? `\n\nActive statuses\n${statuses.map(s => s.label).join("\n")}` : ""}`;
           el.dataset.attack = String(intents.some(s => s.label === "Attack"));
         } else {
           detail.textContent = `${info.name}\n${info.text}`;

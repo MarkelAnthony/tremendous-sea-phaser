@@ -14,7 +14,7 @@ export function createRibbonTitle(name: string): HTMLElement {
   const path = document.createElementNS(SVG_NS, "path");
   const id = `sea-ribbon-${nextRibbonId++}`;
   path.id = id;
-  path.setAttribute("d", "M48 49 Q130 38 212 49");
+  path.setAttribute("d", "M36 50 Q130 37 224 50");
   defs.append(path);
   const text = document.createElementNS(SVG_NS, "text");
   text.setAttribute("text-anchor", "middle");
@@ -31,12 +31,14 @@ export function createRibbonTitle(name: string): HTMLElement {
   return title;
 }
 
-/** Measure real glyph advances, rather than guessing from the title's length. */
+/** Measure the real letters on this device, so a long name is always shown whole. A hidden or late-loading title measures as 0, so a canvas gives a second opinion. */
+const ruler = document.createElement("canvas").getContext("2d")!;
 export function fitRibbonTitles(root: HTMLElement): void {
   root.querySelectorAll<SVGTextElement>(".sea-ribbon-title text").forEach(text => {
     text.setAttribute("font-size", "23");
-    const naturalWidth = text.getComputedTextLength();
-    const size = Math.min(23, 23 * 144 / Math.max(1, naturalWidth));
-    text.setAttribute("font-size", String(size));
+    ruler.font = "700 23px Georgia, serif";
+    const wide = Math.max(1, text.getComputedTextLength(), ruler.measureText(text.textContent || "").width);
+    text.setAttribute("font-size", String(Math.min(23, 23 * 164 / wide)));
+    if (wide > 164) { text.setAttribute("textLength", "164"); text.setAttribute("lengthAdjust", "spacingAndGlyphs"); } else text.removeAttribute("textLength");
   });
 }

@@ -29,3 +29,13 @@
 .sea-chart-screen.pixel-chart .sea-chart-node.current[data-revealed]::before{display:none}
 
 /* Ship tokens are drawn on the map's own pixel grid: one art pixel = one backdrop pixel. */
+
+/* 2026-12-25: header and footer run edge to edge; readable sizes. */
+.sea-chart-screen.pixel-chart .sea-chart-header,.sea-chart-screen.pixel-chart footer,.sea-chart-screen.pixel-chart .sea-chart-footer{margin:0 -18px}
+@media (max-width:700px){.sea-chart-screen.pixel-chart{border-radius:0}.sea-chart-screen.pixel-chart .sea-chart-header,.sea-chart-screen.pixel-chart footer,.sea-chart-screen.pixel-chart .sea-chart-footer{margin:0 -4px}.sea-chart-screen.pixel-chart .sea-chart-header small{font-size:11px}.sea-chart-screen.pixel-chart .sea-chart-header p{font-size:15px}}
+.sea-chart-screen.pixel-chart .sea-chart-header p,.sea-chart-screen.pixel-chart .sea-chart-header p span{color:#f0dfb5}
+.sea-chart-screen.pixel-chart .sea-chart-node .sea-chart-label{z-index:6}
+.sea-chart-screen.pixel-chart .sea-chart-node:not([data-revealed=true]) .sea-chart-dot::after{content:"?";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 15px/1 Georgia,serif;color:#fff0cc;text-shadow:1px 0 #150d1c,-1px 0 #150d1c,0 1px #150d1c,0 -1px #150d1c}
+.sea-chart-screen.pixel-chart .sea-chart-node:not([data-revealed=true]) .sea-chart-dot{background:#150d1c!important;border:2px solid #c99a4a!important;width:18px!important;height:20px!important}
+.sea-chart-screen.pixel-chart .sea-chart-node{z-index:2}.sea-chart-screen.pixel-chart .sea-chart-node.current{z-index:1}
+@media (max-width:700px){.sea-chart-screen.pixel-chart .sea-chart-ship{margin-top:-2px}}

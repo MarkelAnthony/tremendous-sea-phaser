@@ -2,16 +2,11 @@
 // Title: a pixel night sea with the Yellow Yonka sun on the horizon and all three
 // captains' ships drifting past. Select: each captain's eyecatch close-up on their card.
 import "./SeaTitle.css";
-import { mountEyecatch } from "./SeaEyecatch";
-type Cap = { name: string; maxHp: number; candy: string; trait: string };
+import { mountCaptainSelect, ORDER, type Cap } from "./SeaCaptainSelect";
 type Ctx = { captains: Record<string, Cap>; hasSave: boolean; resume: () => void; start: (key: string) => void };
 let el: HTMLDivElement | undefined;
 const stops: Array<() => void> = [];
 let stage: "title" | "select" = "title";
-const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]!));
-const SHIP_NAME: Record<string, string> = { Branch: "Kindleroot", Riley: "Popular Demand", Broderick: "Howling Shell" };
-const ORDER = ["Branch", "Riley", "Broderick"];
-const cap1 = (s: string) => s ? s[0].toUpperCase() + s.slice(1) : s;
 export function hideTitle(): void { selectStops.splice(0).forEach(f => f()); stops.splice(0).forEach(f => f()); el?.remove(); el = undefined; }
 
 // ---- title sea ----
@@ -93,30 +88,7 @@ function closeSelect(): void {
 function openSelect(c: Ctx): void {
   if (!el || el.querySelector(".sea-select")) return;
   stage = "select"; el.classList.add("selecting");
-  const box = document.createElement("div"); box.className = "sea-select";
-  box.innerHTML = `
-    <div class="sea-select-head"><small>Choose your captain</small><h1>Who sails the sea?</h1></div>
-    <div class="sea-select-row">${ORDER.filter(k => c.captains[k]).map(k => { const cap = c.captains[k]; const [pName, ...rest] = cap.trait.split(": "); return `
-      <button class="sea-select-card" data-cap="${k}">
-        <span class="sea-select-stage"></span>
-        <span class="sea-select-plate">
-          <span class="sea-select-name">${esc(cap.name)}</span>
-          <span class="sea-select-meta">${esc(cap.candy)} · ❤ ${cap.maxHp} · ⛵ ${esc(SHIP_NAME[k] || "")}</span>
-          <span class="sea-select-trait"><b>${esc(pName)}</b>${esc(cap1(rest.join(": ")))}</span>
-          <span class="sea-select-go">Set sail as ${esc(cap.name)} ⟶</span>
-        </span>
-      </button>`; }).join("")}</div>
-    <button class="sea-title-back">⟵ Back</button>`;
-  el.append(box);
-  box.querySelectorAll<HTMLButtonElement>(".sea-select-card").forEach(b => {
-    const key = b.dataset.cap!, host = b.querySelector<HTMLElement>(".sea-select-stage")!;
-    let stop = mountEyecatch(host, key, "common"); selectStops.push(() => stop());
-    b.onmouseenter = () => { stop(); stop = mountEyecatch(host, key, "elite"); };
-    b.onclick = () => {
-      b.classList.add("chosen"); box.classList.add("leaving");
-      setTimeout(() => { closeSelect(); hideTitle(); c.start(key); }, 520);
-    };
-  });
-  box.querySelector<HTMLButtonElement>(".sea-title-back")!.onclick = closeSelect;
+  const box = document.createElement("div"); box.className = "sea-select"; el.append(box);
+  selectStops.push(mountCaptainSelect(box, c.captains, key => { closeSelect(); hideTitle(); c.start(key); }, closeSelect));
 }
 Object.assign(window as unknown as Record<string, unknown>, { showTitle, hideTitle });

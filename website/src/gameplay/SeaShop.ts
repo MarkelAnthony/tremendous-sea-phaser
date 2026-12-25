@@ -2,6 +2,7 @@
 // flanked by its keepers, Flotsam and Jetsam (harmless heralds of Yellow Yonka).
 import { cardArt, cardFace, faceText, fullWording, holdToRead, rich, shortName } from "./SeaCardFaces";
 import "./SeaShop.css";
+import { uiScale } from "./SeaWide";
 import { gearIcon } from "./SeaGearPick";
 type Card = { name: string; desc: string; cost?: number; shopPrice: number };
 type Gear = { id: string; name: string; desc: string; rarity?: string; shopPrice: number };
@@ -24,7 +25,11 @@ function showShopTip(target: HTMLElement, title: string, body: string, note: str
   if (!tip) { tip = document.createElement("div"); tip.className = "sea-gear-tip sea-shop-tip"; document.body.append(tip); }
   tip.innerHTML = `<b>${esc(title)}</b>${esc(body)}${note ? `<i>${esc(note)}</i>` : ""}`;
   const r = target.getBoundingClientRect();
-  tip.style.left = `${r.left + r.width / 2}px`; tip.style.top = `${r.bottom + 8}px`; tip.hidden = false;
+  const z = uiScale(); tip.style.left = `${(r.left + r.width / 2) / z}px`; tip.style.top = `${(r.bottom + 8) / z}px`; tip.hidden = false;
+  // Stay on the screen: slide in from the edges, and go above the card when there is no room below.
+  const t = tip.getBoundingClientRect(), half = t.width / 2;
+  tip.style.left = `${Math.max(half + 8, Math.min(window.innerWidth - half - 8, r.left + r.width / 2)) / z}px`;
+  if (r.bottom + 8 + t.height > window.innerHeight - 8) tip.style.top = `${Math.max(8, r.top - t.height - 8) / z}px`;
 }
 function hideShopTip(): void { if (tip) tip.hidden = true; }
 export function showShop(c: Ctx): void {
@@ -58,6 +63,7 @@ export function showShop(c: Ctx): void {
         <button class="sea-shop-item" data-i="${i}" data-rarity="${esc((g.rarity || "Common").toLowerCase())}" ${afford(g.shopPrice) ? "" : "data-poor"}>
           <img src="${gearIcon(g.id)}" alt="">
           <span class="sea-shop-item-name">${esc(g.name)}</span>
+          <span class="sea-shop-item-desc">${esc(g.desc)}</span>
           <span class="sea-shop-tag">${g.shopPrice}</span>
         </button>`).join("") || `<span class="sea-shop-empty">Sold out!</span>`}</div>
     </div>
@@ -113,8 +119,9 @@ function layoutShop(): void {
     const w = img.naturalWidth * px, h = img.naturalHeight * px;
     Object.assign(img.style, { width: `${w}px`, height: `${h}px`, top: `${floor - h}px`, left: `${Math.max(-w * 0.1, Math.min(W - w * 0.9, x))}px` });
   };
-  put(fl, cr.left - hr.left - wF + ovF);
-  put(je, cr.right - hr.left - ovJ);
+  const z = uiScale(); // measured in screen pixels, placed in the shop's own scaled ones
+  put(fl, (cr.left - hr.left) / z - wF + ovF);
+  put(je, (cr.right - hr.left) / z - ovJ);
 }
 window.addEventListener("resize", () => layoutShop());
 Object.assign(window as unknown as Record<string, unknown>, { showShop, hideShop });

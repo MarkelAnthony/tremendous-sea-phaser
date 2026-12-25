@@ -1,6 +1,8 @@
 // Gear pick screen: three treasures laid out on pedestals, in the house style
 // (dark gold-edged panels, bold Georgia, pixel icons on a rarity glow).
 import "./SeaGearPick.css";
+import { uiScale } from "./SeaWide";
+import { deckBehind } from "./SeaReward";
 type Gear = { id: string; name: string; desc: string; rarity?: string; captainOnly?: string };
 let overlay: HTMLDivElement | undefined;
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]!));
@@ -10,7 +12,7 @@ export function hideGearPick(): void { overlay?.remove(); overlay = undefined; }
 export function showGearPick(choices: Gear[], pick: (i: number) => void, title = "Choose Gear"): void {
   hideGearPick();
   overlay = document.createElement("div"); overlay.className = "sea-gear";
-  overlay.innerHTML = `<div class="sea-gear-head"><small>Spoils of the sea</small><h1>${esc(title)}</h1></div>
+  overlay.innerHTML = `${deckBehind()}<div class="sea-gear-head"><small>Spoils of the sea</small><h1>${esc(title)}</h1></div>
     <div class="sea-gear-row">${choices.map((g, i) => {
       const r = (g.rarity || "Common").toLowerCase();
       return `<button class="sea-gear-item" data-rarity="${r}" data-i="${i}">
@@ -21,7 +23,7 @@ export function showGearPick(choices: Gear[], pick: (i: number) => void, title =
         <span class="sea-gear-take">Take it</span>
       </button>`;
     }).join("")}</div>
-    <button class="sea-gear-skip">Leave it</button>`;
+    <button class="sea-gear-skip">Leave Them All</button>`;
   overlay.querySelectorAll<HTMLButtonElement>(".sea-gear-item").forEach(b => b.onclick = () => { const i = Number(b.dataset.i); hideGearPick(); pick(i); });
   (overlay.querySelector(".sea-gear-skip") as HTMLButtonElement).onclick = () => { hideGearPick(); pick(-1); };
   document.getElementById("hud-root")!.append(overlay);
@@ -35,7 +37,7 @@ export function showGearTip(name: string, desc: string, gameX: number, gameY: nu
   const r = canvas.getBoundingClientRect(), sx = r.width / 1000, sy = r.height / 700;
   if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "sea-gear-tip"; document.body.append(tipEl); }
   tipEl.innerHTML = `<b>${esc(name)}</b>${esc(desc)}`;
-  tipEl.style.left = `${r.left + gameX * sx}px`; tipEl.style.top = `${r.top + gameY * sy}px`; tipEl.hidden = false;
+  const z = uiScale(); tipEl.style.left = `${(r.left + gameX * sx) / z}px`; tipEl.style.top = `${(r.top + gameY * sy) / z}px`; tipEl.hidden = false;
 }
 export function hideGearTip(): void { if (tipEl) tipEl.hidden = true; }
 Object.assign(window as unknown as Record<string, unknown>, { showGearTip, hideGearTip });

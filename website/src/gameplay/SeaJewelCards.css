@@ -60,3 +60,6 @@
 .sea-readable-card::after, .sea-readable-choice::after { top:calc(var(--card-width) * .16); }
 .sea-readable-card strong, .sea-readable-choice strong { width:100%; max-width:100%; align-self:stretch; box-sizing:border-box; }
 .sea-readable-card > span, .sea-readable-choice .sea-choice-description { flex:0 0 auto !important; width:100%; max-width:100%; align-self:stretch; }
+
+.sea-readable-choice[data-rarity="djinn"] { box-shadow:0 0 0 2px #c48af0,0 5px 16px #0009 !important; }
+.sea-readable-choice[data-rarity="common"] { box-shadow:0 0 0 2px #8fa3b8,0 5px 16px #0009 !important; }

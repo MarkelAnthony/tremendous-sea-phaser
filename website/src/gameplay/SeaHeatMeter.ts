@@ -2,6 +2,7 @@
 import Phaser from "phaser";
 import "./SeaHeatMeter.css";
 import { holdToRead } from "./SeaCardFaces";
+import { uiScale } from "./SeaWide";
 
 type Heat = { heat: number; max: number; ready: boolean };
 const SHOW_MS = 2400, SHOW_FULL_MS = 3400;
@@ -27,7 +28,7 @@ function build(): HTMLElement {
 function show(game: Phaser.Game, from: number, now: Heat): void {
   el ??= build();
   const r = game.canvas.getBoundingClientRect(), k = r.width / 1000;
-  el.style.left = `${r.left + 245 * k}px`; el.style.top = `${r.top + (k < .6 ? 448 : 462) * r.height / 700}px`;
+  const u = uiScale(); el.style.left = `${Math.max(8, r.left + 245 * k) / u}px`; el.style.top = `${(r.top + (k < .6 ? 448 : 440) * r.height / 700) / u}px`;
   el.style.width = `${Math.max(150, Math.min(290, 270 * k))}px`;
   const bar = el.querySelector<HTMLElement>("i")!, pct = (n: number) => `${Math.min(100, n / now.max * 100)}%`;
   if (!el.classList.contains("on")) { bar.style.transition = "none"; bar.style.width = pct(from); void bar.offsetWidth; bar.style.transition = ""; }
