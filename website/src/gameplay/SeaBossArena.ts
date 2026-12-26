@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { actLit } from "./SeaActLight";
 
 /**
  * Boss arenas: replace the captain's own ship for a boss fight.
@@ -88,7 +89,7 @@ export function drawBossArena(scene: Phaser.Scene, root: Phaser.GameObjects.Cont
   if (!boss) return false;
   const a = ARENAS[boss];
   if (!scene.textures.exists(a.key)) return false;
-  root.add(scene.add.image(0, 0, a.key).setOrigin(0).setScale(2));
+  root.add(scene.add.image(0, 0, actLit(scene, a.key, .55)).setOrigin(0).setScale(2));
   root.setData("shipCaptain", captain);
   root.setData("shipTheme", a.theme);
   root.setData("combatSurface", a.surface);
@@ -97,7 +98,7 @@ export function drawBossArena(scene: Phaser.Scene, root: Phaser.GameObjects.Cont
   if (a.flood && scene.textures.exists(floodKey(a, 1))) {
     const layers: Phaser.GameObjects.Image[] = [];
     for (let k = 1; k <= a.flood.stages; k++) {
-      const img = scene.add.image(0, 0, floodKey(a, k)).setOrigin(0).setScale(2).setVisible(false);
+      const img = scene.add.image(0, 0, actLit(scene, floodKey(a, k), .55)).setOrigin(0).setScale(2).setVisible(false);
       root.add(img); layers.push(img);
     }
     const f: Flood = { scene, layers, stage: 0, boss, surging: false };

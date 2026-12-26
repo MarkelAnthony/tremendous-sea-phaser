@@ -8,7 +8,7 @@ const faces = FACES as Record<string, CardFace>;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 export function cardFace(name: string | undefined): CardFace | undefined { return name && Object.prototype.hasOwnProperty.call(faces, name) ? faces[name] : undefined; }
-export const cardArt = (f: CardFace) => new URL(`art/cards/${f.art}?v=3`, document.baseURI).href;
+export const cardArt = (f: CardFace) => new URL(`art/cards/${f.art}?v=4`, document.baseURI).href;
 export const shortName = (name: string) => cardFace(name)?.name ?? name;
 /** *Numbers and key words* become highlighted text. */
 export const rich = (text: string) => esc(text).replace(/\*(.+?)\*/g, "<b>$1</b>");

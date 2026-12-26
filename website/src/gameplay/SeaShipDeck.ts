@@ -1,11 +1,12 @@
 import Phaser from "phaser";
+import { actLit } from "./SeaActLight";
 import { drawOrnateTrees } from "./SeaOrnateTrees";
 
 /** The fighting floor fills the arena; scenery sits beyond its back railing. */
 export function drawShipDeck(scene: Phaser.Scene, root: Phaser.GameObjects.Container, captain: string): void {
   if (captain === "Broderick" && scene.textures.exists("howling-shell-backdrop") && scene.textures.exists("howling-shell-deck")) {
-    root.add(scene.add.image(0, 0, "howling-shell-backdrop").setOrigin(0));
-    root.add(scene.add.image(0, 0, "howling-shell-deck").setOrigin(0));
+    root.add(scene.add.image(0, 0, actLit(scene, "howling-shell-backdrop")).setOrigin(0));
+    root.add(scene.add.image(0, 0, actLit(scene, "howling-shell-deck")).setOrigin(0));
     root.setData("shipCaptain", captain);
     root.setData("shipTheme", "Howling Shell · Broderick's warship");
     root.setData("combatSurface", "Howling Shell clear timber deck beneath fighters at y=355");
@@ -14,8 +15,8 @@ export function drawShipDeck(scene: Phaser.Scene, root: Phaser.GameObjects.Conta
   }
   if (captain === "Riley" && scene.textures.exists("riley-arena-backdrop") && scene.textures.exists("riley-arena-deck")) {
     // Separate static scenery layers; fighter origins, scale and attack motion are unchanged.
-    root.add(scene.add.image(0, 0, "riley-arena-backdrop").setOrigin(0).setDisplaySize(1000, 494));
-    root.add(scene.add.image(0, 0, "riley-arena-deck").setOrigin(0).setDisplaySize(1000, 494));
+    root.add(scene.add.image(0, 0, actLit(scene, "riley-arena-backdrop")).setOrigin(0).setDisplaySize(1000, 494));
+    root.add(scene.add.image(0, 0, actLit(scene, "riley-arena-deck")).setOrigin(0).setDisplaySize(1000, 494));
     root.setData("shipCaptain", captain);
     root.setData("shipTheme", "Riley · lantern-lit performance deck");
     root.setData("combatSurface", "Riley stage deck beneath fighters at y=355");
@@ -26,7 +27,7 @@ export function drawShipDeck(scene: Phaser.Scene, root: Phaser.GameObjects.Conta
   if (branch && scene.textures.exists("kindleroot-deck")) {
     // Approved fairy-lantern artwork already contains the hanging decorations.
     // Fighters and their approved animations remain separate combat objects.
-    const stage = scene.add.image(0, 0, "kindleroot-deck").setOrigin(0).setDisplaySize(1000, 494);
+    const stage = scene.add.image(0, 0, actLit(scene, "kindleroot-deck")).setOrigin(0).setDisplaySize(1000, 494);
     root.add(stage);
     // Contact shadows belong to the fighters so targeting/lunges carry them
     // along the same plane, rather than leaving empty shadows on the deck.

@@ -27,16 +27,17 @@ const url = (p: string) => new URL(p, document.baseURI).href;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]!));
 const hud = () => document.getElementById("hud-root")!;
 const shield = (el: HTMLElement) => { for (const t of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]) el.addEventListener(t, e => e.stopPropagation()); };
+let litAct = 1;
 let screen: HTMLElement | undefined, showing: Ev | undefined, scene: Scene = SCENES.bottle, resized: (() => void) | undefined;
 
 const keyOf = (ev: Ev) => ev.actEvent || ev.effect || ev.crewData?.id || "";
-function picture(captain: string): string {
+function picture(captain: string, act: number): string {
   const [, place, who, dim, up] = scene;
   let subject = "";
   if (who === "mirror") subject = `<div class="sea-ev-mirror"><img src="${url(`art/oasis/${captain.toLowerCase()}.png`)}" alt=""></div>`;
   else if (/^(enemies|events)\//.test(who ?? "")) subject = `<div class="sea-ev-who"${up ? ` data-at="${up}"` : ""} ${who!.startsWith("events/") ? ' style="filter:none"' : ""} data-src="${url(`art/${who}/idle.png`)}"></div>`;
   else if (who) subject = `<img class="sea-ev-thing" src="${url(`art/${who}.png`)}" alt="">`;
-  return `<div class="sea-ev-pic"><img class="sea-ev-place${dim ? " dim" : ""}" src="${url(`art/arenas/${place}.png`)}" alt="">${subject}</div>`;
+  return `<div class="sea-ev-pic act${act} at-${place}"><img class="sea-ev-place${dim ? " dim" : ""}" src="${url(`art/arenas/${place}.png`)}" alt=""><i class="sea-ev-light"></i>${subject}</div>`;
 }
 /** Creature sheets are eight frames side by side; size one frame to the scene's own pixels. */
 function placeCreature(): void {
@@ -74,7 +75,7 @@ function mount(html: string): HTMLElement {
 export function showEvent(c: Ctx): void {
   if (screen && showing === c.ev) return;
   showing = c.ev; scene = SCENES[keyOf(c.ev)] || ["Something in the Water", `event-act${Math.min(3, c.act)}`];
-  const el = mount(`${picture(c.captain)}<div class="sea-ev-body"><div class="sea-ev-purse"><i>♥ ${c.hp}/${c.maxHp}</i><i>${c.rubees} Rubees</i></div>
+  const el = mount(`${picture(c.captain, litAct = c.act)}<div class="sea-ev-body"><div class="sea-ev-purse"><i>♥ ${c.hp}/${c.maxHp}</i><i>${c.rubees} Rubees</i></div>
     <h1>${esc(scene[0])}</h1><p>${esc(c.ev.text)}</p><div class="sea-ev-choices">${choice("A", c.ev.choiceA)}${choice("B", c.ev.choiceB)}${c.ev.choiceC ? choice("C", c.ev.choiceC) : ""}</div></div>`);
   let done = false;
   el.querySelectorAll<HTMLButtonElement>("[data-c]").forEach(b => { b.onclick = () => { if (done) return; done = true; c.choose(b.dataset.c as "A"); }; });
@@ -82,7 +83,7 @@ export function showEvent(c: Ctx): void {
 /** What came of it. The next screen is already waiting underneath. */
 export function showEventEnding(text: string, captain: string): void {
   showing = undefined;
-  const el = mount(`${picture(captain)}<div class="sea-ev-body end"><h1>${esc(scene[0])}</h1><p>${esc(text.replace(/−/g, "-"))}</p><div class="sea-ev-choices"><button class="sea-ev-choice go"><b>Continue</b></button></div></div>`);
+  const el = mount(`${picture(captain, litAct)}<div class="sea-ev-body end"><h1>${esc(scene[0])}</h1><p>${esc(text.replace(/−/g, "-"))}</p><div class="sea-ev-choices"><button class="sea-ev-choice go"><b>Continue</b></button></div></div>`);
   const go = el.querySelector<HTMLButtonElement>(".go")!; go.onclick = hideSeaEvent; go.focus({ preventScroll: true });
 }
 export function hideSeaEvent(): void { showing = undefined; screen?.remove(); screen = undefined; }

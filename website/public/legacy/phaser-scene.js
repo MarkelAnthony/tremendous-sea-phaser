@@ -639,7 +639,7 @@ class MainScene extends Phaser.Scene {
     const combatY = 280;
     const kindleroot = G.captainKey === "Branch";
     // The captain's ship sails through every act: the light changes with the water around it.
-    if ((G.act||1) > 1 && !window.seaInArena?.()) this.uiRoot.add(this.add.rectangle(500, 247, 1000, 494, G.act===2 ? 0xff7ac0 : 0x140a2a, G.act===2 ? 0.11 : 0.38));
+    // Each act now lights the scenery itself (SeaActLight.ts); the old film over Acts 2 and 3 is gone.
     this.playerContainer = this.add.container(window.seaArenaPlayerX?.() ?? (kindleroot ? 300 : window.innerWidth <= 700 && window.innerHeight > window.innerWidth ? 230 : 150), combatY);
     if (kindleroot) this.playerContainer.add(this.add.ellipse(0, 75, 84, 14, 0x21170f, 0.32));
     const capColor = PALETTE.captain[G.captainKey] || PALETTE.accent;
