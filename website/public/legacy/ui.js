@@ -67,101 +67,146 @@ function drawCardsRaw(deck, n){
 }
 function discardHand(deck){ deck.discard.push(...deck.hand); deck.hand=[]; }
 
+// ---- Voyage routes (2026-12-25) ----
+// Every voyage is drawn fresh: routes wander, split and rejoin without ever crossing, and each stretch of sea has its own
+// character, so where you steer decides what you meet. Hundreds of charts are rolled and the best one is kept, judged on
+// real choices at each fork and on giving about as many fights, rests and shops as the game is balanced around.
+const SEA_CURRENTS = {
+  storm:   {common:.36, elite:.32, event:.12, shop:.06, oasis:.14},   // more Elites, more Gear
+  trade:   {common:.44, elite:.09, event:.13, shop:.21, oasis:.13},   // shops to spend in
+  strange: {common:.33, elite:.10, event:.38, shop:.06, oasis:.13},   // Mysteries
+  calm:    {common:.50, elite:.04, event:.13, shop:.08, oasis:.25},   // fights and rest
+};
+// shopFrom: the first stage that may hold a shop. In Act 1 your purse is empty until late, so shops wait for the last four stops.
+// Per act: lanes, wandering routes, the fewest and most Elites a route may meet, and what an average route should hold.
+const VOYAGE_SHAPE = {
+  3: {lanes:4, walks:4, elite:[1,3], oasis:1, shop:1, shopFrom:10, common:4, aim:{common:6.2, elite:1.9, event:2.2, shop:1.2, oasis:2.5}},
+  4: {lanes:5, walks:5, elite:[2,5], oasis:2, shop:1, common:5, aim:{common:8.0, elite:3.2, event:2.4, shop:1.6, oasis:4.0}},
+  5: {lanes:5, walks:6, elite:[3,6], oasis:2, shop:1, common:4, aim:{common:6.6, elite:4.0, event:1.9, shop:1.5, oasis:4.2}},
+};
+function rollVoyage(stages, shape){
+  const L = shape.lanes, mid = (L-1)/2, rows = Array.from({length:stages}, ()=>new Map());
+  const at = (f, lane)=>{ if (!rows[f].has(lane)) rows[f].set(lane, {floor:f, lane, kind:"common", out:new Set(), from:new Set()}); return rows[f].get(lane); };
+  const crosses = (f, a, b)=>{ for (const n of rows[f].values()) for (const t of n.out) if ((n.lane-a)*(t-b) < 0) return true; return false; };
+  const link = (f, a, b)=>{ if (crosses(f, a, b)) return false; at(f, a).out.add(b); at(f+1, b).from.add(a); return true; };
+  const first = 1, last = stages-3;
+  const starts = shuffle(Array.from({length:L}, (_,i)=>i));
+  for (let w=0; w<shape.walks; w++){
+    let lane = starts[w % L]; at(first, lane);
+    for (let f=first; f<last; f++){
+      const steps = shuffle([-1,0,1,lane<mid?1:-1]).map(d=>lane+d).filter(t=>t>=0 && t<L);
+      let to = steps.find(t=>!crosses(f, lane, t)); if (to===undefined) to = lane;
+      link(f, lane, to); lane = to;
+    }
+  }
+  // Extra splits, so most ports leave you something to decide.
+  for (let f=first; f<last; f++) for (const n of [...rows[f].values()]) for (const d of shuffle([-1,0,1])){
+    const t = n.lane+d; if (t<0 || t>=L || n.out.size>=3 || n.out.has(t) || crosses(f, n.lane, t) || Math.random() > (n.out.size<2 ? .92 : .1)) continue;
+    // A new port may only open where it can also lead on.
+    if (!rows[f+1].has(t) && (f+1>=last || ![t,t-1,t+1].some(x=>rows[f+2].has(x) && link(f+1, t, x)))) continue;
+    link(f, n.lane, t);
+  }
+  // Harbour, last stop before the boss, and the boss.
+  const port = at(0, mid); for (const lane of rows[first].keys()){ port.out.add(lane); at(first, lane).from.add(mid); }
+  const ends = [...rows[last].keys()].sort((a,b)=>a-b), rest = ends.length>2 ? [mid-1, mid+1] : [mid-.5, mid+.5];
+  ends.forEach((lane, i)=>{ const t = i < ends.length/2 ? 0 : 1; at(last, lane).out.add(rest[t]); at(last+1, rest[t]).from.add(lane); if (ends.length%2 && i===(ends.length-1)/2){ at(last, lane).out.add(rest[1]); at(last+1, rest[1]).from.add(lane); } });
+  for (const n of rows[last+1].values()){ n.out.add(mid); at(stages-1, mid).from.add(n.lane); }
+  at(stages-1, mid).kind = "boss";
+  // Each lane drifts between two kinds of water as the voyage goes on.
+  const names = Object.keys(SEA_CURRENTS), turn = Math.floor(stages*(.4+Math.random()*.2)), early = shuffle(names), late = shuffle(names);
+  for (let f=1; f<stages-1; f++) for (const n of rows[f].values()){
+    const water = SEA_CURRENTS[(f<turn ? early : late)[n.lane % names.length|0]] || SEA_CURRENTS.calm, prev = [...n.from].map(l=>rows[f-1].get(l)), w = {...water};
+    n.water = water;
+    if (f===stages-2){ n.kind = Math.random()<.82 ? "oasis" : "shop"; continue; }
+    if (f<4) w.elite = 0; if (f<(shape.shopFrom||3)) w.shop = 0; if (f<2) w.oasis = 0; if (f===1) w.common *= 2;
+    if (f===stages-3){ w.oasis = 0; w.shop *= .5; }
+    for (const p of prev) if (p.kind!=="common") w[p.kind] = 0;                       // never two of the same special in a row
+    for (const p of prev) for (const s of p.out){ const o = rows[f].get(s); if (o && o!==n && o.done) w[o.kind] *= .16; }   // a fork should offer different things
+    let roll = Math.random()*Object.values(w).reduce((a,b)=>a+b, 0); n.kind = "common";
+    for (const k in w){ roll -= w[k]; if (roll<0){ n.kind = k; break; } }
+    n.done = true;
+  }
+  return rows;
+}
+function judgeVoyage(rows, shape){
+  const kinds = Object.keys(shape.aim), lo = new Map(), hi = new Map(), avg = new Map(), short = new Map(), NEED = [["elite", shape.elite[0], 40], ["oasis", shape.oasis, 30], ["shop", shape.shop, 22]]; let forced = 0, same = 0, forks = 0, stops = 0;
+  for (let f=rows.length-1; f>=0; f--) for (const n of rows[f].values()){
+    const next = [...n.out].map(l=>rows[f+1].get(l)), l = {}, h = {}, a = {}; stops++;
+    for (const k of kinds){ const me = n.kind===k ? 1 : 0;
+      l[k] = me + (next.length ? Math.min(...next.map(x=>lo.get(x)[k])) : 0); h[k] = me + (next.length ? Math.max(...next.map(x=>hi.get(x)[k])) : 0);
+      a[k] = me + next.reduce((t,x)=>t+avg.get(x)[k], 0)/(next.length||1); }
+    lo.set(n, l); hi.set(n, h); avg.set(n, a);
+    // How often a route from here still falls short of each promise (needing 0, 1, 2 ... more). Gives refining something to climb.
+    short.set(n, NEED.map(([k, need], q)=>Array.from({length:need+1}, (_, want)=>{ const left = Math.max(0, want-(n.kind===k ? 1 : 0)); return left===0 ? 0 : next.length ? next.reduce((t,x)=>t+short.get(x)[q][left], 0)/next.length : 1; })));
+    if (f>0 && f<rows.length-3){ if (next.length<2) forced++; else { forks++; if (new Set(next.map(x=>x.kind)).size===1) same++; } }
+  }
+  const s = [...rows[0].values()][0], L = lo.get(s), H = hi.get(s), A = avg.get(s); let bad = 0;
+  NEED.forEach(([k, need, cost], q)=>{ const miss = short.get(s)[q][need]; if (miss>0) bad += 3 + cost*Math.sqrt(miss); });
+  bad += 6*Math.max(0, H.elite-shape.elite[1]) + 4*Math.max(0, shape.common-L.common);
+  for (const k of kinds) bad += (k==="elite" ? 3 : k==="shop" ? 4 : 1.5)*Math.abs(A[k]-shape.aim[k]);
+  return bad + 22*forced/(forced+forks) + 30*same/Math.max(1, forks) + 2*Math.max(0, H.shop-3) + Math.max(0, H.event-5) - .8*(H.elite-L.elite) - .5*(H.event-L.event) - .4*(H.shop-L.shop);
+}
+/** Promises are kept, not hoped for: walk the route that falls furthest short and put the missing port on it, until no route does. */
+function keepPromises(rows, shape){
+  const last = rows.length-3;
+  for (const [kind, need, from] of [["elite", shape.elite[0], 4], ["oasis", shape.oasis, 2], ["shop", shape.shop, shape.shopFrom||3]]) for (let round=0; round<24; round++){
+    const lo = new Map();
+    for (let f=rows.length-1; f>=0; f--) for (const n of rows[f].values()) lo.set(n, (n.kind===kind ? 1 : 0) + (n.out.size ? Math.min(...[...n.out].map(l=>lo.get(rows[f+1].get(l)))) : 0));
+    let n = [...rows[0].values()][0]; if (lo.get(n) >= need) break;
+    const way = []; while (n.out.size){ const next = [...n.out].map(l=>rows[n.floor+1].get(l)), least = Math.min(...next.map(x=>lo.get(x))); n = next.filter(x=>lo.get(x)===least)[0]; way.push(n); }
+    const beside = x=>[...[...x.from].map(l=>rows[x.floor-1].get(l)), ...[...x.out].map(l=>rows[x.floor+1].get(l))].some(y=>y.kind===kind);
+    const spots = way.filter(x=>x.floor>=from && x.floor<=last && !x.kept && !beside(x) && !(kind==="oasis" && x.floor===last));
+    if (!spots.length) break;
+    const busy = x=>x.from.size + x.out.size, best = Math.max(...spots.map(busy)), spot = shuffle(spots.filter(x=>busy(x)===best))[0];
+    spot.kind = kind; spot.kept = true;
+  }
+}
+/** How many promised ports the unluckiest routes still miss. */
+function brokenPromises(rows, shape){
+  let missing = 0;
+  for (const [kind, need] of [["elite", shape.elite[0]], ["oasis", shape.oasis], ["shop", shape.shop]]){
+    const lo = new Map();
+    for (let f=rows.length-1; f>=0; f--) for (const n of rows[f].values()) lo.set(n, (n.kind===kind ? 1 : 0) + (n.out.size ? Math.min(...[...n.out].map(l=>lo.get(rows[f+1].get(l)))) : 0));
+    missing += Math.max(0, need-lo.get([...rows[0].values()][0]));
+  }
+  return missing;
+}
+/** Swap single ports for something that suits the chart better. Dead odds (0) stay dead, and the same special never comes twice in a row. */
+function refineVoyage(rows, shape, tries){
+  let score = judgeVoyage(rows, shape); const last = rows.length-3, all = rows.slice(2, last+2).flatMap(r=>[...r.values()]);
+  for (let i=0; i<tries; i++){
+    const n = all[Math.floor(Math.random()*all.length)], was = n.kind, f = n.floor; if (n.kept) continue;
+    const near = [...[...n.from].map(l=>rows[f-1].get(l)), ...[...n.out].map(l=>rows[f+1].get(l))].map(x=>x.kind);
+    const may = (f>last ? ["oasis","shop"] : ["common", f>=4 && "elite", "event", f>=(shape.shopFrom||3) && "shop", f<last && "oasis"]).filter(k=>k && k!==was && (k==="common" || !near.includes(k)));
+    if (!may.length) continue;
+    n.kind = may[Math.floor(Math.random()*may.length)];
+    const now = judgeVoyage(rows, shape); if (now<score) score = now; else n.kind = was;
+  }
+  return score;
+}
 function buildBranchingMap(commons, elites, bosses, laneCount, eliteFloorPlan){
-  const c = ()=> commons[Math.floor(Math.random()*commons.length)];
-  // eliteFloorPlan: array of booleans, one per Elite floor, true = mandatory (no bypass), false = bypassable
-  const chosenElites = shuffle([...elites]).slice(0, Math.max(2, eliteFloorPlan.length));
-  const floorPlans = [];
-  let eliteIdx = 0;
-  const addElitePair = (mandatory)=>{
-    floorPlans.push({kind:"oasis", bypass: mandatory ? null : "common"});
-    floorPlans.push({kind:"elite", eliteIdx: eliteIdx % chosenElites.length, bypass: mandatory ? null : "common"});
-    eliteIdx++;
-  };
-  floorPlans.push({kind:"common", soloFloor:true});
-  floorPlans.push({kind:"common"}, {kind:"event"});
-  addElitePair(eliteFloorPlan[0]);
-  const isLongAct = eliteFloorPlan.length >= 5;
-  if (isLongAct){
-    floorPlans.push({kind:"shop"}, {kind:"common"}, {kind:"event"});
-  } else {
-    floorPlans.push({kind:"shop"}, {kind:"common"}, {kind:"common"}, {kind:"event"});
+  const shape = VOYAGE_SHAPE[laneCount] || VOYAGE_SHAPE[4], stages = {3:15, 4:21, 5:20}[laneCount] || 21;
+  let best = null, fewest = Infinity;
+  // Draw it again if any route would still miss its shop, its rest or its Elites.
+  for (let go=0; go<8 && fewest>0; go++){
+    let rows = null, low = Infinity;
+    for (let i=0; i<40; i++){ const r = rollVoyage(stages, shape), score = judgeVoyage(r, shape); if (score<low){ rows = r; low = score; } }
+    keepPromises(rows, shape); refineVoyage(rows, shape, 320); keepPromises(rows, shape);
+    const broken = brokenPromises(rows, shape); if (broken<fewest){ best = rows; fewest = broken; }
   }
-  for (let i=1; i<eliteFloorPlan.length; i++){
-    addElitePair(eliteFloorPlan[i]);
-    if (i < eliteFloorPlan.length-1 && !isLongAct) floorPlans.push({kind:"common"});
-  }
-  floorPlans.push({kind:"shop"}, {kind:"common"}, {kind:"oasis"});
-
-  let nodeIdCounter = 0;
-  const floors = [];
-  for (let f=0; f<floorPlans.length; f++){
-    const plan = floorPlans[f];
-    const nodesThisFloor = [];
-    const floorLaneCount = plan.soloFloor ? 1 : laneCount;
-    const guaranteedKeepLane = plan.bypass ? Math.floor(Math.random()*floorLaneCount) : -1;
-    // Every floor gets a chance for individual lanes to diverge into a different
-    // kind, not just the Elite/Oasis-before-Elite floors — this is what actually
-    // makes different lanes feel like different paths rather than parallel copies.
-    const altKindFor = k => k==="common" ? (Math.random()<0.5 ? "event" : "oasis") : (k==="event" || k==="shop" || k==="oasis") ? "common" : null;
-    for (let lane=0; lane<floorLaneCount; lane++){
-      let kind = plan.kind;
-      if (plan.soloFloor){
-        // first floor: always a guaranteed common fight, no variation
-      } else if (plan.bypass && lane !== guaranteedKeepLane && Math.random() < 0.4){
-        kind = plan.bypass;
-      } else if (!plan.bypass && plan.kind !== "elite" && plan.kind !== "boss" && Math.random() < 0.3){
-        const alt = altKindFor(plan.kind);
-        if (alt) kind = alt;
-      }
-      let def = null;
-      if (kind === "common") def = c();
-      else if (kind === "elite") def = chosenElites[plan.eliteIdx];
-      nodesThisFloor.push({id:`n${nodeIdCounter++}`, floor:f, lane, kind, def, connectsTo:[], skippable: !plan.soloFloor && kind!=="elite" && kind!=="boss" && !(plan.bypass===null && plan.kind==="elite")});
-    }
-    floors.push(nodesThisFloor);
-  }
-  const bossNode = {id:`n${nodeIdCounter++}`, floor:floorPlans.length, lane:0, kind:"boss", def: bosses[Math.floor(Math.random()*bosses.length)], connectsTo:[]};
-  floors.push([bossNode]);
-
-  for (let f=0; f<floors.length-1; f++){
-    const current = floors[f];
-    const next = floors[f+1];
-    for (const node of current){
-      const numConnections = next.length===1 ? 1 : (Math.random()<0.35 ? 2 : 1);
-      const targets = new Set();
-      const primaryIdx = Math.min(node.lane, next.length-1);
-      targets.add(primaryIdx);
-      while (targets.size < numConnections && targets.size < next.length){
-        targets.add(Math.floor(Math.random()*next.length));
-      }
-      node.connectsTo = [...targets].map(idx=>next[idx].id);
-    }
-    const reachable = new Set();
-    for (const node of current) for (const id of node.connectsTo) reachable.add(id);
-    for (const nextNode of next){
-      if (!reachable.has(nextNode.id)){
-        const src = current[Math.floor(Math.random()*current.length)];
-        src.connectsTo.push(nextNode.id);
-      }
-    }
-  }
-  // Path-length variation: nodes on skippable (non-mandatory) floors occasionally
-  // get an ADDITIONAL connection straight to floor+2, giving some lanes a genuinely
-  // shorter route. Additive only — never removes the normal floor+1 connections,
-  // so no orphans and mandatory Elite floors are never affected.
-  for (let f=0; f<floors.length-2; f++){
-    const current = floors[f];
-    const skipTarget = floors[f+2];
-    if (!skipTarget || skipTarget.length===0) continue;
-    for (const node of current){
-      if (node.skippable && Math.random() < 0.15){
-        const targetIdx = Math.min(node.lane, skipTarget.length-1);
-        node.connectsTo.push(skipTarget[targetIdx].id);
-      }
-    }
-  }
-  return floors;
+  let id = 0; const ids = new Map(), met = new Map();
+  const floors = best.map(row=>[...row.values()].sort((a,b)=>a.lane-b.lane));
+  floors.flat().forEach(n=>ids.set(n, `n${id++}`));
+  const pick = l=>l[Math.floor(Math.random()*l.length)];
+  return floors.map((row, f)=>row.map(n=>{
+    // How likely a route here has already met each Elite, so the same one rarely shows up twice.
+    const before = {}; for (const l of n.from) for (const [k, v] of Object.entries(met.get(best[f-1].get(l)))) before[k] = (before[k]||0) + v/n.from.size;
+    let def = null;
+    if (n.kind==="common") def = pick(commons); else if (n.kind==="boss") def = pick(bosses);
+    else if (n.kind==="elite"){ const least = Math.min(...elites.map(e=>before[e.name]||0)); def = pick(elites.filter(e=>(before[e.name]||0)<=least+.001)); before[def.name] = 1; }
+    met.set(n, before);
+    return {id:ids.get(n), floor:f, lane:n.lane, lanes:shape.lanes, kind:n.kind, def, connectsTo:[...n.out].sort((a,b)=>a-b).map(l=>ids.get(best[f+1].get(l)))};
+  }));
 }
 function findNodeById(id){
   if (id === "start" && G.startNode) return G.startNode;
