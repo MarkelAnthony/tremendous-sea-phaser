@@ -68,6 +68,8 @@ export function eyecatchLine(captain: string, tier: EyecatchTier): string {
 }
 
 const CW = 336, CH = 212;
+// An upright phone shows only a narrow slice of the picture. There the captain is centred in it and stands higher, clear of the panel.
+const TALL = 52;
 const images: Record<string, HTMLImageElement> = {};
 function img(file: string): HTMLImageElement {
   if (!images[file]) {
@@ -100,6 +102,7 @@ export function mountEyecatch(host: HTMLElement, captain: string, tier: Eyecatch
   // Embers for the boss card: fixed seeds, recycled as they rise.
   const embers = Array.from({ length: 26 }, (_, i) => ({ x: (i * 53) % CW, y: (i * 97) % CH, v: 8 + (i * 7) % 14, c: i % 3 }));
 
+  const tall = (): boolean => window.innerHeight > window.innerWidth;
   const background = (t: number): void => {
     const c = cap.colors;
     // Stair-stepped diagonal split: warm on the left, cool on the right, a gold band between.
@@ -135,7 +138,7 @@ export function mountEyecatch(host: HTMLElement, captain: string, tier: Eyecatch
     }
     if (tier === "boss" && cap.moon) {
       // Pixel full moon (stair-stepped circle with two craters) above the howl.
-      const mx = 148, my = 34, r = 22;
+      const mx = tall() ? 112 : 148, my = 34, r = 22;
       for (let y = -r; y <= r; y++) {
         const half = Math.floor(Math.sqrt(r * r - y * y));
         ctx.fillStyle = "#fff6d8"; ctx.fillRect(mx - half, my + y, half * 2 + 1, 1);
@@ -153,7 +156,8 @@ export function mountEyecatch(host: HTMLElement, captain: string, tier: Eyecatch
   };
 
   const draw = (): void => {
-    const t = performance.now() - start;
+    const t = performance.now() - start, up = tall() ? TALL : 0;
+    canvas.classList.toggle("tall", !!up);
     ctx.clearRect(0, 0, CW, CH);
     background(t);
     const playingIntro = t < introMs;
@@ -163,19 +167,20 @@ export function mountEyecatch(host: HTMLElement, captain: string, tier: Eyecatch
     // each on its own phase. Sparkles twinkle on and off.
     (cap.swords || []).forEach((w, i) => {
       const sw = img(w.file); if (!sw.complete || !sw.naturalWidth) return;
+      if (up && (i === 0 || i === 3)) return;   // only the near pair fits an upright phone
       const k = Math.min(1, t / 520); const ease = 1 - Math.pow(1 - k, 3);
       const fromY = -sw.naturalHeight - 20 - i * 14;
       const bob = Math.round(Math.sin(t / 420 + i * 1.7) * 2);
       const y = Math.round(fromY + (baseY + w.y - fromY) * ease) + (k >= 1 ? bob : 0);
-      ctx.drawImage(sw, baseX + w.x, y);
+      ctx.drawImage(sw, baseX + w.x + (up ? (i === 1 ? 14 : -5) : 0), y - up);
     });
     (cap.sparks || []).forEach((w, i) => {
       const sp = img(w.file); if (!sp.complete || !sp.naturalWidth || t < 520) return;
       if (Math.floor(t / 260 + i * 1.3) % 3 === 2) return;
-      ctx.drawImage(sp, baseX + w.x, baseY + w.y);
+      ctx.drawImage(sp, baseX + w.x, baseY + w.y - up);
     });
     const im = img(cl.file);
-    if (im.complete && im.naturalWidth) ctx.drawImage(im, f * cl.w, 0, cl.w, cl.h, baseX - cl.stillX, baseY - cl.stillY, cl.w, cl.h);
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, f * cl.w, 0, cl.w, cl.h, baseX - cl.stillX, baseY - cl.stillY - up, cl.w, cl.h);
     canvas.dataset.phase = playingIntro ? "intro" : "idle";
     canvas.dataset.frame = String(f);
     raf = requestAnimationFrame(draw);

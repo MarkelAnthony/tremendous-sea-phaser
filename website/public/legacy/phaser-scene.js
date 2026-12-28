@@ -722,7 +722,7 @@ class MainScene extends Phaser.Scene {
     // The HTML HUD draws all of this crisply at any size, so the canvas copies are only a fallback.
     if (window.setSeaBattle){
       const unit = (u) => ({hp:u.hp, max:u.maxHp, block:u.block||0});
-      window.setSeaBattle({captain:G.captainKey, player:{...unit(G.player), status:{...G.player.status}}, energy:c.energy, enchant:[Math.min(enchantNeeded(), G.player.enchant||0), enchantNeeded()], rattled:G.player.status.rattled>0, log:G.log.slice(0,4),
+      window.setSeaBattle({captain:G.captainKey, player:{...unit(G.player), status:{...G.player.status}, effects:window.seaEffects?.() || []}, energy:c.energy, enchant:[Math.min(enchantNeeded(), G.player.enchant||0), enchantNeeded()], rattled:G.player.status.rattled>0, log:G.log.slice(0,4),
         gear:(G.player.relics||[]).map(r=>({id:r.id, name:r.name, desc:r.desc})),
         enemies:c.enemies.map(e=>{ const v = e.tag==="uncounted_veil" && !e.veilBroken; return {hp:v ? Math.max(0, e.maxHp*2-(e.cumulativeDamageTaken||0)) : Math.max(0,e.hp), max:v ? e.maxHp*2 : e.maxHp, block:e.block||0, alive:!!e.alive, veiled:v, status:{...e.status}, armored:!!e.armored}; }),
         stance:G.player.stance, clarity:isRiley() ? [G.player.clarity||0, clarityLimit()] : undefined, clip:[...(G.player.clip||[])], clipMax:G.player.clipMax||4, streak:(c.shotStreak||0)%4, linedUp:!!c.linedUp, moon:c.moonlight||0, wolf:G.player.fullMoonActive ? Math.max(1, c.wolfTurns||0) : 0});

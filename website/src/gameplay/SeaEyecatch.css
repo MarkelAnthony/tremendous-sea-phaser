@@ -22,3 +22,7 @@
 }
 .sea-eyecatch-kicker{font:italic 700 15px Georgia;letter-spacing:6px;text-transform:uppercase;color:#d9c39a;margin-bottom:-4px}
 .sea-eyecatch-panel h1.sea-eyecatch-foe{font-size:clamp(22px,3.2vw,34px);letter-spacing:2px;line-height:1.1}
+
+/* Upright phone, 2026-12-28: the slice of the picture we can see is the slice the captain stands in, and the panel is a solid footer under them. */
+.sea-eyecatch-stage.tall{object-position:var(--ec-x,17%) center}
+@media (max-width:700px) and (orientation:portrait){.sea-eyecatch-panel{left:0;right:0;bottom:0;width:100%;transform:none;border-width:4px 0 0;border-radius:0;box-shadow:0 -4px 0 #150d1c;background:#150d1c;padding-bottom:max(20px,env(safe-area-inset-bottom));min-height:29.5%;justify-content:center}}

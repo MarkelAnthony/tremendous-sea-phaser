@@ -1559,7 +1559,7 @@ function advanceNode(){
       G.pendingShopGuardVictory = true;
       G.flameBodyDoneThisCombat = false;
       G.combat = null;
-      enterCombatFull(KING_IN_GREEN, "boss");
+      enterCombatFull(kingInGreen(), "boss");
       return;
     }
     G.pendingShop = rollShopInventory();
@@ -1646,8 +1646,8 @@ function enterCombatFull(def, fightKindOverride){
     G.pendingBonusEnergyNextFight = 0;
   }
   if (G.player.signMarked){
-    applyEnflame(G.player, 10);
-    pushLogQuiet(`The sign's mark ignites you: 10 Enflame.`);
+    applyEnflame(G.player, SIGN_MARK_ENFLAME);
+    pushLogQuiet(`The sign's mark ignites you: ${G.player.status.enflame} Enflame.`);
   }
   if (hasRelicHook("oneLastGumdrop")){
     applyRattled(G.player, 2);
@@ -1687,6 +1687,9 @@ function enterCombatFull(def, fightKindOverride){
   render();
 }
 
+const SIGN_MARK_ENFLAME = 6;
+// King in Green guards every shop once you carry the Greedy Djinn's Jar. Before Act 3 he has not grown fat on it yet.
+const kingInGreen = () => G.act >= 3 ? KING_IN_GREEN : {...KING_IN_GREEN, hp:240, atk:16};
 function afterCombatContinue(){
   if (!G?.combat?.win || G.pendingVictory) return;
   const before = Number(G.combat.startRubees ?? G.rubees);
@@ -1734,6 +1737,11 @@ function resolveCombatRewards(){
     const award = G.pendingEventGearAward;
     G.pendingEventGearAward = null;
     G.combat = null;
+    if (award.bounty){ // an elite met in an event pays what it would pay on the map
+      const paid = award.bounty * (hasRelicHook("greedyDjinnsJar") ? 3 : 1);
+      G.rubees += paid;
+      pushLogQuiet(`💰 Earned ${paid} Rubees.`);
+    }
     if (award.bonusRubees){
       G.rubees += award.bonusRubees;
       pushLogQuiet(`💰 Earned ${award.bonusRubees} bonus Rubees.`);
@@ -2085,7 +2093,7 @@ function rollEvent(){
   if (roll < 0.70) return {text:"A gingerbread house folds back on itself. More house inside than its walls should allow outside.", choiceA:"Go deeper (fight the Gingerbread Man, earn Gear)", choiceB:"Leave now (+12 Rubees)", choiceC:null, effect:"gingerbread"};
   if (roll < 0.80) return {text:"Something ancient sings from beneath the waves. Candy-coated, fish-eyed things surface to listen alongside you.", choiceA:"Offer something (-30 Rubees, gain Gear)", choiceB:"Refuse (fight the Choir's Herald, earn better Gear)", choiceC:null, effect:"deep_choir"};
   if (roll < 0.90) return {text:"A gumdrop, eaten, might show you something vast and asleep beneath the sea. Utterly indifferent to whether you exist at all.", choiceA:"Eat it (-5% max HP, random benefit)", choiceB:"Discard it (+12 Rubees)", choiceC:null, effect:"dreaming_gumdrop"};
-  return {text:"A sigil built from hardened candy shards. Touching it doesn't hurt. But something now knows you touched it.", choiceA:"Accept the mark (gain Gear, start every fight with 10 Enflame from now on)", choiceB:"Destroy it (fight a random Elite, earn Gear)", choiceC:null, effect:"sugarcoated_sign"};
+  return {text:"A sigil built from hardened candy shards. Touching it doesn't hurt. But something now knows you touched it.", choiceA:"Accept the mark (gain Gear, start every fight with 6 Enflame from now on)", choiceB:"Destroy it (fight a random Elite, earn Gear)", choiceC:null, effect:"sugarcoated_sign"};
 }
 function renderCrewMoment(){
   const cm = G.pendingCrewMoment;
@@ -2197,9 +2205,9 @@ function resolveEvent(choice){
   }
   if (ev.effect==="gingerbread" && choice==="A"){
     G.pendingEvent = null;
-    G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:0};
     const pool = actElites();
     const base = pool[Math.floor(Math.random()*pool.length)];
+    G.pendingEventGearAward = {tier:"eliteReward", bounty:base.bounty || 30};
     const flavored = {...base, name:"Gingerbread Man"};
     enterCombatFull(flavored, "elite");
     return;
@@ -2255,16 +2263,16 @@ function resolveEvent(choice){
   }
   if (ev.effect==="sugarcoated_sign" && choice==="A"){
     G.player.signMarked = true;
-    pushLogQuiet("Something is aware of you now. You will start every combat with 10 Enflame.");
+    pushLogQuiet("Something is aware of you now. You will start every fight with 6 Enflame.");
     G.pendingEvent = null;
     offerRelicChoice("sugarcoated_sign", "commonReward");
     return;
   }
   if (ev.effect==="sugarcoated_sign" && choice==="B"){
     G.pendingEvent = null;
-    G.pendingEventGearAward = {tier:"eliteReward", bonusRubees:0};
     const pool = actElites();
     const base = pool[Math.floor(Math.random()*pool.length)];
+    G.pendingEventGearAward = {tier:"eliteReward", bounty:base.bounty || 30};
     enterCombatFull({...base}, "elite");
     return;
   }

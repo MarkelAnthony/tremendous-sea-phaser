@@ -22,7 +22,7 @@ export async function startSea(): Promise<void> {
   const globals = window as unknown as Record<string, unknown>;
   globals.Phaser = Phaser;
   document.body.classList.add("sea-game");
-  for (const name of ["data", "engine", "ui", "phaser-scene", "records"]) {
+  for (const name of ["data", "engine", "ui", "phaser-scene", "effects", "records"]) {
     if (name === "phaser-scene") document.getElementById("app")!.replaceChildren();
     await new Promise<void>((resolve, reject) => {
       const script = document.createElement("script");

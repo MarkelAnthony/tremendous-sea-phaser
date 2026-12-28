@@ -75,7 +75,7 @@ function showEyecatchVictory(reward: Victory, next: () => void): void {
   if (named) title.classList.add("sea-eyecatch-foe");
   const subtitle = document.createElement("div"); subtitle.className = "sea-eyecatch-line"; subtitle.textContent = eyecatchLine(captain, tier);
   const amount = document.createElement("div"); amount.className = "sea-eyecatch-amount"; amount.textContent = `+${reward.earned} Rubees earned`;
-  const total = document.createElement("div"); total.className = "sea-eyecatch-total"; total.textContent = `Purse: ${reward.total} Rubees · Rewards already added`;
+  const total = document.createElement("div"); total.className = "sea-eyecatch-total"; total.textContent = `Purse: ${reward.total} Rubees`;
   const button = document.createElement("button"); button.id = "sea-victory-continue"; button.textContent = "Continue to rewards →";
   button.onclick = () => { hideSeaVictory(); next(); };
   if (named) panel.append(kicker);
@@ -94,7 +94,7 @@ export function showSeaVictory(scene: Phaser.Scene, reward: Victory, next: () =>
   const canvas = document.createElement("canvas"); canvas.width = 500; canvas.height = 370;
   canvas.style.cssText = "width:min(500px,90vw);height:auto;max-height:45vh;object-fit:contain;image-rendering:pixelated";
   const amount = document.createElement("div"); amount.textContent = `+${reward.earned} Rubees earned`; amount.style.cssText = "font:bold clamp(24px,4vw,34px) Georgia;color:#ffcb62";
-  const total = document.createElement("div"); total.textContent = `Purse: ${reward.total} Rubees · Rewards already added`;
+  const total = document.createElement("div"); total.textContent = `Purse: ${reward.total} Rubees`;
   const button = document.createElement("button"); button.id = "sea-victory-continue"; button.textContent = "Continue to rewards →";
   button.style.cssText = "pointer-events:auto;cursor:pointer;padding:14px 25px;border:1px solid #edb85e;border-radius:8px;background:#713419;color:#fff0cc;font:bold 17px Georgia;margin-top:12px";
   button.onclick = () => { hideSeaVictory(); next(); };
