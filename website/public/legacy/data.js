@@ -45,12 +45,12 @@ const BRANCH_STARTER = [
 ];
 const BRANCH_POOL = [
   C("bfj2","Flame Jab",1,{dmg:5,dtype:"Fire",enflame:2,desc:"Deal 5 dmg. Apply 2 Enflame."}),
-  C("brb","Reckless Blaze",1,{dmg:10,dtype:"Fire",dazeSelf:true,desc:"Deal 10 dmg. Apply 1 Daze to yourself (the next attack against you deals double)."}),
+  C("brb","Reckless Blaze",0,{dmg:10,dtype:"Fire",dazeSelf:true,desc:"Deal 10 dmg. The next attack against you deals double."}),
   C("bsk","Scorch Kick",2,{dmg:15,dtype:"Blunt",scorchKickCombo:true,desc:"Deal 15 dmg. Costs 0 if this is your 2nd Attack card played this turn."}),
   C("bbe","Blazing Edge",2,{dmg:13,dtype:"Slashing",enflame:3,desc:"Deal 13 dmg. Apply 3 Enflame."}),
   C("bdf","Dark Flame",2,{dmg:16,dtype:"Magical",detonate:true,desc:"Deal 16 dmg. Detonate Enflame (1x)."}),
   C("bsf","Solar Flare",2,{dmg:13,dtype:"Fire",stun:true,desc:"Deal 13 dmg. Stun if it penetrates Block."}),
-  C("bpf","Phoenix Straight",1,{dmg:5,dtype:"Magical",enflame:2,healOnKill:true,desc:"Deal 5 dmg. Apply 2 Enflame. If this kills, heal = dmg dealt."}),
+  C("bpf","Phoenix Straight",1,{dmg:5,dtype:"Magical",enflame:2,heal:2,healOnKill:true,desc:"Deal 5 dmg. Apply 2 Enflame. Heal 2. If this kills, also heal = dmg dealt."}),
   C("bwb","Wraithfire Bolt",3,{dmg:28,dtype:"Magical",energyGainOnKill:3,desc:"Deal 28 dmg. Gain 3 energy if this kills the target."}),
   C("bwh","Wildfire Haymaker",3,{dmg:16,dtype:"Fire",enflame:3,aoe:true,haymakerCombo:true,desc:"Deal 16 dmg to ALL. Apply 3 Enflame. Costs 2 if Flame Jab + Charred Cross played last turn."}),
   C("bbf","Branch's Fury",2,{dmg:14,dtype:"Fire",furyConditional:true,desc:"Deal 14 dmg. If target has Enflame: +10 bonus dmg AND permanent +1 Fire damage for rest of combat."}),
@@ -61,10 +61,10 @@ const BRANCH_POOL = [
   C("bfw","Fireball Candy - Wildfire",3,{dmg:16,dtype:"Fire",enflame:5,aoe:true,desc:"★ Deal 16 dmg to ALL. Apply 5 Enflame, no decay 2 turns."}),
   C("bdu","Draft Up",1,{draw:2,desc:"Draw 2 cards."}),
   C("bsr","Sage's Remedy",2,{heal:7,cleanse:true,desc:"Heal 7. Remove all debuffs."}),
-  C("bbc","Banked Coals",2,{bankedCoals:true,desc:"Remove all Enflame from target. Gain Block = stacks removed. Draw a card if any were removed."}),
+  C("bbc","Banked Coals",1,{bankedCoals:true,desc:"Remove all Enflame from target. Gain Block = stacks removed. Draw a card if any were removed."}),
   C("bft","Fuel the Fire",1,{dtype:"Fire",fuelTheFire:true,desc:"Remove all Enflame from target. Gain 2 energy if any removed. Costs 0 next draw if 5+ removed."}),
   C("bcw","Cinderwall",1,{block:0,scaleBlockFromEnflame:true,desc:"Gain Block equal to total Enflame stacks on all enemies (no consume)."}),
-  C("bab","Implode",2,{dtype:"Fire",enflame:10,selfDetonate:true,desc:"Apply 10 Enflame, then immediately detonate all current stacks on target for damage equal to the total."}),
+  C("bab","Implode",2,{dtype:"Fire",enflame:14,selfDetonate:true,desc:"Apply 14 Enflame, then immediately detonate all current stacks on target for damage equal to the total."}),
   C("bfe","Fireball Candy - Eviscerate",3,{dmg:24,dtype:"Fire",detonate:true,aoe:true,desc:"★ Deal 24 to ALL + detonate Enflame."}),
   C("brcs","Rock Candy - Stoneskin",3,{negate:true,desc:"Negate the next attack this turn."}),
   C("bcd","Christmas Dinner",1,{energyGain:2,desc:"Gain 2 energy."}),
@@ -75,11 +75,11 @@ const BRANCH_POOL = [
   C("bbb","Branch Bomb",2,{dmgFromOwnEnflame:3,aoe:true,dtype:"Fire",desc:"Deal damage to ALL equal to 3x your own current Enflame stacks."}),
   C("bng","Nova Guard",1,{blockFromOwnEnflame:2,desc:"Gain Block equal to 2x your own current Enflame stacks."}),
   C("bfcmt","Fireball Candy - Megaton",3,{dmg:30,dtype:"Fire",selfEnflame:8,desc:"Deal 30 dmg. Apply 8 Enflame to yourself."}),
-  C("ble","Living Ember",2,{dmg:13,dtype:"Fire",selfEnflame:3,desc:"Deal 13 dmg. Apply 3 Enflame to yourself."}),
+  C("ble","Living Ember",2,{dmg:16,dtype:"Fire",enflame:3,selfEnflame:3,desc:"Deal 16 dmg. Apply 3 Enflame to the target and to yourself."}),
   // ===== Detonate variety =====
   C("bbbomb","Burn Bomb",1,{dmg:0,dtype:"Fire",detonate:true,detonateEnergyThreshold:5,desc:"Detonate target's Enflame at 1x. Gain 1 energy if it detonates for 5+."}),
   C("bfc4t","Fireball Candy - C4 Trigger",2,{delayedDetonateMult:3,desc:"Marks the target. At the start of their next turn, all their current Enflame detonates at 3x instead of ticking normally."}),
-  C("bhf","Hot Flash",2,{dmg:0,dtype:"Fire",detonate:true,detonateSpreadHalf:true,desc:"Detonate target's Enflame at 1x, then apply half that amount as fresh Enflame to a second random enemy."}),
+  C("bhf","Hot Flash",1,{dmg:0,dtype:"Fire",detonate:true,detonateSpreadHalf:true,desc:"Detonate target's Enflame at 1x, then apply half that amount as fresh Enflame to a second random enemy."}),
   C("bfspin","Fire Spin",2,{dmg:0,dtype:"Fire",detonate:true,reapplyOriginalEnflame:true,desc:"Detonate target's Enflame (1x), then reapply the same amount as fresh Enflame."}),
   // ===== Enflame-as-control =====
   C("blsmoke","Lung Smoke",1,{dmg:5,dtype:"Fire",requiresTargetEnflamed:true,tire:1,desc:"Deal 5 dmg. If target has Enflame, also apply Tire."}),
@@ -96,7 +96,6 @@ const BRANCH_POOL = [
   C("btwst","Bark Knuckles",2,{dmg:9,dtype:"Slashing",blockFromDamage:true,desc:"Deal 9 damage. Gain Block equal to the damage that gets through."}),
   C("bmwall","Shadowboxing",2,{dmg:10,dtype:"Magical",nextAttackDiscount:1,desc:"Deal 10 damage. Your next Attack this turn costs 1 less."}),
   // ===== Magical (Enchant-granting) =====
-  C("bme1","Phoenix Ember",1,{dmg:4,dtype:"Magical",enflame:2,heal:2,desc:"Deal 4 dmg. Apply 2 Enflame. Heal 2."}),
   C("bme2","Mystic Detonation",1,{dmg:0,dtype:"Magical",detonate:true,desc:"Detonate all Enflame on target for 1x. No base damage."}),
   C("bme3","Phoenix Ward",1,{block:4,heal:2,desc:"Gain 4 Block. Heal 2."}),
   C("bme4","Phantom Punch",2,{dmg:10,dtype:"Magical",ignoresBlock:true,twiceOnSurge:true,desc:"Deal 10 damage, ignoring Block. If this makes Enchant surge, it hits twice."}),
@@ -113,7 +112,7 @@ const BRANCH_POOL = [
   C("bnup","Uppercut",2,{dmg:10,dtype:"Blunt",comboDmg:4,desc:"Deal 10 dmg, +4 for each Attack already played this turn."}),
   C("bnrh","Repeater Hand",1,{block:8,repeaterHand:true,desc:"Gain 8 Block. Your first Attack next turn hits twice."}),
   C("bncm","Corner Man Thistle",1,{draw:2,turnAttackBonus:2,desc:"Draw 2. Your Attacks deal +2 dmg per hit this turn."}),
-  C("bntm","Rock Candy - Tag Me In",3,{dmg:18,dtype:"Blunt",knockoutAt:4,desc:"Deal 18 dmg. If this is your 4th+ Attack this turn, deal triple damage and Stun."}),
+  C("bntm","Rock Candy - Tag Me In",2,{dmg:14,dtype:"Blunt",knockoutAt:3,desc:"Deal 14 dmg. If this is your 3rd+ Attack this turn, deal triple damage and Stun."}),
   C("bnef","Fireball Candy - Ember Flurry",2,{emberFlurryPower:true,exhaust:true,desc:"★ Exhaust. Permanent: every 3rd Attack you play each turn applies 3 Enflame to its target and refunds 1 energy."}),
   // ---- support for existing builds ----
   C("bnak","Arcane Kindling",1,{dmg:6,dtype:"Magical",enflame:1,desc:"Deal 6 dmg. Apply 1 Enflame."}),
@@ -281,7 +280,7 @@ const BRODERICK_POOL = [
   C("bme9","Ether Storm",3,{dmg:12,dtype:"Magical",stun:true,aoe:true,desc:"★ Deal 12 dmg to ALL. Stun on each target it penetrates Block against."}),
   C("bme10","Ether Reckoning",3,{dmg:22,dtype:"Magical",energyGainOnKill:2,desc:"★ Deal 22 dmg. Gain 2 energy if this kills the target."}),
   // ===== Wolf Candy: Full Moon win-condition shift =====
-  C("bwcfm","Wolf Candy - Full Moon",2,{requiresEmptyClip:true,fullMoonSweep:true,exhaust:true,desc:"★ Exhaust. Requires empty clip. Wolf form for the rest of the fight: howl for 8 to all, every bullet card becomes Savage Claw, Claws +3 and heal every hit."}),
+  C("bwcfm","Wolf Candy - Full Moon",2,{requiresEmptyClip:true,fullMoonSweep:true,exhaust:true,desc:"★ Exhaust. Requires empty clip. Wolf form for the rest of the fight: heal 6, howl for 8 to all, every bullet card becomes Savage Claw, Claws +3 and heal every hit."}),
   C("bwcbb","Wolf Candy - Bloodlust Blessing",2,{permanentHealBonus:0.5,exhaust:true,desc:"★ Exhaust. Permanent: all healing you receive is increased by 50%."}),
   C("bem","Extended Mag",2,{permanentClipSizeBonus:2,exhaust:true,desc:"Exhaust. Permanent: max clip size increases from 4 to 6."}),
   // ===== Clip-scaling =====
@@ -376,7 +375,7 @@ const RELIC_POOL = [
   {id:"gr3", name:"Crimson Tally", desc:"When Bleed pays out, half of it spreads to another enemy.", rarity:"Uncommon", hook:"crimsonTally", captainOnly:"Riley"},
   {id:"gr5", name:"Fractured Hourglass", desc:"The first card you play after switching stances costs 1 less.", rarity:"Rare", hook:"fracturedHourglass", captainOnly:"Riley"},
   {id:"gr1", name:"Weaver's Thread", desc:"Every 3rd stance switch in a fight draws 2 cards.", rarity:"Djinn", hook:"weaversThread", captainOnly:"Riley"},
-  {id:"gr4", name:"Clarity Bandana", desc:"Clarity no longer fades, and you can hold 3 more before it overflows.", rarity:"Djinn", hook:"clarityBandana", captainOnly:"Riley"},
+  {id:"gr4", name:"Clarity Bandana", desc:"You start every fight with 2 Clarity, and Clarity no longer fades.", rarity:"Djinn", hook:"clarityBandana", captainOnly:"Riley"},
   // ===== Broderick: bullets and the wolf =====
   {id:"gd4", name:"FireWolf Soul", desc:"Shooting an enemy that is already on fire loads a free plain bullet.", rarity:"Uncommon", hook:"fireWolf", captainOnly:"Broderick"},
   {id:"gd1", name:"Extra Clip", desc:"Your clip holds 2 more bullets, and you start every fight with 2 loaded.", rarity:"Rare", hook:"extraClip", captainOnly:"Broderick"},
@@ -506,8 +505,8 @@ const ACT3_ELITES = [
 // Uncommon = a rider or build piece, Rare = a payoff, Djinn = build-defining power.
 const RARITY_BY_CAPTAIN = {
   Branch: {
-    Common:["Flame Jab","Phoenix Straight","Emberfy","Wildfire Lash","Draft Up","Lung Smoke","Shadowboxing","Phoenix Ember","Phoenix Ward","Sweet Jab","Jawbreaker","Clinch","Arcane Kindling","Heat Check"],
-    Rare:["Wraithfire Bolt","Wildfire Haymaker","Branch's Fury","Fireball Candy - Fafnir","Phoenix Fire Storm","Fireball Candy - Wildfire","Rock Candy - Stoneskin","Fireball Candy - Supernova","Fireball Candy - Megaton","Fireball Candy - C4 Trigger","Thistle's Boom","Willow's Prone Shot","Phoenix Rebirth","Fireball Candy - Arcane Immolation","Fireball Candy - Phoenix Reckoning","Rock Candy - Tag Me In","Wraithfire Conduit","Smog Cloud"],
+    Common:["Flame Jab","Emberfy","Wildfire Lash","Draft Up","Lung Smoke","Shadowboxing","Phoenix Ward","Sweet Jab","Jawbreaker","Clinch","Arcane Kindling","Heat Check"],
+    Rare:["Phoenix Straight","Wraithfire Bolt","Wildfire Haymaker","Branch's Fury","Fireball Candy - Fafnir","Phoenix Fire Storm","Fireball Candy - Wildfire","Rock Candy - Stoneskin","Fireball Candy - Supernova","Fireball Candy - Megaton","Fireball Candy - C4 Trigger","Thistle's Boom","Willow's Prone Shot","Phoenix Rebirth","Fireball Candy - Arcane Immolation","Fireball Candy - Phoenix Reckoning","Rock Candy - Tag Me In","Wraithfire Conduit","Smog Cloud"],
     Djinn:["Fireball Candy - Eviscerate","Fireball Candy - Phoenix Awakening","Fireball Candy - Flame On!","Fireball Candy - Cinderguard","Fireball Candy - Ember Flurry","Fireball Candy - Smokestack"],
   },
   Riley: {

@@ -40,7 +40,7 @@ const TIPS: Record<string, [string, string]> = {
   enchant: ["Enchant", "Magical damage builds Enchant. Fill the row to gain 1 energy."],
   clarity: ["Clarity", "Your cards build Clarity. When the row is full, Riley breaks into Entropy and gains 2 energy."],
   clip: ["The clip", "These are your loaded bullets. Every 4th shot in a row deals double damage. Reloading starts the count again."],
-  moon: ["Moonlight", "Claw attacks fill the moon. After 7, Broderick turns into a wolf for 2 turns. It happens once each fight."],
+  moon: ["Moonlight", "Claw attacks fill the moon. After 7, Broderick turns into a wolf for 2 turns and heals 6 HP. It happens once each fight."],
 };
 /** "What is affecting you": tap or point at the captain. Every status, lasting card and stance, in full sentences. */
 let sheet: HTMLElement | undefined, closeTimer = 0;

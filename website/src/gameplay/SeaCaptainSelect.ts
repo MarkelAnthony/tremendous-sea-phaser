@@ -15,7 +15,7 @@ const ABOUT: Record<string, { ship: string; candy: string; line: string; powers:
       ["Honed Clarity", "She fights with four swords or a fist blade, and gains 1 Block every time she switches."]] },
   Broderick: { ship: "Howling Shell", candy: "Power: Wolf Candy", line: "Load. Fire. Howl.", deck: ["art/howling-shell/backdrop.png", "art/howling-shell/deck.png"], shows: ["Rifle Fire", "Load Bullet", "Savage Claw", "Iron Discipline"],
     powers: [["Last Round", "Every 4th shot in a row deals double damage. Reloading restarts the count."],
-      ["Moonlight", "After 7 Claw attacks he goes full wolf for 2 turns, once each fight."],
+      ["Moonlight", "After 7 Claw attacks he heals 6 HP and goes full wolf for 2 turns, once each fight."],
       ["Lunar Longevity", "His 2nd Claw attack each turn heals 3 HP."]] },
 };
 const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]!));

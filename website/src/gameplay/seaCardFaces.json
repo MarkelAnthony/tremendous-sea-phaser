@@ -62,7 +62,7 @@
 "Phoenix Straight": {
 "name": "Phoenix Straight",
 "art": "branch-phoenix-straight.png",
-"text": "Deal *5* damage and apply *2 Enflame*. If this kills, heal for the damage dealt.",
+"text": "Deal *5* damage, apply *2 Enflame* and heal *2* HP. If this kills, also heal for the damage dealt.",
 "kind": "Magical"
 },
 "Wraithfire Bolt": {
@@ -146,7 +146,7 @@
 "Implode": {
 "name": "Implode",
 "art": "branch-implode.png",
-"text": "Apply *10 Enflame*, then detonate all *Enflame* on the target.",
+"text": "Apply *14 Enflame*, then detonate all *Enflame* on the target.",
 "kind": "Fire"
 },
 "Fireball Candy - Eviscerate": {
@@ -206,7 +206,7 @@
 "Living Ember": {
 "name": "Living Ember",
 "art": "branch-living-ember.png",
-"text": "Deal *13* damage. Apply *3 Enflame* to yourself.",
+"text": "Deal *16* damage. Apply *3 Enflame* to the enemy and to yourself.",
 "kind": "Fire"
 },
 "Burn Bomb": {
@@ -297,12 +297,6 @@
 "name": "Shadowboxing",
 "art": "branch-shadowboxing.png",
 "text": "Deal *10* damage. Your next Attack this turn costs *1* less.",
-"kind": "Magical"
-},
-"Phoenix Ember": {
-"name": "Phoenix Ember",
-"art": "branch-phoenix-ember.png",
-"text": "Deal *4* damage, apply *2 Enflame* and heal *2* HP.",
 "kind": "Magical"
 },
 "Mystic Detonation": {
@@ -398,7 +392,7 @@
 "Rock Candy - Tag Me In": {
 "name": "Tag Me In",
 "art": "branch-tag-me-in.png",
-"text": "Deal *18* damage. From your fourth Attack this turn on, deal triple and Stun.",
+"text": "Deal *14* damage. From your third Attack this turn on, deal triple and Stun.",
 "kind": "Blunt"
 },
 "Fireball Candy - Ember Flurry": {
@@ -1136,7 +1130,7 @@
 "Wolf Candy - Full Moon": {
 "name": "Full Moon",
 "art": "broderick-full-moon.png",
-"text": "Transform into a wolf for the rest of the fight and howl for *8* damage to all enemies. Your bullet cards become *Savage Claw*. Requires an empty clip. *Exhaust*.",
+"text": "Needs an empty clip. Stay a wolf all fight. Heal *6* HP and hit all enemies for *8*. Bullet cards become *Savage Claw*. *Exhaust*.",
 "kind": "Power"
 },
 "Wolf Candy - Bloodlust Blessing": {

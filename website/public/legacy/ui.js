@@ -35,6 +35,7 @@ function loadSavedGame(){
     if (!parsed || !parsed.captainKey || !CAPTAINS[parsed.captainKey]) return null;
     parsed.cap = CAPTAINS[parsed.captainKey];
     refreshSavedGear(parsed);
+    refreshSavedCards(parsed);
     return parsed;
   } catch(e) { return null; }
 }
@@ -1249,7 +1250,7 @@ function* resolveCardEffects(idx, target, isRepeatedPlay, contactDriven = false)
       applyDaze(t, card.daze===true ? 1 : card.daze);
       onPlayerAppliedDebuff(t, "daze");
     }
-    if (card.dazeSelf){ applyDaze(G.player); pushLogQuiet(`You are Dazed.`); }
+    if (card.dazeSelf){ const had = G.player.status.daze||0; applyDaze(G.player); G.player.heldDaze = (G.player.heldDaze||0) + G.player.status.daze - had; pushLogQuiet(`You are Dazed.`); }
     resolveNewTargetEffects(card, t, {preEnflame, preBleed, knockout});
     if (card.selfDetonate && t.status.enflame > 0){
       const total = t.status.enflame;
@@ -1659,6 +1660,7 @@ function enterCombatFull(def, fightKindOverride){
     drawCards(G.deck, 2); G.combat.energy += 1;
   }
   if (hasRelicHook("sugarRushSatchel")) G.combat.energy += 1;
+  if (isRiley() && hasRelicHook("clarityBandana")) gainClarity(2);
   if (isBroderick() && hasRelicHook("extraClip")){
     G.player.clipMax += 2;
     while (G.player.clip.length < 2) G.player.clip.push("Plain");
@@ -2530,9 +2532,9 @@ function grantEnchant(n){
   }
 }
 function bulletEffect(type){
-  if (type === "Fire") return {dmg:5, dtype:"Fire", enflame:2, block:0, draw:0};
-  if (type === "Plain") return {dmg:4, dtype:"Blunt", block:4, enflame:0, draw:0};
-  if (type === "Magic") return {dmg:2, dtype:"Magical", block:0, enflame:0, draw:1};
+  if (type === "Fire") return {dmg:6, dtype:"Fire", enflame:2, block:0, draw:0};
+  if (type === "Plain") return {dmg:6, dtype:"Blunt", block:4, enflame:0, draw:0};
+  if (type === "Magic") return {dmg:3, dtype:"Magical", block:0, enflame:0, draw:1};
   return {dmg:0, dtype:null, enflame:0, block:0, draw:0};
 }
 function resolveBulletCard(card, target){
@@ -3476,7 +3478,7 @@ function resolveNewTargetEffects(card, t, ctx){
 
 // ============ BRODERICK: LAST ROUND + MOONLIGHT WOLF FORM ============
 const MOONLIGHT_MAX = 7;
-var WOLF_CLAW_BONUS = 3, WOLF_HEAL_EVERY_HIT = true, WOLF_HOWL_DMG = 8, WOLF_ONCE_PER_FIGHT = true;
+var WOLF_CLAW_BONUS = 3, WOLF_HEAL_EVERY_HIT = true, WOLF_HOWL_DMG = 8, WOLF_HEAL = 6, WOLF_ONCE_PER_FIGHT = true;
 function noteReload(){ if (G && G.combat) G.combat.shotStreak = 0; }
 // Every 4th bullet fired in a row, with no reload in between, deals double.
 function lastRoundMult(){
@@ -3495,6 +3497,11 @@ function wolfHowl(){
   const alive = G.combat.enemies.filter(e=>e.alive);
   alive.forEach(e=>{ takeDamage(e, WOLF_HOWL_DMG, null, false); });
   pushLogQuiet(`🐺 Broderick howls! ${WOLF_HOWL_DMG} damage to every enemy.`);
+  if (!G.combat.wolfHealed){
+    G.combat.wolfHealed = true;
+    const got = healPlayer(Math.round(WOLF_HEAL * (1 + (G.player.healBonusPct||0))));
+    if (got) pushLogQuiet(`The change mends him. +${got} HP.`);
+  }
 }
 function wolfSweepHand(){
   G.deck.hand = G.deck.hand.map(c => (isWolfBulletCard(c) && !c._wolfFrom) ? {...savageClawCopy(), _wolfFrom:c} : c);
@@ -3536,7 +3543,7 @@ function addHeat(n){
 // Everything a piece of Gear does in a fight goes through these helpers, so cards and bullets obey the same rules.
 function heatLimit(){ return hasRelicHook("flameTalon") ? 20 : HEAT_MAX; }
 function enchantNeeded(){ return hasRelicHook("conch") ? 4 : 5; }
-function clarityLimit(){ return (G.player.unbrokenFocusActive ? 12 : 6) + (hasRelicHook("clarityBandana") ? 3 : 0); }
+function clarityLimit(){ return G.player.unbrokenFocusActive ? 12 : 6; }
 function strongestEnemy(){ return G.combat.enemies.filter(e=>e.alive).reduce((a,b)=> !a || b.atk>a.atk ? b : a, null); }
 function isAttackCard(card){ return !!(card.dmg>0 || card.consumesBullets || card.randomHits>0 || card.scaleWithClarity || card.consumeClarityForDamage>0 || card.consumeClarityMinForDamage>0); }
 /** Older saves carry old Gear text and rules; swap each piece for its current version. Gear that was removed stops doing anything. */
@@ -3544,6 +3551,19 @@ function refreshSavedGear(g){
   if (!g.player || !g.player.relics) return;
   const now = new Map([...RELIC_POOL, ...BOSS_RELIC_POOL].map(r=>[r.id, r]));
   g.player.relics = g.player.relics.filter(r=>now.has(r.id)).map(r=>now.get(r.id));
+}
+/** Cards in a saved voyage follow the current rules too, so a card always does what its text says. Phoenix Ember was folded into Phoenix Straight. */
+function refreshSavedCards(g){
+  const cap = CAPTAINS[g.captainKey], now = new Map([...cap.starter, ...cap.pool].map(c=>[c.id, c]));
+  const fresh = c => {
+    if (!c || typeof c !== "object") return c;
+    if (c._wolfFrom) return {...c, _wolfFrom:fresh(c._wolfFrom)};
+    const n = now.get(c.id === "bme1" && g.captainKey === "Branch" ? "bpf" : c.id);
+    return n && (n.name === c.name || c.name === "Phoenix Ember") ? {...c, ...n} : c;
+  };
+  if (g.deck) for (const k of ["all","draw","hand","discard"]) if (Array.isArray(g.deck[k])) g.deck[k] = g.deck[k].map(fresh);
+  if (Array.isArray(g.pool)) g.pool = g.pool.filter(c=>c.name !== "Phoenix Ember").map(fresh);
+  if (Array.isArray(g.pendingReward)) g.pendingReward = g.pendingReward.map(fresh);
 }
 /** Damage every attack or bullet deals, before the target matters. */
 function gearDamage(n){

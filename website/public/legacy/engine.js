@@ -30,7 +30,7 @@ function takeDamage(c, amount, dtype, ignoresBlock){
   }
   // Flying enemies are hard to reach: Slashing and Blunt hits land for half until they tire.
   if (c.tag === "flying" && isFlying(c) && (dtype === "Slashing" || dtype === "Blunt")) amount = amount * 0.5;
-  if (c.status.daze > 0){ amount = amount * 2; c.status.daze--; }
+  if (c.status.daze > 0){ amount = amount * 2; c.status.daze--; if (c.heldDaze) c.heldDaze = Math.min(c.heldDaze, c.status.daze); }
   if (c.status.marked && amount > 0 && typeof G !== "undefined" && G && c !== G.player){ amount = amount * 2; c.status.marked = false; }
   amount = Math.max(0, Math.round(amount * typeMod(c, dtype)));
   let dealt = 0;
@@ -116,7 +116,7 @@ function applyEnflame(c, n){ c.status.enflame += n*curseMult(); }
 function applyBleed(c, n){ c.status.bleed += n*curseMult(); }
 function applyTire(c, duration){ c.status.tire = Math.max(c.status.tire, (duration || 2)*curseMult()); }
 function applyMuted(c, n){ c.status.muted = (c.status.muted||0) + (n||2); }
-function applyDaze(c, n){ c.status.daze = (c.status.daze||0) + (n||1)*curseMult(); }
+function applyDaze(c, n){ c.heldDaze = Math.min(c.heldDaze||0, c.status.daze||0); c.status.daze = (c.status.daze||0) + (n||1)*curseMult(); }
 function applyRattled(c, n){
   const amt = (n||2)*curseMult();
   c.status.rattled = (c.status.rattled||0) + amt;
@@ -135,7 +135,9 @@ function startOfTurnTicks(c, log){
   if (c.status.undertow > 0){ dmg += 1; }
   if (dmg > 0){ c.hp -= dmg; if(c.hp<=0){c.hp=0; c.alive=false;} if(log) log(`${c.name} takes ${dmg} from lingering effects.`); }
   if (c.status.tire > 0) c.status.tire--;
-  if (c.status.daze > 0) c.status.daze = Math.max(0, c.status.daze - 1);
+  // Reckless Blaze's opening stays until a hit lands; every other Daze wears off on its own.
+  c.heldDaze = Math.min(c.heldDaze||0, c.status.daze||0);
+  if (c.status.daze > 0) c.status.daze = Math.max(c.heldDaze, c.status.daze - 1);
   if (c.status.rattled > 0) c.status.rattled--;
   if (c.status.muted > 0) c.status.muted--;
 }
