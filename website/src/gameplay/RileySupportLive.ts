@@ -35,6 +35,7 @@ function ensure(scene: Battle, sprite: Phaser.GameObjects.Sprite): RileySupportE
   fx.onCost = cue => { if (cue.hpCost !== undefined) { pop(`−${cue.hpCost} HP`); scene.playerHpText?.setText(scene.playerHpText.text.replace(/^\d+/,"1")); } };
   fx.onPeak = cue => {
     if (cue.card === "Harmony's Lecture") pop(`+${cue.healed ?? 7} HP`);
+    if (cue.card === "Harmony's Refrain" && cue.healed) pop(`+${cue.healed} HP`);
     if (cue.card === "Second Breath") flight = 0;
     if (cue.card === "Moment of Clarity" || cue.card === "Clarity's Turn") pulse(scene.captainInfoText, cue.card === "Moment of Clarity" ? 2 : 1);
   };
@@ -69,8 +70,8 @@ g.queueRileySupport = (card: {name:string; hpCost?:number; heal?:number}, before
   const scene=sceneNow(), sprite=scene?.playerBody;
   if(!scene || !sprite || sprite.getData("captain")!=="Riley")return false;
   const fx=ensure(scene,sprite);
-  const cost=card.name === "Encore for the Captain" ? Math.max(0,before.hp-1) : card.hpCost !== undefined ? card.hpCost*(before.doubled?2:1) : undefined;
-  const cue: Cue={card:card.name as SupportCard,stance:before.stance,hpCost:cost,healed:card.heal,debuffs:before.debuffs,complete:()=>{
+  const cost=card.name === "Encore for the Captain" ? Math.max(0,before.hp-1) : card.hpCost ? card.hpCost*(before.doubled?2:1) : undefined;
+  const cue: Cue={card:card.name as SupportCard,stance:before.stance,hpCost:cost,healed:card.name === "Harmony's Refrain" ? (g.fieldBleedHeal as (c: object) => number)(card) : card.heal,debuffs:before.debuffs,complete:()=>{
     g.rileySupportResolving=true;
     try{resolve();}finally{g.rileySupportResolving=false;}
   }};

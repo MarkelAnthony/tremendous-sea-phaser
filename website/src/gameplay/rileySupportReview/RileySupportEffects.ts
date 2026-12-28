@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import type { RileyStance } from "../RileyBlockAura";
 
-export const SUPPORT_CARDS = ["Whirlwind Focus", "Embrace the Chaos", "Immovable", "Harmony's Lecture", "Second Breath", "Moment of Clarity", "Clarity's Turn", "Encore for the Captain", "Amp's Feedback", "Unbroken Focus", "Above Time", "Four Sword Style - Blood Feud"] as const;
+export const SUPPORT_CARDS = ["Whirlwind Focus", "Embrace the Chaos", "Immovable", "Harmony's Lecture", "Harmony's Refrain", "Second Breath", "Moment of Clarity", "Clarity's Turn", "Encore for the Captain", "Amp's Feedback", "Unbroken Focus", "Above Time", "Four Sword Style - Blood Feud"] as const;
 export type SupportCard = typeof SUPPORT_CARDS[number];
 export interface Cue {
   card: SupportCard;
@@ -122,6 +122,10 @@ export class RileySupportEffects {
       case "Harmony's Lecture":
         for (let i = 0; i < 40; i++) { const y = 185 - ((p * 140 + i * 11) % 135); this.dot(b, 67 + i * 17 % 58, y, i % 3 ? "#a8e9b8" : "#f1ffdf", i % 3 ? 2 : 3); }
         if (cue.debuffs) for (let i = 0; i < 12; i++) this.dot(f, 68 + i * 17 % 56, 90 + i * 7 + p * 38, "#50485c", p < .8 ? 2 : 1); break;
+      case "Harmony's Refrain": // red drops stream in from the enemies and turn into green healing
+        for (let i = 0; i < 26; i++) { const q = (p * 1.6 + i / 26) % 1, y = 118 + (i * 29) % 58; if (q < .7) this.dot(f, 190 - q * 134, y + Math.sin(q * 6 + i) * 4, i % 3 ? "#d8283c" : "#ff8a86", 4, 2); }
+        for (let i = 0; i < 24; i++) { const y = 185 - ((p * 140 + i * 11) % 135); if (p > .3) this.dot(b, 67 + i * 17 % 58, y, i % 3 ? "#a8e9b8" : "#f1ffdf", i % 3 ? 2 : 3); }
+        break;
       case "Second Breath": {
         this.ring(f, 114 + p * 14, 86 - p * 8, 2 + p * 7, 2 + p * 3, "#fff9dc", 1, 3);
         if (p < .45) this.star(119 + p * 35, 86 - p * 78, 3, gold); break;

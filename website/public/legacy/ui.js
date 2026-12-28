@@ -3411,6 +3411,10 @@ function resolveNewPowerCard(card){
   if (card.emberFlurryPower){ c.emberFlurry = (c.emberFlurry||0) + 1; hit = true; }
   if (card.smokestackPower){ c.smokestack = (c.smokestack||0) + 1; hit = true; }
   if (card.popularDemandPower){ c.popularDemand = (c.popularDemand||0) + 1; hit = true; }
+  if (card.healIfAnyEnflamed && c.enemies.some(e=>e.alive && e.status.enflame > 0)) healPlayer(card.healIfAnyEnflamed);
+  if (card.drinkAllBleed){
+    const got = healPlayer(fieldBleedHeal(card)); pushLogQuiet(got ? `${card.name} drinks from every wound. +${got} HP.` : `${card.name} finds nothing to drink.`);
+  }
   if (card.choreographyPower){ c.choreography = (c.choreography||0) + 1; hit = true; }
   if (card.packLeaderPower){ c.packLeader = (c.packLeader||0) + 1; hit = true; }
   if (hit) pushLogQuiet(`${card.name} takes permanent effect.`);
@@ -3444,8 +3448,15 @@ function applyNewCardRiders(card, target){
   }
   if (card.setLinedUpOnly){ c.linedUp = true; pushLogQuiet(`Lined up for the next shot.`); }
 }
+/** What Harmony's Refrain would heal right now. */
+function fieldBleedHeal(card){ return Math.min(card.drinkCap||99, G.combat.enemies.filter(e=>e.alive).reduce((n,e)=>n+(e.status.bleed||0),0) * (card.drinkAllBleed||0)); }
+window.fieldBleedHeal = fieldBleedHeal;
 function resolveNewTargetEffects(card, t, ctx){
   if (card.scent) applyScent(t, card.scent);
+  // Bleed the target had before the blow, so a killing hit still heals.
+  if (card.drinkBleed && ctx.preBleed > 0){
+    const got = healPlayer(Math.min(card.drinkCap||99, ctx.preBleed * card.drinkBleed)); if (got) pushLogQuiet(`${card.name} drinks the Bleed. +${got} HP.`);
+  }
   if (!t.alive) return;
   if (card.dazeIfAttackN && G.combat.attacksPlayedThisTurn >= card.dazeIfAttackN){ applyDaze(t, 1); onPlayerAppliedDebuff(t, "daze"); pushLogQuiet(`${t.name} is Dazed!`); }
   if (ctx.knockout){ t.status.stun = true; pushLogQuiet(`Knockout! ${t.name} is stunned!`); smokestackOn(t); }

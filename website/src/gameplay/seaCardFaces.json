@@ -308,7 +308,7 @@
 "Phoenix Ward": {
 "name": "Phoenix Ward",
 "art": "branch-phoenix-ward.png",
-"text": "Gain 4 Block and heal 2 HP.",
+"text": "Gain 5 Block and heal 3 HP.",
 "kind": "Block"
 },
 "Phantom Punch": {
@@ -1341,6 +1341,30 @@
 "name": "Feeding Frenzy",
 "art": "broderick-feeding-frenzy.png",
 "text": "Hit *3* times for *6* damage. Heal *1* HP for each *Bleed* on the enemy. This is a *Claw*.",
+"kind": "Slashing"
+},
+"Sage's Corner": {
+"name": "Sage's Corner",
+"art": "branch-sage-s-corner.png",
+"text": "Heal *3* HP. Heal *3* more if any enemy has *Enflame*.",
+"kind": "Crew"
+},
+"Red Note": {
+"name": "Red Note",
+"art": "riley-red-note.png",
+"text": "Deal *4* damage. Heal *1* HP for each *Bleed* on the enemy, up to *6*.",
+"kind": "Slashing"
+},
+"Harmony's Refrain": {
+"name": "Harmony's Refrain",
+"art": "riley-harmony-s-refrain.png",
+"text": "Heal *1* HP for each *Bleed* on all enemies, up to *8*. The *Bleed* stays.",
+"kind": "Crew"
+},
+"Curtain Call": {
+"name": "Curtain Call",
+"art": "riley-curtain-call.png",
+"text": "Deal *9* damage. Heal *1* HP for each *Bleed* on the enemy, up to *10*. Then apply *3 Bleed*.",
 "kind": "Slashing"
 }
 }

@@ -61,6 +61,7 @@ const BRANCH_POOL = [
   C("bfw","Fireball Candy - Wildfire",3,{dmg:16,dtype:"Fire",enflame:5,aoe:true,desc:"★ Deal 16 dmg to ALL. Apply 5 Enflame, no decay 2 turns."}),
   C("bdu","Draft Up",1,{draw:2,desc:"Draw 2 cards."}),
   C("bsr","Sage's Remedy",2,{heal:7,cleanse:true,desc:"Heal 7. Remove all debuffs."}),
+  C("bsco","Sage's Corner",1,{heal:3,healIfAnyEnflamed:3,desc:"Heal 3. Heal 3 more if any enemy has Enflame."}),
   C("bbc","Banked Coals",1,{bankedCoals:true,desc:"Remove all Enflame from target. Gain Block = stacks removed. Draw a card if any were removed."}),
   C("bft","Fuel the Fire",1,{dtype:"Fire",fuelTheFire:true,desc:"Remove all Enflame from target. Gain 2 energy if any removed. Costs 0 next draw if 5+ removed."}),
   C("bcw","Cinderwall",1,{block:0,scaleBlockFromEnflame:true,desc:"Gain Block equal to total Enflame stacks on all enemies (no consume)."}),
@@ -97,7 +98,7 @@ const BRANCH_POOL = [
   C("bmwall","Shadowboxing",2,{dmg:10,dtype:"Magical",nextAttackDiscount:1,desc:"Deal 10 damage. Your next Attack this turn costs 1 less."}),
   // ===== Magical (Enchant-granting) =====
   C("bme2","Mystic Detonation",1,{dmg:0,dtype:"Magical",detonate:true,desc:"Detonate all Enflame on target for 1x. No base damage."}),
-  C("bme3","Phoenix Ward",1,{block:4,heal:2,desc:"Gain 4 Block. Heal 2."}),
+  C("bme3","Phoenix Ward",1,{block:5,heal:3,desc:"Gain 5 Block. Heal 3."}),
   C("bme4","Phantom Punch",2,{dmg:10,dtype:"Magical",ignoresBlock:true,twiceOnSurge:true,desc:"Deal 10 damage, ignoring Block. If this makes Enchant surge, it hits twice."}),
   C("bme5","Phoenix Cascade",2,{dmg:8,dtype:"Magical",aoe:true,detonate:true,healOnKill:true,desc:"Deal 8 dmg to ALL. Detonates Enflame (1x) on any that have it. Heals on kill."}),
   C("bme6","Phantom Volley",2,{dmg:4,dtype:"Magical",randomHits:3,enflame:1,desc:"3 random hits, 4 dmg each. Each hit applies 1 Enflame."}),
@@ -224,6 +225,10 @@ const RILEY_POOL = [
   C("rnqc","Quick Change",0,{block:3,stanceSwitchAlways:true,desc:"Switch between Four Sword and Fist Blade. Gain 3 Block."}),
   C("rngh","Golden Hour",1,{hpCost:4,nextEntropyFree:true,desc:"Costs 4 HP. Your next Entropy card this combat costs 0."}),
   C("rncf","Crimson Finale",2,{dtype:"Slashing",crimsonFinale:true,needsTarget:true,desc:"Cash in the target's Bleed twice (deals double its Bleed, then removes it)."}),
+  // ===== Drinking Bleed (2026-12-28): no home stance, so a stance never doubles the healing =====
+  C("rvrn","Red Note",1,{dmg:4,dtype:"Slashing",drinkBleed:1,drinkCap:6,desc:"Deal 4 dmg. Heal 1 for each Bleed on the target, up to 6."}),
+  C("rvhr","Harmony's Refrain",1,{drinkAllBleed:1,drinkCap:8,desc:"Heal 1 for each Bleed on all enemies, up to 8. The Bleed stays."}),
+  C("rvcc","Curtain Call",2,{dmg:9,dtype:"Slashing",bleed:3,drinkBleed:1,drinkCap:10,desc:"Deal 9 dmg. Heal 1 for each Bleed on the target, up to 10. Then apply 3 Bleed."}),
   C("rnch","Choreography",1,{choreographyPower:true,exhaust:true,desc:"Exhaust. Permanent: whenever you switch stances, deal 1 dmg to a random enemy. Stacks if played again."}),
 ];
 
@@ -505,12 +510,12 @@ const ACT3_ELITES = [
 // Uncommon = a rider or build piece, Rare = a payoff, Djinn = build-defining power.
 const RARITY_BY_CAPTAIN = {
   Branch: {
-    Common:["Flame Jab","Emberfy","Wildfire Lash","Draft Up","Lung Smoke","Shadowboxing","Phoenix Ward","Sweet Jab","Jawbreaker","Clinch","Arcane Kindling","Heat Check"],
+    Common:["Flame Jab","Emberfy","Wildfire Lash","Draft Up","Lung Smoke","Shadowboxing","Phoenix Ward","Sage's Corner","Sweet Jab","Jawbreaker","Clinch","Arcane Kindling","Heat Check"],
     Rare:["Phoenix Straight","Wraithfire Bolt","Wildfire Haymaker","Branch's Fury","Fireball Candy - Fafnir","Phoenix Fire Storm","Fireball Candy - Wildfire","Rock Candy - Stoneskin","Fireball Candy - Supernova","Fireball Candy - Megaton","Fireball Candy - C4 Trigger","Thistle's Boom","Willow's Prone Shot","Phoenix Rebirth","Fireball Candy - Arcane Immolation","Fireball Candy - Phoenix Reckoning","Rock Candy - Tag Me In","Wraithfire Conduit","Smog Cloud"],
     Djinn:["Fireball Candy - Eviscerate","Fireball Candy - Phoenix Awakening","Fireball Candy - Flame On!","Fireball Candy - Cinderguard","Fireball Candy - Ember Flurry","Fireball Candy - Smokestack"],
   },
   Riley: {
-    Common:["Purging Blade","Riff's Fifth Blade","Knuckle Rap","Parry Step","Arcane Guard","Clear the Mind","Phase Strike","Spectral Guard","Fraying Edge","Unshaken","Momentum's Edge","Fan Chant","Lightstick Combo","Belt's Bass Solo","Steady Breath","Edge of Clarity","Deep Cut","Quick Change"],
+    Common:["Purging Blade","Red Note","Riff's Fifth Blade","Knuckle Rap","Parry Step","Arcane Guard","Clear the Mind","Phase Strike","Spectral Guard","Fraying Edge","Unshaken","Momentum's Edge","Fan Chant","Lightstick Combo","Belt's Bass Solo","Steady Breath","Edge of Clarity","Deep Cut","Quick Change"],
     Rare:["Overwhelm","Riley's Flourish","Four Swords As One","Embrace the Chaos","Consume the Edge","Fourfold Fury","Telekinetic Barrage","Riley's Bulwark","Immovable","Clarity's Shield","Cataclysm","Belt's Backup","Convergence","Critical Mass","Amp to 11","Sold Out Dates","Crimson Finale"],
     Djinn:["Encore for the Captain","One With Entropy - Eclipse","Amp's Feedback","Unbroken Focus","Above Time","Four Sword Style - Blood Feud","Popular Demand"],
   },
