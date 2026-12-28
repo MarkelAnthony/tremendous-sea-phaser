@@ -5,7 +5,7 @@ const sequences = {
   idle: Array.from({ length: 17 }, (_, i) => `branch-redraw-movement/idle-${i}.png`),
   shuffle: Array.from({ length: 9 }, (_, i) => `branch-redraw-movement/shuffle-${i}.png`),
   jab: [2, 1, 0, 1, 2].map(i => `branch-redraw-attacks/jab-${i}.png`),
-  heavy: Array.from({ length: 6 }, (_, i) => `branch-redraw-attacks/heavy-${i}.png`),
+  heavy: [0, 1, 2, 3, 4, 5, 5, 1].map(i => `branch-redraw-attacks/heavy-${i}.png`),
   fire: Array.from({ length: 17 }, (_, i) => `branch-redraw-attacks/fire-${i}.png`),
   kick: Array.from({ length: 13 }, (_, i) => `branch-defense-healing/kick-${i}.png`),
   block: Array.from({ length: 17 }, (_, i) => `branch-defense-healing/block-${i}.png`),
@@ -57,6 +57,15 @@ export function prepareApprovedBranchClip(scene: Phaser.Scene, sprite: Phaser.Ga
   sprite.play(animation);
 }
 
+/** After a hit lands the next card may be played at once, but the drawn follow-through keeps showing until something replaces it. */
+export function branchTailPlaying(sprite: Phaser.GameObjects.Sprite): boolean {
+  const tail = sprite.getData("branchTail") as string | undefined;
+  if (!tail) return false;
+  if (sprite.anims.isPlaying && sprite.anims.currentAnim?.key === tail) return true;
+  sprite.setData("branchTail", undefined);
+  return false;
+}
+
 /** Follow actual on-deck travel without changing its timing or combat behavior. */
 export function watchApprovedBranchMovement(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite): void {
   let previousX: number | undefined;
@@ -67,7 +76,7 @@ export function watchApprovedBranchMovement(scene: Phaser.Scene, sprite: Phaser.
     if (previousX !== undefined && Math.abs(x - previousX) > 0.001) lastTravel = scene.time.now;
     const moving = scene.time.now - lastTravel < 120;
     previousX = x;
-    if (sprite.getData("clarityAttackPlaying")) return;
+    if (sprite.getData("clarityAttackPlaying") || branchTailPlaying(sprite)) return;
     const clip = moving ? "shuffle" : "idle";
     if (sprite.getData("approvedClip") !== clip) prepareApprovedBranchClip(scene, sprite, clip);
   };

@@ -20,6 +20,8 @@ const specials: Record<string, string> = {
   "Fireball Candy - Eviscerate": "eruption",
   "Fireball Candy - Supernova": "eruption",
   "Branch Bomb": "eruption",
+  "Phoenix Feather": "blast",
+  "Wraithfire Conduit": "eruption",
 };
 
 /** Explicit heavy-card routing takes priority over generic punch/burn keywords. */

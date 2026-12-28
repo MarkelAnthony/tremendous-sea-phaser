@@ -42,3 +42,7 @@
 @media (max-width:700px){.look-deck .sea-cs-stage h1{font-size:clamp(28px,9.1vw,40px);letter-spacing:0}}
 @media (max-width:700px){.look-deck .sea-cs-line{font-size:17px}.sea-cs[data-cap=Branch] .sea-cs-body{left:26%}}
 @media (min-width:701px){.look-deck .sea-cs-title{top:6%}.look-deck .sea-cs-body{height:70%}}
+/* PC and wide screens, 2026-12-27: name plate and captain are both sized from the stage, so the plate always ends above their head */
+@media (min-width:701px){.sea-cs-stage{container-type:size}.look-deck .sea-cs-title{top:3cqh;width:auto;min-width:0;max-width:94cqw;box-sizing:border-box;padding:1.6cqh 4cqh 2cqh}
+  .look-deck .sea-cs-stage h1{font-size:min(10.5cqh,13cqw);white-space:nowrap;-webkit-text-stroke-width:min(3px,.5cqh)}.look-deck .sea-cs-line{font-size:max(13px,min(3.9cqh,4.6cqw));margin-top:.6cqh;white-space:nowrap}
+  .look-deck .sea-cs-body,.sea-cs[data-cap=Branch] .sea-cs-body{left:46%;height:min(69cqh,98cqw)}}

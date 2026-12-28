@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { prepareApprovedBranchClip, type BranchClip } from "./SeaBranchApprovedClips";
+import { branchTailPlaying, prepareApprovedBranchClip, type BranchClip } from "./SeaBranchApprovedClips";
 import { playApprovedBranchAttack } from "./SeaApprovedBranch";
 
 import { BRANCH_PHASE4_SUPPORT, playBranchPhase4Cast } from "./BranchPhase4Routing";
@@ -29,8 +29,11 @@ function support(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, clips: 
     sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, next);
     prepareApprovedBranchClip(scene, sprite, clip);
   };
-  if (sprite.getData("clarityAttackPlaying")) {
-    sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, next);
+  // Wings and walls follow the blow. A newer card played during the follow-through replaces them.
+  const stale = sprite.getData("branchSupportNext") as (() => void) | undefined;
+  if (stale) sprite.off(Phaser.Animations.Events.ANIMATION_COMPLETE, stale);
+  if (sprite.getData("clarityAttackPlaying") || branchTailPlaying(sprite)) {
+    sprite.setData("branchSupportNext", next).once(Phaser.Animations.Events.ANIMATION_COMPLETE, next);
   } else next();
 }
 globals.beginBranchCardAnimation = (card: { name: string; dmg?: number }, branch: boolean, effectsOnly = false): void => {
@@ -39,6 +42,8 @@ globals.beginBranchCardAnimation = (card: { name: string; dmg?: number }, branch
   if (!branch || !scene || !sprite?.active || !sprite.getData("approvedBranchArt")) return;
   current = { scene, sprite, card: card.name, block: false, heal: false };
   if (effectsOnly) return;
+  const stale = sprite.getData("branchSupportNext") as (() => void) | undefined;
+  if (stale && !sprite.getData("clarityAttackPlaying")) { sprite.off(Phaser.Animations.Events.ANIMATION_COMPLETE, stale); sprite.setData("branchSupportNext", undefined); }
   const planned = BRANCH_PHASE4_SUPPORT[card.name];
   if (planned) support(scene, sprite, [planned], card.name);
   else if (/kick/i.test(card.name)) playApprovedBranchAttack(scene, sprite, "kick", card.name);

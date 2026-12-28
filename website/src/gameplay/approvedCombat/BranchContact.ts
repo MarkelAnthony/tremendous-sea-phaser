@@ -38,7 +38,7 @@ function play(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, card: Card
     : name === "Fireball Candy - Eviscerate" ? [EVISCERATE_FINAL_IMPACT_MS]
     : name === "Branch's Fury" ? [3220 * 2500 / 4800]
     : name === "Wraithfire Bolt" ? [660]
-    : clip === "kick" ? [6 * 800 / 13] : clip === "jab" ? [180] : clip === "fire" ? [8 * 1000 / 17] : [360];
+    : clip === "kick" ? [3 * 800 / 13] : clip === "jab" ? [180] : clip === "fire" ? [11 * 1000 / 17] : clip === "heavy" ? [5 * 90] : [360];
   let next = 0;
   const update = (): void => {
     reviewElapsed += (scene.time.now - reviewPrevious) * scene.time.timeScale;
@@ -47,7 +47,10 @@ function play(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, card: Card
     while (next < points.length && reviewElapsed >= points[next]) {
       const index = next++, final = next === points.length;
       sprite.setData("phase1BranchContact", { clip, special, sourceMs: points[index], index, final });
-      if (final) sprite.setData("clarityAttackPlaying", false);
+      if (final) {
+        if (!custom[name]) sprite.setData("branchTail", `branch-approved-${clip}`);
+        sprite.setData("clarityAttackPlaying", false);
+      }
       contact(index, final);
 
     }

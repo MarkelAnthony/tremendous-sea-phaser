@@ -13,6 +13,8 @@ export const BRANCH_PHASE4_SUPPORT: Readonly<Record<string, BranchClip>> = {
   "Cinderwall": "block", "Rock Candy - Stoneskin": "block", "Christmas Dinner": "heal",
   "Nova Guard": "block", "Fireball Candy - C4 Trigger": "fire",
   "Fireball Candy - Flame On!": "fire", "Fireball Candy - Cinderguard": "block",
+  "Fireball Candy - Phoenix Awakening": "heal", "Fireball Candy - Ember Flurry": "fire",
+  "Fireball Candy - Smokestack": "fire", "Smog Cloud": "fire", "Corner Man Thistle": "jab",
 };
 
 /** Explicit spell routing overrides the generic fallback, leaving real punches alone. */
