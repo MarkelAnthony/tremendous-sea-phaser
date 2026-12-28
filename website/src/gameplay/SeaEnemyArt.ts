@@ -144,6 +144,11 @@ const clipOf = (art: EnemyArt, clip: string): Clip | undefined =>
   clip === "idle" ? art.idle : clip === "attack" ? art.attack : clip === "special" ? art.special : clip === "death" ? art.death : art.clips?.[clip];
 const clipNames = (art: EnemyArt): string[] => ["idle", "attack", "special", "death", ...Object.keys(art.clips ?? {})].filter((c) => clipOf(art, c));
 
+/** The first standing pose of an enemy, for pictures outside of fights. */
+export function enemyPortrait(name: string): { src: string; w: number; h: number } | undefined {
+  const a = artFor(name); return a && { src: new URL(`art/enemies/${a.dir}/idle.png`, document.baseURI).href, w: a.w, h: a.h };
+}
+
 export function preloadSeaEnemies(scene: Phaser.Scene): void {
   for (const entry of Object.values(ENEMY_ART)) {
     for (const art of Array.isArray(entry) ? entry : [entry]) {

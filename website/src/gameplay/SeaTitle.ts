@@ -2,6 +2,7 @@
 // Title: a pixel night sea with the Yellow Yonka sun on the horizon and all three
 // captains' ships drifting past. Select: each captain's eyecatch close-up on their card.
 import "./SeaTitle.css";
+import { openCaptainsLog } from "./SeaCaptainsLog";
 import { mountCaptainSelect, ORDER, type Cap } from "./SeaCaptainSelect";
 type Ctx = { captains: Record<string, Cap>; hasSave: boolean; resume: () => void; start: (key: string) => void };
 let el: HTMLDivElement | undefined;
@@ -73,8 +74,10 @@ export function showTitle(c: Ctx): void {
     <div class="sea-title-menu">
       ${c.hasSave ? `<button class="sea-title-btn primary" data-act="resume">Continue Voyage</button>` : ""}
       <button class="sea-title-btn ${c.hasSave ? "" : "primary"}" data-act="new">Set Sail</button>
+      <button class="sea-title-btn" data-act="log">Captain's Log</button>
     </div>`);
   el.querySelector<HTMLButtonElement>('[data-act="new"]')!.onclick = () => openSelect(c);
+  el.querySelector<HTMLButtonElement>('[data-act="log"]')!.onclick = () => openCaptainsLog();
   const r = el.querySelector<HTMLButtonElement>('[data-act="resume"]'); if (r) r.onclick = () => { hideTitle(); c.resume(); };
   document.getElementById("hud-root")!.append(el);
   if (stage === "select") openSelect(c);

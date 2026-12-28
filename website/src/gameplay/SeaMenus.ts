@@ -1,6 +1,7 @@
 // House-style full screens: oasis campfire, pause, act intro, end of voyage, crew memory,
 // card removal and deck viewer. Presentation only: every button calls back into the game rules.
 import { cardArt, cardFace, faceText, rich, shortName } from "./SeaCardFaces";
+import { latestVoyage, openCaptainsLog, spell } from "./SeaCaptainsLog";
 import "./SeaMenus.css";
 import "./SeaEvents";
 type Card = { name: string; cost: number; desc: string };
@@ -109,13 +110,15 @@ function showActIntro(act: number, go: () => void): void {
 
 /* ---------------- End of voyage ---------------- */
 function showVoyageEnd(c: { won: boolean; captain: string; act: number; floor: number; foe: string; deck: number; gear: number; rubees: number; again: () => void }): void {
-  const ship = url(`art/sail/ship-${c.captain.toLowerCase()}.png`);
+  const ship = url(`art/sail/ship-${c.captain.toLowerCase()}.png`), v = latestVoyage();
   const el = open("", `<img class="sea-menu-bg" src="${url(`art/arenas/event-act${c.won ? 2 : 3}.png`)}" alt="">
-    <img class="sea-end-ship ${c.won ? "sail" : "sink"}" src="${ship}" alt="" style="height:40%">
+    <div class="sea-end-water"><img class="sea-end-ship ${c.won ? "sail" : "sink"}" src="${ship}" alt=""></div>
     <div class="sea-panel sea-end"><small>${c.won ? "The sea remembers" : "Lost at sea"}</small><h1>${c.won ? `${esc(c.captain)} Conquers Tremendous Sea` : "Your Voyage Ends"}</h1>
     <p>${c.won ? "The shadow is gone. The water tastes like salt again." : c.foe ? `Last fight: ${esc(c.foe)}.` : "The tide takes what it is owed."}</p>
     <div class="sea-stats"><div><b>Act ${c.act}</b><span>stop ${c.floor}</span></div><div><b>${c.deck}</b><span>cards</span></div><div><b>${c.gear}</b><span>gear</span></div><div><b>${c.rubees}</b><span>Rubees</span></div></div>
-    <button class="sea-btn primary" data-act="go">Return to Port</button></div>`);
+    ${v ? `<p class="sea-end-log">${v.rec ? `<b>Your best voyage with ${esc(c.captain)} yet!</b> ` : ""}You beat ${v.foes} ${v.foes === 1 ? "enemy" : "enemies"} in ${spell(v.ms)}. Your biggest turn dealt ${v.best} damage.</p>` : ""}
+    <div class="sea-btn-row"><button class="sea-btn primary" data-act="go">Return to Port</button>${v ? `<button class="sea-btn" data-act="log">Captain's Log</button>` : ""}</div></div>`);
+  on(el, "log", () => openCaptainsLog(c.captain));
   on(el, "go", c.again);
 }
 

@@ -152,6 +152,7 @@ class MainScene extends Phaser.Scene {
     render = function(){
       if (window.seaResolvingVictory) return;
       try {
+        window.seaLog?.watch();
         if (G && !G.over) saveGame();
         if (G && G.over) clearSave();
         // Resolve combat immediately, but keep the finishing hit on screen until
