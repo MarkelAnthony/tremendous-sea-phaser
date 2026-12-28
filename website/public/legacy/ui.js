@@ -1407,6 +1407,7 @@ function resolveEnemyPhase(){
   c.pendingRetaliate = null;
   c.pendingCleanseOnFullBlock = false;
   if (checkCombatEnd()) { render(); return; }
+  choirRoundEnds(c, pushLogQuiet);
 
   // Riley: Clarity decays if not generated this turn (Entropy exit is now usage-based, handled in playCard)
   if (isRiley()){
@@ -2873,7 +2874,9 @@ function getIntent(e){
   }
   if (t==="trio_harden"){
     const siblings = G.combat ? G.combat.enemies.filter(x=>x.tag==="trio_harden" && x.alive) : [];
-    return siblings.length===1 ? `🎵 Solo Dirge: ${e.atk+8} dmg` : `⚔️ Attack ${base}`;
+    if (siblings.length===1) return `🎵 Solo Dirge: Attack ${base+3}`;
+    if (G.combat && choirSinger(G.combat.enemies, G.combat)===e) return `🎵 Singing: the other singers gain +${choirSongPower(G.combat)} damage. Stun this singer to stop the song. (0 dmg)`;
+    return `⚔️ Attack ${base}`;
   }
   if (t==="duo_block_share"){
     const siblings = G.combat ? G.combat.enemies.filter(x=>x.tag===t && x.alive) : [];

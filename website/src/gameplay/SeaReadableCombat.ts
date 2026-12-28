@@ -140,7 +140,7 @@ export function mountSeaReadability(game: Phaser.Game): void {
             row.innerHTML = symbolHtml(statuses);
             el.append(row);
           }
-          detail.textContent = `${info.name} · Next action\n${intents.map(s => s.n ? `${s.label} ${s.n}` : s.label).join("\n")}\n${info.text}${statuses.length ? `\n\nActive statuses\n${statuses.map(s => s.label).join("\n")}` : ""}`;
+          detail.textContent = `${info.name} · Next action\n${intents.map(s => s.n ? `${s.label} ${s.n}` : s.label).join("\n")}\n${info.text.replace(/\s*\(0 dmg\)/, "")}${statuses.length ? `\n\nActive statuses\n${statuses.map(s => s.label).join("\n")}` : ""}`;
           el.dataset.attack = String(intents.some(s => s.label === "Attack"));
         } else {
           detail.textContent = `${info.name}\n${info.text}`;

@@ -15,6 +15,8 @@ const effects: [RegExp, string, string][] = [
   [/summon|schoolmate/i, "support", "Support"], [/wrath|becomes|huge dmg/i, "special", "Special attack"]
 ];
 export function intentSymbols(text: string): CombatSymbol[] {
+  const song = text.match(/Singing: .*?(\+\d+) damage/);
+  if (song) return [{ art: "song", n: `Sings ${song[1]}`, label: "Song:" }];
   const symbols: CombatSymbol[] = [];
   const attack = /attack|strike|[1-9]\d* dmg|huge dmg/i.test(text);
   if (attack) {

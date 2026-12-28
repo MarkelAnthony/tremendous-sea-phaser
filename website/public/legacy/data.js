@@ -445,7 +445,7 @@ const ACT1_ELITES = [
   E("Rock Candy Brute",136,12,{resist:{Slashing:0.20},weak:{Blunt:0.15},tag:"shield25",bounty:35}),
   E("Reef Witch",124,14,{tag:"tire_atk_daze",bounty:30}),
   E("Iron-Hulled Coast Bandit",143,12,{tag:"sea_legs",bounty:28}),
-  E("Drowned Choir",52,5,{tag:"trio_harden",count:3,bounty:25}),
+  E("Drowned Choir",52,3,{tag:"trio_harden",count:3,bounty:25}),
   E("Anchor Brothers",91,8,{tag:"duo_block_share",count:2,bounty:26}),
 ];
 const ACT1_BOSSES = [

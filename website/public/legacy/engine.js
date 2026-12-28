@@ -158,6 +158,28 @@ function tryCashInBleed(t, hpDamageDealt){
 
 function outgoingMultiplier(c){ return c.status.tire > 0 ? 0.5 : 1.0; }
 
+// ============ DROWNED CHOIR ============
+// Two attack while one sings, and they take turns. The song lands after everyone has acted.
+// Songs alternate +2 and +1 damage for the other singers, for the rest of the fight. A stunned singer loses the song.
+function choirSinger(enemies, c){
+  if (enemies.filter(x=>x.tag==="trio_harden" && x.alive).length < 2) return null;
+  const last = c.choirLast===undefined ? -1 : c.choirLast;
+  for (let i=1; i<=enemies.length; i++){ const x = enemies[(last+i) % enemies.length]; if (x.tag==="trio_harden" && x.alive) return x; }
+  return null;
+}
+function choirSongPower(c){ return (c.choirSongs||0) % 2 ? 1 : 2; }
+/** Ends the Choir's round: the song lands and the next singer steps up. */
+function choirRoundEnds(c, log){
+  const singer = choirSinger(c.enemies, c);
+  if (!singer){ c.choirSang = false; return; }
+  if (c.choirSang){
+    const n = choirSongPower(c);
+    c.enemies.forEach(x=>{ if (x!==singer && x.alive && x.tag==="trio_harden") applyHarden(x, n); });
+    c.choirSongs = (c.choirSongs||0) + 1;
+    log(`🎵 The song swells. The other singers deal ${n} more damage.`);
+  }
+  c.choirSang = false; c.choirLast = c.enemies.indexOf(singer);
+}
 // ============ ENEMY AI TURN ============
 // returns a log line
 function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, hasChipReduction, incomingDmgMult){
@@ -214,7 +236,8 @@ function enemyTurn(e, player, allEnemies, immovableCharge, captainName, log, has
   }
   if (tag==="trio_harden"){
     const siblings = allEnemies.filter(x=>x.tag==="trio_harden" && x.alive);
-    if (siblings.length===1){ dmg = e.atk + 8; log(`${e.name} sings a mournful Solo Dirge.`); }
+    if (siblings.length===1){ dmg += 3; log(`${e.name} sings a mournful Solo Dirge.`); }
+    else if (choirSinger(allEnemies, G.combat)===e){ noDamage = true; G.combat.choirSang = true; }
   }
   if (tag==="duo_block_share"){
     const siblings = allEnemies.filter(x=>x.tag==="duo_block_share" && x.alive);
