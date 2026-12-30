@@ -613,7 +613,7 @@ class MainScene extends Phaser.Scene {
     this.clearRoot();
     if (window.showVoyageEnd){
       const node = getCurrentNode();
-      window.showVoyageEnd({won:!!G.won, captain:G.captainKey, act:G.act||1, floor:(node?.floor??0)+1, foe:G.combat?.foeName||"", deck:G.deck.all.length, gear:(G.player.relics||[]).length, rubees:G.rubees||0, again:()=>restart()});
+      window.showVoyageEnd({won:!!G.won, captain:G.captainKey, act:G.act||1, floor:(node?.floor??0)+1, foe:G.combat?.foeName||"", deck:G.deck.all.length, gear:(G.player.relics||[]).length, rubees:G.rubees||0, again:()=>restart(), sail:()=>sailAgain()});
       return;
     }
     this.addTitle(G.won ? "🏆 Victory!" : "💀 Defeat");

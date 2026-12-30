@@ -1,7 +1,7 @@
 // Event screens: a scene that matches the story, big readable text, choices with their costs and gains spelled out,
 // and a short ending after you choose. Presentation only: every choice calls back into the game rules.
 import "./SeaEvents.css";
-type Ev = { actEvent?: string; effect?: string; crewData?: { id: string }; text: string; choiceA: string; choiceB: string; choiceC?: string | null };
+type Ev = { actEvent?: string; effect?: string; crewData?: { id: string }; text: string; choiceA: string; choiceB: string; choiceC?: string | null; lock?: Record<string, string> };
 type Ctx = { ev: Ev; act: number; captain: string; hp: number; maxHp: number; rubees: number; choose: (c: "A" | "B" | "C") => void };
 /** [title, place, creature or gear icon standing in it, dim the place, "x y": where its feet stand in the scene, as shares of the picture] */
 type Scene = [string, string, string?, boolean?, string?];
@@ -13,7 +13,7 @@ const SCENES: Record<string, Scene> = {
   // events of any act
   bottle: ["The Taffy-Sealed Letter", "event-act1", "gear/g30"], siren: ["The Siren's Toll", "sirens-outcrop", "enemies/siren-lead"], cyclops: ["The Cyclops's Hoard", "krabby-cove", "enemies/ev-cyclops"],
   gull: ["The Gambling Gull", "event-act1", "enemies/gull"], confection_yellow: ["A Confection in Yellow", "yonka-factory", "gear/gboss10"], wrong_candy: ["The Wrong Color", "oasis-camp", "events/wrong-color", false, ".622 .714"],
-  gingerbread: ["More House Inside", "sweet-plaza", "enemies/ev-ginger", true], deep_choir: ["The Deep Choir", "fish-lecture-hall", "enemies/ev-herald"], dreaming_gumdrop: ["The Dreaming Gumdrop", "event-act2", "gear/gboss3"],
+  gingerbread: ["More House Inside", "sweet-plaza", undefined, true], deep_choir: ["The Deep Choir", "fish-lecture-hall", "enemies/ev-herald"], dreaming_gumdrop: ["The Dreaming Gumdrop", "event-act2", "gear/gboss3"],
   sugarcoated_sign: ["The Sugarcoated Sign", "event-act3", "events/sigil", false, ".625 .93"],
   // crew memories
   pine: ["The Rock Candy Guard", "krabby-cove", "enemies/rock-brute"], christmas: ["Warm Sand", "oasis-camp", "gear/gb1"], sage: ["The Murmuring Fog", "sirens-outcrop", undefined, true],
@@ -60,8 +60,9 @@ function placeCreature(): void {
   sheet.src = who.dataset.src!;
 }
 const LOSS = /^-|^lose|^fight|^wakes|less|from now on|^it wakes/i, GAIN = /^\+|^gain|^heal|^choose|^earn|^remove/i;
-function choice(id: string, label: string): string {
+function choice(id: string, label: string, lock?: string): string {
   const m = /^(.*?)\s*\(([^()]*)\)$/.exec(label), name = m ? m[1] : label;
+  if (lock) return `<button class="sea-ev-choice" data-c="${id}" disabled><b>${esc(name)}</b><span><em class="bad">${esc(lock)}</em></span></button>`;
   const chips = m ? m[2].split(/[,/]\s*/).map(s => s.trim().replace(/^-/, "−")).map(s => `<em class="${LOSS.test(s.replace("−", "-")) ? "bad" : GAIN.test(s) ? "good" : ""}">${esc(s[0].toUpperCase() + s.slice(1))}</em>`).join("") : "";
   return `<button class="sea-ev-choice" data-c="${id}"><b>${esc(name)}</b>${chips ? `<span>${chips}</span>` : ""}</button>`;
 }
@@ -76,7 +77,7 @@ export function showEvent(c: Ctx): void {
   if (screen && showing === c.ev) return;
   showing = c.ev; scene = SCENES[keyOf(c.ev)] || ["Something in the Water", `event-act${Math.min(3, c.act)}`];
   const el = mount(`${picture(c.captain, litAct = c.act)}<div class="sea-ev-body"><div class="sea-ev-purse"><i>♥ ${c.hp}/${c.maxHp}</i><i>${c.rubees} Rubees</i></div>
-    <h1>${esc(scene[0])}</h1><p>${esc(c.ev.text)}</p><div class="sea-ev-choices">${choice("A", c.ev.choiceA)}${choice("B", c.ev.choiceB)}${c.ev.choiceC ? choice("C", c.ev.choiceC) : ""}</div></div>`);
+    <h1>${esc(scene[0])}</h1><p>${esc(c.ev.text)}</p><div class="sea-ev-choices">${choice("A", c.ev.choiceA, c.ev.lock?.A)}${choice("B", c.ev.choiceB, c.ev.lock?.B)}${c.ev.choiceC ? choice("C", c.ev.choiceC, c.ev.lock?.C) : ""}</div></div>`);
   let done = false;
   el.querySelectorAll<HTMLButtonElement>("[data-c]").forEach(b => { b.onclick = () => { if (done) return; done = true; c.choose(b.dataset.c as "A"); }; });
 }

@@ -32,3 +32,4 @@
 
 @media (min-width:701px) and (min-height:501px){.sea-ev-pic{flex-basis:50%}.sea-ev-body{max-width:860px;padding-top:20px;gap:14px}.sea-ev h1{font-size:40px}.sea-ev p{font-size:21px}.sea-ev-choices{margin-top:8px;max-width:none;flex-direction:row;gap:16px;align-items:stretch}.sea-ev-choice{flex:1;min-height:72px}.sea-ev-body.end .sea-ev-choices{max-width:280px}}
 @media (max-width:700px){.sea-ev-body:not(.end){justify-content:safe center}.sea-ev-body:not(.end) .sea-ev-choices{margin-top:12px}}
+.sea-ev-choice:disabled{cursor:default;opacity:.6;transform:none;border-color:#6d5a4a}

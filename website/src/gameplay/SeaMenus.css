@@ -69,3 +69,4 @@ button.sea-dcard{cursor:pointer}button.sea-dcard:hover{border-color:#ff8f7a;tran
 .sea-end-water::after{content:"";position:absolute;bottom:0;left:50%;width:min(300px,70%);height:8px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,#cfe0f5 0 22px,#8fa6c4 22px 34px,#cfe0f5 34px 42px,transparent 42px 54px) 0 0/54px 4px repeat-x,repeating-linear-gradient(90deg,transparent 0 16px,#8fa6c4 16px 38px,transparent 38px 60px) 0 4px/60px 4px repeat-x}
 .sea-end-water .sea-end-ship{bottom:0;height:100%}.sea-end-water .sink{animation-name:sea-sink-in}
 @keyframes sea-sink-in{from{transform:translate(-50%,0) rotate(0)}to{transform:translate(-50%,44%) rotate(14deg)}}
+@media (max-height:480px) and (min-width:641px){.sea-end .sea-btn-row{flex-wrap:nowrap;gap:8px}.sea-end .sea-btn-row .sea-btn{min-width:0;padding-left:18px;padding-right:18px;white-space:nowrap}}

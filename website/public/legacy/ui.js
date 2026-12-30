@@ -228,6 +228,7 @@ function advanceFromCurrentNode(){
   const node = getCurrentNode();
   if (!node) return;
   if (node.connectsTo.length === 0) return; // boss node, handled elsewhere
+  if (pressResume()) return; // a reward taken in the middle of a press-your-luck event
   G.pendingMapChoice = true;
   render();
 }
@@ -2013,6 +2014,127 @@ function rollCrewEvent(){
   if (eligible.length === 0) return null;
   return eligible[Math.floor(Math.random()*eligible.length)];
 }
+// ============ PRESS YOUR LUCK ============
+// Gambling Gull, the gingerbread house and Sugarplum Cyclops: grow the pot, leave any time, lose it on a slip.
+// Every roll is made when the event opens and saved with it, so reloading the page cannot change an outcome.
+// Design and votes: docs/events/PRESS_YOUR_LUCK.md
+const PRESS_ACT = list => list[Math.min(3, G.act||1) - 1];
+const PRESS = {
+  gull: {odds:[.65,.55,.45], bet:[15,25,35]},
+  gingerbread: {odds:[1,.8,.65,.5], coins:[15,25,35], perPrize:.15},
+  cyclops: {odds:[.8,.55,.45], coins:[25,40,60], swat:.25},
+};
+const PRESS_WORDS = {
+  gull: ["Gambling Gull shuffles a deck of sticky cards and eyes your coin purse. He says he never cheats, though nobody asked.",
+    "He pays up cheerfully, which is unlike him.", "He has stopped smiling, as far as beaks can. He deals from a different sleeve now, and his wings are half open."],
+  gingerbread: ["A gingerbread house folds back on itself, with more house inside than its walls should allow. The oven is warm, and nobody answers when you call.",
+    "The hall is empty, and the coins in the dish are dusted with sugar.", "A chair is still rocking.", "The icing on this door is wet. Something heavy creaks overhead."],
+  cyclops: ["Sugarplum Cyclops sleeps across the path with its hoard tucked under its chin. Its breath smells of plums and previous captains.",
+    "It snores on, and the coins come away sticky.", "It mutters your ship's name and rolls closer. The snoring skips a beat, then carries on."],
+};
+function pressStart(id){ return pressScreen({effect:id, press:{step:0, rolls:PRESS[id].odds.map(()=>Math.random())}}); }
+const pressSafe = p => PRESS[p.effect].odds[p.press.step] > p.press.rolls[p.press.step];
+const pressPct = (id, step) => `${Math.round(PRESS[id].odds[step]*100)}% safe`;
+/** Fills in the words and buttons for the step the event is on. */
+function pressScreen(ev){
+  const id = ev.effect, n = ev.press.step, rule = PRESS[id];
+  ev.text = PRESS_WORDS[id][n]; ev.choiceC = null; ev.lock = {};
+  if (id === "gull"){
+    const bet = PRESS_ACT(rule.bet), pot = bet * 2**n;
+    if (!n){
+      ev.choiceA = `Bet ${bet} Rubees (${Math.round(rule.odds[0]*100)}% to win, doubles your bet)`;
+      ev.choiceB = `Feed him (-${bet} Rubees, +3 max HP)`; ev.choiceC = "Ignore him";
+      if (G.rubees < bet) ev.lock = {A:"Not enough Rubees", B:"Not enough Rubees"};
+    } else {
+      ev.text += ` There are ${pot} Rubees on the table.`;
+      ev.choiceA = `Go again for ${pot*2} (${Math.round(rule.odds[n]*100)}% to win, lose all ${pot} if you miss)`;
+      ev.choiceB = `Take it and leave (+${pot} Rubees)`;
+    }
+  } else if (id === "gingerbread"){
+    if (!n){
+      ev.choiceA = `Sneak in (safe, +${PRESS_ACT(rule.coins)} Rubees in the first room)`;
+      ev.choiceB = "Knock (fight the Gingerbread Man, earn real Gear)";
+    } else {
+      const more = Math.round(n * rule.perPrize * 100);
+      ev.text += ` You have taken ${n===1 ? "one prize" : n===2 ? "two prizes" : "three prizes"}. If he is home you must fight him, ${more}% stronger. Beat him and you keep everything and earn real Gear.`;
+      ev.choiceA = `Open the next door (${pressPct(id,n)}, ${["","choose a card","choose a Gear","choose a real Gear"][n]})`;
+      ev.choiceB = "Leave with everything";
+    }
+  } else {
+    const coins = PRESS_ACT(rule.coins), hit = Math.ceil(G.player.maxHp * rule.swat);
+    if (!n){
+      ev.choiceA = "Poke its eye (fight it at 75% HP, it starts Dazed)";
+      ev.choiceB = `Steal from its hoard (${pressPct(id,0)}, +${coins} Rubees, -${hit} HP if it wakes)`; ev.choiceC = "Leave it be";
+      if (G.player.hp <= hit) ev.lock = {B:"You are too hurt to risk it"};
+    } else {
+      const sack = [`${coins} Rubees`, "a Gear"].slice(0, n).join(" and ");
+      ev.text += ` Your sack holds ${sack}.`;
+      ev.choiceA = `Grab ${n===1 ? "a Gear" : "its best Gear"} (${pressPct(id,n)}, lose the sack and ${hit} HP if it wakes)`;
+      ev.choiceB = `Sneak away (+${coins} Rubees${n>1 ? ", choose a Gear" : ""})`;
+    }
+  }
+  return ev;
+}
+function pressNext(ev){ return pressScreen({effect:ev.effect, press:{...ev.press, step:ev.press.step+1}}); }
+/** After a reward: back into the house, or on to the next piece of Gear from the sack. */
+function pressResume(){
+  if (G.pressGear?.length){ const tier = G.pressGear.shift(); offerRelicChoice("act_event", tier); return true; }
+  if (G.pressBack){ G.pendingEvent = G.pressBack; G.pressBack = null; render(); return true; }
+  return false;
+}
+function gingerbreadFight(prizes){
+  const pool = actElites(), base = pool[Math.floor(Math.random()*pool.length)], m = 1 + prizes * PRESS.gingerbread.perPrize;
+  G.pendingEvent = null;
+  G.pendingEventGearAward = {tier:"eliteReward", bounty:base.bounty || 30};
+  enterCombatFull({...base, name:"Gingerbread Man", hp:Math.round(base.hp*m), atk:Math.round(base.atk*m)}, "elite");
+}
+function pressChoose(ev, choice){
+  const id = ev.effect;
+  // A voyage saved before this event was rebuilt opens the new version instead.
+  if (!ev.press){ G.pendingEvent = pressStart(id); render(); return; }
+  if (ev.lock?.[choice]) return eventDone("You think better of it and sail on.");
+  const n = ev.press.step, rule = PRESS[id];
+  if (id === "gull"){
+    const bet = PRESS_ACT(rule.bet), pot = bet * 2**n;
+    if (choice === "A"){
+      if (!n) G.rubees -= bet;
+      if (!pressSafe(ev)) return eventDone(`He turns over the winning card, bows, and flies off with the whole pot. You lose ${n ? `${pot} Rubees` : `your ${bet} Rubees`}.`);
+      if (n + 1 < rule.odds.length){ G.pendingEvent = pressNext(ev); render(); return; }
+      G.rubees += pot * 2;
+      return eventDone(`He turns out his feathers, finds nothing, and storms off broke. +${pot*2} Rubees.`);
+    }
+    if (n){ G.rubees += pot; return eventDone(`He calls you a coward and watches your purse. +${pot} Rubees.`); }
+    if (choice === "B"){ G.rubees -= bet; eventMaxHp(3); return eventDone(`Gambling Gull is pleased. +3 max HP, -${bet} Rubees.`); }
+    return eventDone("He shuffles the cards at you until you are out of sight.");
+  }
+  if (id === "gingerbread"){
+    if (choice === "B") return n ? eventDone("You close the door softly, and something inside locks it.") : gingerbreadFight(0);
+    if (!pressSafe(ev)){ pushLogQuiet("The Gingerbread Man is home, and he has been counting your footsteps."); return gingerbreadFight(n); }
+    if (!n){ G.rubees += PRESS_ACT(rule.coins); G.pendingEvent = pressNext(ev); render(); return; }
+    G.pendingEvent = null;
+    if (n < 3) G.pressBack = pressNext(ev);
+    else pushLogQuiet("His best things are here, his coat is on the hook, and the creaking has stopped. You take your pick and run.");
+    if (n === 1){ G.pendingReward = rollReward(false); render(); return; }
+    offerRelicChoice("act_event", n === 2 ? "commonReward" : "eliteReward");
+    return;
+  }
+  // Sugarplum Cyclops
+  if (!n && choice === "A"){
+    G.pendingEvent = null;
+    const cyc = cyclopsBase();
+    enterCombatFull({...cyc, hp:Math.round(cyc.hp*0.75), name:"Sugarplum Cyclops", dazedOpen:true}, "elite");
+    return;
+  }
+  if (!n && choice === "C") return eventDone("You back off on your toes, and the eyelid twitches goodbye.");
+  const coins = PRESS_ACT(rule.coins), grab = n ? choice === "A" : choice === "B";
+  if (grab && !pressSafe(ev)){
+    const before = G.player.hp; eventHurt(Math.ceil(G.player.maxHp * rule.swat));
+    return eventDone(`The great eye opens, finds you, and looks pleased. ${n ? "You drop everything you took. " : ""}-${before - G.player.hp} HP.`);
+  }
+  if (grab && n + 1 < rule.odds.length){ G.pendingEvent = pressNext(ev); render(); return; }
+  G.rubees += coins; G.pressGear = grab ? ["commonReward","eliteReward"] : n > 1 ? ["commonReward"] : [];
+  eventDone(grab ? `You slide the prize from its open hand, and there is no snoring at all. You run. +${coins} Rubees.` : `You back off on your toes, and the eyelid twitches goodbye. +${coins} Rubees.`);
+}
 // ============ ACT EVENTS ============
 // Three per act on top of the ten shared ones. Each is seen at most once per run.
 function actElites(){ return G.act===1 ? ACT1_ELITES : G.act===2 ? ACT2_ELITES : ACT3_ELITES; }
@@ -2089,11 +2211,11 @@ function rollEvent(){
   const roll = Math.random();
   if (roll < 0.10) return {text:"A Taffy-Sealed Letter washes ashore, its message stuck fast inside.", choiceA:"Peel it open (-8 HP, gain Gear)", choiceB:"Toss it back", choiceC:null, effect:"bottle"};
   if (roll < 0.20) return {text:"A sugar-crusted siren bars the way. Give her some of your blood and she will drag one card down with her.", choiceA:"Accept (-5% max HP, remove a card of your choice)", choiceB:"Refuse", choiceC:null, effect:"siren"};
-  if (roll < 0.30) return {text:"Sugarplum Cyclops blocks the path, hoard glittering beside it.", choiceA:"Poke its eye (fight it at 75% HP, it starts Dazed)", choiceB:"Steal from its hoard (half the time: gain Gear, half the time: fight it at full strength)", choiceC:"Leave it be", effect:"cyclops"};
-  if (roll < 0.40) return {text:"Gambling Gull eyes your coin purse.", choiceA:"Feed it (+3 max HP, -10 Rubees)", choiceB:"Ignore it", choiceC:null, effect:"gull"};
+  if (roll < 0.30) return pressStart("cyclops");
+  if (roll < 0.40) return pressStart("gull");
   if (roll < 0.50) return {text:"A Confection in Yellow. A tattered wrapper printed in a color wrong to look at directly, promising a recipe that cannot be unmade once read.", choiceA:"Read it (-5% max HP, choose a new card)", choiceB:"Burn it unread (heal 5 HP)", choiceC:null, effect:"confection_yellow"};
   if (roll < 0.60) return {text:"A Rock Candy shard, colored something that isn't a real color, shifts slightly whenever you look away.", choiceA:"Taste it (-5% max HP, choose a new card)", choiceB:"Leave it buried (+12 Rubees)", choiceC:null, effect:"wrong_candy"};
-  if (roll < 0.70) return {text:"A gingerbread house folds back on itself. More house inside than its walls should allow outside.", choiceA:"Go deeper (fight the Gingerbread Man, earn Gear)", choiceB:"Leave now (+12 Rubees)", choiceC:null, effect:"gingerbread"};
+  if (roll < 0.70) return pressStart("gingerbread");
   if (roll < 0.80) return {text:"Something ancient sings from beneath the waves. Candy-coated, fish-eyed things surface to listen alongside you.", choiceA:"Offer something (-30 Rubees, gain Gear)", choiceB:"Refuse (fight the Choir's Herald, earn better Gear)", choiceC:null, effect:"deep_choir"};
   if (roll < 0.90) return {text:"A gumdrop, eaten, might show you something vast and asleep beneath the sea. Utterly indifferent to whether you exist at all.", choiceA:"Eat it (-5% max HP, random benefit)", choiceB:"Discard it (+12 Rubees)", choiceC:null, effect:"dreaming_gumdrop"};
   return {text:"A sigil built from hardened candy shards. Touching it doesn't hurt. But something now knows you touched it.", choiceA:"Accept the mark (gain Gear, start every fight with 6 Enflame from now on)", choiceB:"Destroy it (fight a random Elite, earn Gear)", choiceC:null, effect:"sugarcoated_sign"};
@@ -2131,6 +2253,7 @@ function grantSpecificCard(cardName){
 function resolveEvent(choice){
   const ev = G.pendingEvent;
   if (!ev) return;
+  if (PRESS[ev.effect]){ pressChoose(ev, choice); return; }
   if (ev.actEvent){
     const def = Object.values(ACT_EVENTS).flat().find(e=>e.id===ev.actEvent);
     if (def && def.run[choice]) def.run[choice]();
@@ -2206,22 +2329,6 @@ function resolveEvent(choice){
     advanceFromCurrentNode();
     return;
   }
-  if (ev.effect==="gingerbread" && choice==="A"){
-    G.pendingEvent = null;
-    const pool = actElites();
-    const base = pool[Math.floor(Math.random()*pool.length)];
-    G.pendingEventGearAward = {tier:"eliteReward", bounty:base.bounty || 30};
-    const flavored = {...base, name:"Gingerbread Man"};
-    enterCombatFull(flavored, "elite");
-    return;
-  }
-  if (ev.effect==="gingerbread" && choice==="B"){
-    G.rubees += 12;
-    pushLogQuiet("You leave now. +12 Rubees.");
-    G.pendingEvent = null;
-    advanceFromCurrentNode();
-    return;
-  }
   if (ev.effect==="deep_choir" && choice==="A"){
     G.rubees = Math.max(0, G.rubees - 30);
     pushLogQuiet("The choir accepts your offering.");
@@ -2293,35 +2400,14 @@ function resolveEvent(choice){
     G.pendingRemoval = true;
     render();
     return;
-  } else if (ev.effect==="cyclops" && choice==="A"){
-    G.pendingEvent = null;
-    const cyc = cyclopsBase(); const discounted = {...cyc, hp: Math.round(cyc.hp*0.75), name:"Sugarplum Cyclops", dazedOpen:true};
-    enterCombatFull(discounted, "elite");
-    return;
-  } else if (ev.effect==="cyclops" && choice==="B"){
-    const success = Math.random() < 0.5;
-    if (success){
-      pushLogQuiet("You successfully steal from the Cyclops's hoard! No fight.");
-      G.pendingEvent = null;
-      offerRelicChoice("cyclops");
-      return;
-    } else {
-      pushLogQuiet("Sugarplum Cyclops wakes at FULL strength. No discount this time!");
-      G.pendingEvent = null;
-      enterCombatFull({...cyclopsBase(), name:"Sugarplum Cyclops"}, "elite");
-      return;
-    }
-  } else if (ev.effect==="gull" && choice==="A"){
-    G.player.maxHp += 3; G.player.hp += 3;
-    G.rubees = Math.max(0, G.rubees - 10);
-    if (isRiley() && G.player.baseMaxHp!==undefined) G.player.baseMaxHp += 3;
-    pushLogQuiet("Gambling Gull is pleased. +3 max HP, -10 Rubees.");
   }
   G.pendingEvent = null;
   advanceFromCurrentNode();
 }
 
 function restart(){ clearSave(); G = null; render(); }
+/** From the end screen: straight into a new voyage with the same captain. */
+function sailAgain(){ if (!G || !G.over) return; const captain = G.captainKey; clearSave(); startGame(captain); }
 function confirmRestart(){
   G.pendingRestartConfirm = true;
   render();
